@@ -1,0 +1,8 @@
+Copyright (c) [OWNER: legal name of the rights holder, e.g. the individual or the registered entity]. All rights reserved.
+
+[OWNER DECISION - this file is a placeholder, not a licence grant.]
+Until you choose, nobody except the rights holder has permission to copy, modify or distribute this code
+(package.json says "UNLICENSED"). If you want others to use it, replace this file with the full text of a licence you
+have chosen (for example MIT or Apache-2.0) and change "license" in package.json to match.
+
+Third-party components keep their own licences: see THIRD_PARTY_NOTICES.md (regenerate with `npm run licenses`).
