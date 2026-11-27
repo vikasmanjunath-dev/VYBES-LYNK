@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Apple-style system colours (iOS / macOS). Text colours are darkened a step where needed to keep WCAG AA contrast. */
+:root, .light {
+  --bg: 242 242 247;          /* systemGroupedBackground */
+  --surface: 255 255 255;     /* secondarySystemGroupedBackground */
+  --surface-2: 249 249 251;
+  --fill: 118 118 128;        /* systemFill base (use with alpha) */
+  --fill-a: .12;
+  --blue: 0 122 255; --green: 52 199 89; --red: 255 59 48; --orange: 255 149 0; --purple: 175 82 222; --sys-pink: 255 45 85; /* spec system colours: fills, pins, rings (not body text) */
+  --ink: 0 0 0;
+  --muted: 99 99 102;
+  --line: 214 214 219;        /* separator */
+  --accent: 0 102 214;        /* systemBlue, AA on white */
+  --pink: 211 24 74;
+  --ok: 31 122 58;
+  --danger: 200 16 16;
+  --warn: 178 80 0;
+  --g1: 0 102 214; --g2: 0 102 214; --g3: 0 102 214;
+  color-scheme: light;
+}
+.dark {
+  --bg: 0 0 0;
+  --surface: 28 28 30;
+  --surface-2: 44 44 46;
+  --fill: 118 118 128;
+  --fill-a: .24;
+  --blue: 10 132 255; --green: 48 209 88; --red: 255 69 58; --orange: 255 159 10; --purple: 191 90 242; --sys-pink: 255 55 95;
+  --ink: 255 255 255;
+  --muted: 152 152 159;
+  --line: 56 56 58;
+  --accent: 64 156 255;
+  --pink: 255 100 130;
+  --ok: 48 209 88;
+  --danger: 255 105 97;
+  --warn: 255 159 10;
+  --g1: 10 110 230; --g2: 10 110 230; --g3: 10 110 230;
+  color-scheme: dark;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  html { font-feature-settings: 'cv11', 'ss01'; }
+  body {
+    @apply bg-bg text-ink antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+    letter-spacing: -0.011em;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  :focus-visible { outline: 3px solid rgb(var(--accent) / 0.55); outline-offset: 2px; border-radius: 10px; }
+  ::selection { background: rgb(var(--accent) / 0.25); }
+}
+
+@layer components {
+  /* iOS text field: borderless tinted fill, 44 pt hit area */
+  .input {
+    @apply w-full rounded-xl border border-transparent py-2.5 text-[17px] text-ink placeholder:text-muted/80 transition-[box-shadow,background-color] disabled:opacity-60;
+    background-color: rgb(var(--fill) / var(--fill-a));
+    min-height: 48px; padding-left: 1rem; padding-right: 1rem;
+  }
+  .input:focus { outline: none; box-shadow: 0 0 0 4px rgb(var(--blue) / 0.35); }
+  .input[aria-invalid='true'] { box-shadow: 0 0 0 2px rgb(var(--danger) / 0.7); }
+  select.input, select.select-chevron {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 0.95rem;
+  }
+  select.select-chevron { padding-right: 2.1rem; }
+  /* grouped-inset card: no outline, soft corners */
+  .card { @apply rounded-[20px] bg-surface shadow-card; }
+  /* hairline-separated rows inside a card */
+  .rows > * + * { border-top: 0.5px solid rgb(var(--line)); }
+  /* translucent material (nav bars, sheets) */
+  .glass { background-color: rgb(var(--surface) / 0.94); }
+  @supports ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
+    .glass { background-color: rgb(var(--surface) / 0.72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+  }
+  .vl-moving .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(var(--surface) / 0.9); }
+  .shimmer { position: relative; overflow: hidden; }
+  .shimmer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent); transform: translateX(-100%); animation: shimmer 1.4s linear infinite; }
+  .dark .shimmer::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .08), transparent); }
+  .shake { animation: shake .24s cubic-bezier(.36,.07,.19,.97) both; }
+  /* grow the hit area of small pill controls to 44px without changing their look */
+  .hit44 { position: relative; }
+  .hit44::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
+
+/* ---------- Leaflet / map pins ---------- */
+div.leaflet-container { font-family: inherit; background: rgb(var(--surface-2)); }
+.leaflet-control-attribution { font-size: 10px !important; background: rgb(var(--surface) / 0.75) !important; color: rgb(var(--muted)) !important; }
+.leaflet-control-attribution a { color: rgb(var(--accent)) !important; }
+
+.leaflet-marker-icon.vl-glide { transition: transform .6s cubic-bezier(.25,.1,.25,1); }
+.vl-pin { position: relative; width: 44px; height: 44px; cursor: pointer; transition: transform .25s cubic-bezier(.32,.72,0,1), opacity .25s, filter .25s; animation: pin-in .45s cubic-bezier(.32,.72,0,1) backwards; }
+.vl-pin__face { position: relative; width: 100%; height: 100%; border-radius: 9999px; overflow: hidden; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; border: 3px solid #fff; box-shadow: 0 12px 32px rgb(0 0 0 / .14), 0 2px 6px rgb(0 0 0 / .18); }
+.vl-pin__face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vl-pin__dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 9999px; border: 2px solid #fff; box-sizing: content-box; }
+.vl-pin__dot[data-status='me'] { background: #007aff; }
+.vl-pin__dot[data-status='friend'] { background: #34c759; }
+.vl-pin__dot[data-status='requested'] { background: #ff9500; }
+.vl-pin--ghost { opacity: .55; }
+.vl-pulse { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid #34c759; animation: pulse-ring 2s ease-out infinite; pointer-events: none; }
+.vl-ripple { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid #007aff; animation: ripple 1.6s cubic-bezier(.32,.72,0,1) 1 forwards; pointer-events: none; }
+@keyframes ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(4); opacity: 0; } }
+/* Lucide icons: rounded, 1.75 stroke by default (icons that set their own stroke keep it) */
+.lucide[stroke-width='2'] { stroke-width: 1.75; }
+.lucide { stroke-linecap: round; stroke-linejoin: round; }
+.vl-pin.is-leaving, .vl-cluster.is-leaving { opacity: 0; transform: scale(.6); animation: none; }
+.vl-has-selection .vl-pin:not(.is-selected) { opacity: .7; }
+.vl-pin.is-selected { transform: translateY(-4px) scale(1.25); z-index: 1000 !important; }
+.vl-pin:hover { transform: translateY(-1px); }
+.vl-pin.is-selected:hover { transform: translateY(-4px) scale(1.25); }
+.vl-zone-tip { background: rgb(var(--surface)) !important; color: rgb(var(--ink)) !important; border: 0.5px solid rgb(var(--line)) !important; border-radius: 9999px !important; padding: 2px 10px !important; font-size: 12px; font-weight: 600; box-shadow: 0 4px 14px rgb(0 0 0 / .12) !important; pointer-events: none; }
+.vl-zone-tip::before { display: none !important; }
+.vl-cluster { width: 44px; height: 44px; border-radius: 9999px; display: grid; place-items: center; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; border: 0.5px solid rgb(var(--line)); box-shadow: 0 12px 32px rgb(0 0 0 / .14); color: rgb(var(--ink)); cursor: pointer; animation: pin-in .45s cubic-bezier(.32,.72,0,1) backwards; }
+.vl-map .leaflet-tile-pane { filter: saturate(.85) contrast(.95); }
+.dark .vl-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9) saturate(0.8); }
+@keyframes pin-in { 0% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes shake { 10%,90% { transform: translateX(-1px); } 30%,70% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .15s !important; animation-iteration-count: 1 !important; transition-duration: .15s !important; scroll-behavior: auto !important; }
+  .vl-pulse, .vl-ripple { display: none; }
+  .vl-pin, .vl-cluster { animation-name: fade-only !important; }
+  .vl-pin.is-selected, .vl-pin:hover, .vl-pin.is-selected:hover { transform: none; }
+  .shake { animation: none; }
+}
+/* Same rules, switched on from Profile > Appearance > Reduce motion. */
+  html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .15s !important; animation-iteration-count: 1 !important; transition-duration: .15s !important; scroll-behavior: auto !important; }
+  html.reduce-motion .vl-pulse, html.reduce-motion .vl-ripple { display: none; }
+  html.reduce-motion .vl-pin, html.reduce-motion .vl-cluster { animation-name: fade-only !important; }
+  html.reduce-motion .vl-pin.is-selected, html.reduce-motion .vl-pin:hover, html.reduce-motion .vl-pin.is-selected:hover { transform: none; }
+  html.reduce-motion .shake { animation: none; }
+@keyframes fade-only { from { opacity: 0; } to { opacity: 1; } }
+
+.dark .card, .dark .shadow-floating { box-shadow: 0 1px 1px rgb(0 0 0 / .02), 0 8px 24px rgb(0 0 0 / .025); }
