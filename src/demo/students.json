@@ -1,0 +1,677 @@
+[
+  {
+    "n": 1,
+    "full_name": "Aarav Joshi",
+    "email": "aarav.joshi1@college.edu",
+    "usn": "1DT23CS001",
+    "branch": "CSE",
+    "course": "B.E.",
+    "year": 3,
+    "age": 21,
+    "bio": "Lifting, learning, repeat.",
+    "interests": [
+      "football",
+      "guitar",
+      "photography",
+      "badminton"
+    ],
+    "vibes": [
+      "Coder",
+      "Foodie",
+      "Bookworm"
+    ],
+    "lat": 12.8252,
+    "lng": 77.5135,
+    "live": true
+  },
+  {
+    "n": 2,
+    "full_name": "Ananya Kulkarni",
+    "email": "ananya.kulkarni2@college.edu",
+    "usn": "1DT22ME002",
+    "branch": "Mechanical",
+    "course": "B.Tech",
+    "year": 4,
+    "age": 22,
+    "bio": "Sketchbook in one hand, snack in the other.",
+    "interests": [
+      "startups",
+      "hackathons",
+      "poetry"
+    ],
+    "vibes": [
+      "Foodie",
+      "Gym"
+    ],
+    "lat": 12.826,
+    "lng": 77.5142,
+    "live": true
+  },
+  {
+    "n": 3,
+    "full_name": "Vihaan Menon",
+    "email": "vihaan.menon3@college.edu",
+    "usn": "1DT22ME003",
+    "branch": "Mechanical",
+    "course": "B.E.",
+    "year": 4,
+    "age": 21,
+    "bio": "Sketchbook in one hand, snack in the other.",
+    "interests": [
+      "coffee",
+      "poetry"
+    ],
+    "vibes": [
+      "Gamer"
+    ],
+    "lat": 12.8249,
+    "lng": 77.5137,
+    "live": true
+  },
+  {
+    "n": 4,
+    "full_name": "Diya Rao",
+    "email": "diya.rao4@college.edu",
+    "usn": "1DT25BT004",
+    "branch": "Biotech",
+    "course": "MBA",
+    "year": 1,
+    "age": 19,
+    "bio": "Sketchbook in one hand, snack in the other.",
+    "interests": [
+      "coffee",
+      "reading",
+      "design"
+    ],
+    "vibes": [
+      "Bookworm",
+      "Chill"
+    ],
+    "lat": 12.8248,
+    "lng": 77.5134,
+    "live": true
+  },
+  {
+    "n": 5,
+    "full_name": "Arjun Sharma",
+    "email": "arjun.sharma5@college.edu",
+    "usn": "1DT25CV005",
+    "branch": "Civil",
+    "course": "B.E.",
+    "year": 1,
+    "age": 19,
+    "bio": "Weekend trekker, weekday overthinker.",
+    "interests": [
+      "poetry",
+      "basketball"
+    ],
+    "vibes": [
+      "Bookworm",
+      "Sports",
+      "Artsy"
+    ],
+    "lat": 12.8243,
+    "lng": 77.5152,
+    "live": true
+  },
+  {
+    "n": 6,
+    "full_name": "Ishita Menon",
+    "email": "ishita.menon6@college.edu",
+    "usn": "1DT22EE006",
+    "branch": "EEE",
+    "course": "B.E.",
+    "year": 4,
+    "age": 22,
+    "bio": "Ask me about my playlist.",
+    "interests": [
+      "gaming",
+      "dance",
+      "trekking",
+      "startups"
+    ],
+    "vibes": [
+      "Night Owl",
+      "Sports",
+      "Foodie"
+    ],
+    "lat": 12.8259,
+    "lng": 77.5141,
+    "live": true
+  },
+  {
+    "n": 7,
+    "full_name": "Kabir Kulkarni",
+    "email": "kabir.kulkarni7@college.edu",
+    "usn": "1DT25EC007",
+    "branch": "ECE",
+    "course": "B.E.",
+    "year": 1,
+    "age": 19,
+    "bio": "Here for good vibes and better chai.",
+    "interests": [
+      "gaming",
+      "reading"
+    ],
+    "vibes": [
+      "Sports",
+      "Foodie",
+      "Chill"
+    ],
+    "lat": 12.8259,
+    "lng": 77.5145,
+    "live": true
+  },
+  {
+    "n": 8,
+    "full_name": "Meera Patel",
+    "email": "meera.patel8@college.edu",
+    "usn": "1DT25IS008",
+    "branch": "ISE",
+    "course": "B.E.",
+    "year": 1,
+    "age": 18,
+    "bio": "Open to collabs and random chats.",
+    "interests": [
+      "dance",
+      "football",
+      "anime"
+    ],
+    "vibes": [
+      "Gamer"
+    ],
+    "lat": 12.8266,
+    "lng": 77.5158,
+    "live": true
+  },
+  {
+    "n": 9,
+    "full_name": "Rohan Bhat",
+    "email": "rohan.bhat9@college.edu",
+    "usn": "1DT23IS009",
+    "branch": "ISE",
+    "course": "B.E.",
+    "year": 3,
+    "age": 20,
+    "bio": "Will trade notes for coffee.",
+    "interests": [
+      "hackathons",
+      "dance"
+    ],
+    "vibes": [
+      "Coder"
+    ],
+    "lat": 12.8231,
+    "lng": 77.5136,
+    "live": true
+  },
+  {
+    "n": 10,
+    "full_name": "Saanvi Patel",
+    "email": "saanvi.patel10@college.edu",
+    "usn": "1DT24EE010",
+    "branch": "EEE",
+    "course": "B.Tech",
+    "year": 2,
+    "age": 20,
+    "bio": "Sketchbook in one hand, snack in the other.",
+    "interests": [
+      "ai",
+      "poetry",
+      "basketball",
+      "football"
+    ],
+    "vibes": [
+      "Gamer"
+    ],
+    "lat": 12.8251,
+    "lng": 77.5132,
+    "live": true
+  },
+  {
+    "n": 11,
+    "full_name": "Aditya Nair",
+    "email": "aditya.nair11@college.edu",
+    "usn": "1DT24EE011",
+    "branch": "EEE",
+    "course": "B.E.",
+    "year": 2,
+    "age": 20,
+    "bio": "Ask me about my playlist.",
+    "interests": [
+      "guitar",
+      "badminton"
+    ],
+    "vibes": [
+      "Music",
+      "Chill",
+      "Sports"
+    ],
+    "lat": 12.8256,
+    "lng": 77.5163,
+    "live": true
+  },
+  {
+    "n": 12,
+    "full_name": "Kavya Naidu",
+    "email": "kavya.naidu12@college.edu",
+    "usn": "1DT25BT012",
+    "branch": "Biotech",
+    "course": "B.E.",
+    "year": 1,
+    "age": 19,
+    "bio": "Open to collabs and random chats.",
+    "interests": [
+      "poetry",
+      "guitar"
+    ],
+    "vibes": [
+      "Gym"
+    ],
+    "lat": 12.8236,
+    "lng": 77.5145,
+    "live": true
+  },
+  {
+    "n": 13,
+    "full_name": "Nikhil Naidu",
+    "email": "nikhil.naidu13@college.edu",
+    "usn": "1DT24ME013",
+    "branch": "Mechanical",
+    "course": "B.E.",
+    "year": 2,
+    "age": 19,
+    "bio": "Always up for a game of anything.",
+    "interests": [
+      "guitar",
+      "gaming"
+    ],
+    "vibes": [
+      "Coder",
+      "Chill"
+    ],
+    "lat": 12.8256,
+    "lng": 77.5131,
+    "live": true
+  },
+  {
+    "n": 14,
+    "full_name": "Priya Patel",
+    "email": "priya.patel14@college.edu",
+    "usn": "1DT24EC014",
+    "branch": "ECE",
+    "course": "MBA",
+    "year": 2,
+    "age": 20,
+    "bio": "Building things at 2am.",
+    "interests": [
+      "basketball",
+      "poetry",
+      "dance",
+      "coffee"
+    ],
+    "vibes": [
+      "Sports"
+    ],
+    "lat": 12.8232,
+    "lng": 77.5166,
+    "live": true
+  },
+  {
+    "n": 15,
+    "full_name": "Rahul Patel",
+    "email": "rahul.patel15@college.edu",
+    "usn": "1DT22EE015",
+    "branch": "EEE",
+    "course": "B.E.",
+    "year": 4,
+    "age": 22,
+    "bio": "Open to collabs and random chats.",
+    "interests": [
+      "reading",
+      "startups"
+    ],
+    "vibes": [
+      "Artsy"
+    ],
+    "lat": 12.827,
+    "lng": 77.5142,
+    "live": true
+  },
+  {
+    "n": 16,
+    "full_name": "Sneha Naidu",
+    "email": "sneha.naidu16@college.edu",
+    "usn": "1DT22ME016",
+    "branch": "Mechanical",
+    "course": "MBA",
+    "year": 4,
+    "age": 22,
+    "bio": "Weekend trekker, weekday overthinker.",
+    "interests": [
+      "cooking",
+      "football",
+      "ai",
+      "startups"
+    ],
+    "vibes": [
+      "Chill"
+    ],
+    "lat": 12.8265,
+    "lng": 77.5159,
+    "live": true
+  },
+  {
+    "n": 17,
+    "full_name": "Karthik Nair",
+    "email": "karthik.nair17@college.edu",
+    "usn": "1DT23CV017",
+    "branch": "Civil",
+    "course": "B.E.",
+    "year": 3,
+    "age": 20,
+    "bio": "Lifting, learning, repeat.",
+    "interests": [
+      "cooking",
+      "hackathons"
+    ],
+    "vibes": [
+      "Music",
+      "Chill"
+    ],
+    "lat": 12.8237,
+    "lng": 77.5135,
+    "live": true
+  },
+  {
+    "n": 18,
+    "full_name": "Tanvi Menon",
+    "email": "tanvi.menon18@college.edu",
+    "usn": "1DT24EC018",
+    "branch": "ECE",
+    "course": "MBA",
+    "year": 2,
+    "age": 19,
+    "bio": "Will trade notes for coffee.",
+    "interests": [
+      "poetry",
+      "guitar"
+    ],
+    "vibes": [
+      "Gamer",
+      "Foodie"
+    ],
+    "lat": 12.8265,
+    "lng": 77.517,
+    "live": true
+  },
+  {
+    "n": 19,
+    "full_name": "Varun Bhat",
+    "email": "varun.bhat19@college.edu",
+    "usn": "1DT23IS019",
+    "branch": "ISE",
+    "course": "B.E.",
+    "year": 3,
+    "age": 21,
+    "bio": "Lifting, learning, repeat.",
+    "interests": [
+      "reading",
+      "photography",
+      "football"
+    ],
+    "vibes": [
+      "Foodie",
+      "Music",
+      "Gym"
+    ],
+    "lat": 12.8268,
+    "lng": 77.5168,
+    "live": true
+  },
+  {
+    "n": 20,
+    "full_name": "Pooja Bhat",
+    "email": "pooja.bhat20@college.edu",
+    "usn": "1DT23EC020",
+    "branch": "ECE",
+    "course": "B.E.",
+    "year": 3,
+    "age": 20,
+    "bio": "Finding my people.",
+    "interests": [
+      "ai",
+      "badminton",
+      "movies",
+      "football"
+    ],
+    "vibes": [
+      "Artsy"
+    ],
+    "lat": 12.8234,
+    "lng": 77.5137,
+    "live": true
+  },
+  {
+    "n": 21,
+    "full_name": "Siddharth Nair",
+    "email": "siddharth.nair21@college.edu",
+    "usn": "1DT23ME021",
+    "branch": "Mechanical",
+    "course": "MBA",
+    "year": 3,
+    "age": 20,
+    "bio": "Weekend trekker, weekday overthinker.",
+    "interests": [
+      "anime",
+      "guitar"
+    ],
+    "vibes": [
+      "Music"
+    ],
+    "lat": 12.8264,
+    "lng": 77.513,
+    "live": true
+  },
+  {
+    "n": 22,
+    "full_name": "Riya Gupta",
+    "email": "riya.gupta22@college.edu",
+    "usn": "1DT23EC022",
+    "branch": "ECE",
+    "course": "B.Tech",
+    "year": 3,
+    "age": 20,
+    "bio": "Sketchbook in one hand, snack in the other.",
+    "interests": [
+      "anime",
+      "ai"
+    ],
+    "vibes": [
+      "Night Owl"
+    ],
+    "lat": 12.8262,
+    "lng": 77.5173,
+    "live": true
+  },
+  {
+    "n": 23,
+    "full_name": "Harsh Nair",
+    "email": "harsh.nair23@college.edu",
+    "usn": "1DT22EC023",
+    "branch": "ECE",
+    "course": "B.E.",
+    "year": 4,
+    "age": 21,
+    "bio": "Here for good vibes and better chai.",
+    "interests": [
+      "design",
+      "hackathons"
+    ],
+    "vibes": [
+      "Artsy",
+      "Bookworm"
+    ],
+    "lat": 12.8272,
+    "lng": 77.5167,
+    "live": true
+  },
+  {
+    "n": 24,
+    "full_name": "Nisha Das",
+    "email": "nisha.das24@college.edu",
+    "usn": "1DT23CV024",
+    "branch": "Civil",
+    "course": "B.E.",
+    "year": 3,
+    "age": 20,
+    "bio": "Weekend trekker, weekday overthinker.",
+    "interests": [
+      "startups",
+      "poetry",
+      "photography",
+      "reading"
+    ],
+    "vibes": [
+      "Coder",
+      "Foodie",
+      "Artsy"
+    ],
+    "lat": 12.8245,
+    "lng": 77.5161,
+    "live": true
+  },
+  {
+    "n": 25,
+    "full_name": "Manav Patel",
+    "email": "manav.patel25@college.edu",
+    "usn": "1DT23CS025",
+    "branch": "CSE",
+    "course": "B.Tech",
+    "year": 3,
+    "age": 20,
+    "bio": "Finding my people.",
+    "interests": [
+      "hackathons",
+      "football",
+      "trekking"
+    ],
+    "vibes": [
+      "Chill"
+    ],
+    "lat": 12.824,
+    "lng": 77.5151,
+    "live": false
+  },
+  {
+    "n": 26,
+    "full_name": "Aisha Sharma",
+    "email": "aisha.sharma26@college.edu",
+    "usn": "1DT24EE026",
+    "branch": "EEE",
+    "course": "B.E.",
+    "year": 2,
+    "age": 19,
+    "bio": "Open to collabs and random chats.",
+    "interests": [
+      "movies",
+      "cricket"
+    ],
+    "vibes": [
+      "Foodie"
+    ],
+    "lat": 12.8247,
+    "lng": 77.5143,
+    "live": false
+  },
+  {
+    "n": 27,
+    "full_name": "Dev Patel",
+    "email": "dev.patel27@college.edu",
+    "usn": "1DT23AI027",
+    "branch": "AIML",
+    "course": "MBA",
+    "year": 3,
+    "age": 20,
+    "bio": "Weekend trekker, weekday overthinker.",
+    "interests": [
+      "startups",
+      "cricket",
+      "dance"
+    ],
+    "vibes": [
+      "Artsy",
+      "Night Owl",
+      "Foodie"
+    ],
+    "lat": 12.8244,
+    "lng": 77.5147,
+    "live": false
+  },
+  {
+    "n": 28,
+    "full_name": "Lakshmi Rao",
+    "email": "lakshmi.rao28@college.edu",
+    "usn": "1DT25EE028",
+    "branch": "EEE",
+    "course": "B.E.",
+    "year": 1,
+    "age": 18,
+    "bio": "Lifting, learning, repeat.",
+    "interests": [
+      "guitar",
+      "anime",
+      "badminton",
+      "design"
+    ],
+    "vibes": [
+      "Sports"
+    ],
+    "lat": 12.8238,
+    "lng": 77.5136,
+    "live": false
+  },
+  {
+    "n": 29,
+    "full_name": "Yash Shetty",
+    "email": "yash.shetty29@college.edu",
+    "usn": "1DT24IS029",
+    "branch": "ISE",
+    "course": "B.Tech",
+    "year": 2,
+    "age": 19,
+    "bio": "Lifting, learning, repeat.",
+    "interests": [
+      "basketball",
+      "poetry",
+      "cooking"
+    ],
+    "vibes": [
+      "Night Owl"
+    ],
+    "lat": 12.8234,
+    "lng": 77.5163,
+    "live": false
+  },
+  {
+    "n": 30,
+    "full_name": "Zoya Verma",
+    "email": "zoya.verma30@college.edu",
+    "usn": "1DT24IS030",
+    "branch": "ISE",
+    "course": "MBA",
+    "year": 2,
+    "age": 19,
+    "bio": "Will trade notes for coffee.",
+    "interests": [
+      "cooking",
+      "reading"
+    ],
+    "vibes": [
+      "Music"
+    ],
+    "lat": 12.8234,
+    "lng": 77.517,
+    "live": false
+  }
+]
