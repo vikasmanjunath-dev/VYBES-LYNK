@@ -1,3 +1,5 @@
+import { getLang, translate, type Key } from './i18n';
+
 export type ErrorCode =
   | 'not_authenticated' | 'self_request' | 'unavailable' | 'already_connected' | 'already_pending'
   | 'incoming_pending' | 'cooldown' | 'rate_limited' | 'not_found' | 'invalid_transition'
@@ -111,5 +113,14 @@ export function friendlyMessage(e: unknown): string {
     // GoTrue hides the real reason; one generic message so sign-up cannot be used to probe which USNs exist or are banned.
     return "We couldn't create your account. Check that you used your college email and your own USN. If you think this is a mistake, contact the address in the Privacy Policy.";
   }
-  return MESSAGES[err.code];
+  return inLanguage(err.code);
+}
+
+/** The most common messages exist in Hindi and Kannada; the rest stay English. */
+function inLanguage(code: ErrorCode): string {
+  const lang = getLang();
+  if (lang === 'en') return MESSAGES[code];
+  const key = `err.${code}` as Key;
+  const text = translate(lang, key);
+  return !text || text === key ? MESSAGES[code] : text;
 }
