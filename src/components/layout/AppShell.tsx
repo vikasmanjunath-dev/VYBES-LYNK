@@ -1,3 +1,6 @@
+import { useSignOut } from '../../hooks/useSignOut';
+import { useToast } from '../../context/ToastContext';
+import { friendlyMessage } from '../../lib/errors';
 import { restoreScroll, saveScroll } from '../../lib/scrollMemory';
 import { isSearchShortcut } from '../../lib/shortcuts';
 import { rememberPath } from '../../lib/route';
@@ -171,14 +174,15 @@ function Shell({ status, onAck }: { status: AccountStatus; onAck: () => void }) 
 
 /** Everything inside needs a signed-in user with a profile. */
 export function AppShell() {
-  const { profile, profileLoading, profileError, refreshProfile, signOut } = useAuth();
+  const { profile, profileLoading, profileError, refreshProfile } = useAuth();
+  const logOut = useSignOut();
   if (!profile) {
     if (profileLoading || !profileError) return <div className="grid h-dvh place-items-center"><Spinner label="Loading your profile" /></div>;
     return (
       <div className="grid h-dvh place-items-center p-6">
         <div className="card max-w-sm space-y-3 p-6 text-center" role="alert">
           <p className="font-bold">{profileError}</p>
-          <div className="flex justify-center gap-2"><Button onClick={() => void refreshProfile()}>Retry</Button><Button variant="ghost" onClick={() => void signOut()}>Log out</Button></div>
+          <div className="flex justify-center gap-2"><Button onClick={() => void refreshProfile()}>Retry</Button><Button variant="ghost" onClick={logOut}>Log out</Button></div>
         </div>
       </div>
     );
@@ -188,7 +192,8 @@ export function AppShell() {
 
 /** Suspended/banned people see a notice instead of the app; a warning shows as a banner. */
 function StatusGate() {
-  const { signOut } = useAuth();
+  const logOut = useSignOut();
+  const { toast } = useToast();
   const [status, setStatus] = useState<AccountStatus | null>(null);
   const refresh = useCallback(() => { void api.moderation.myStatus().then(setStatus).catch(() => setStatus((s) => s ?? { status: 'active' })); }, []);
   useEffect(() => { void registerPush(); }, []);
@@ -208,7 +213,7 @@ function StatusGate() {
           {status.note && <p className="rounded-xl bg-[rgb(var(--fill)/0.14)] p-3 text-sm">{status.note}</p>}
           <p className="text-sm text-muted">While restricted you are hidden from other students and cannot use the app. If you think this is a mistake, send an appeal below.</p>
           <AppealForm />
-          <Button variant="ghost" onClick={() => void signOut()}>Log out</Button>
+          <Button variant="ghost" onClick={logOut}>Log out</Button>
         </div>
       </div>
     );
@@ -217,7 +222,7 @@ function StatusGate() {
     <PresenceProvider>
       <SocialProvider>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[5000] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
-        <Shell status={status} onAck={() => { void api.moderation.ackWarning().then(refresh); }} />
+        <Shell status={status} onAck={() => { void api.moderation.ackWarning().then(refresh).catch((e) => toast({ title: friendlyMessage(e), tone: 'error' })); }} />
       </SocialProvider>
     </PresenceProvider>
   );
