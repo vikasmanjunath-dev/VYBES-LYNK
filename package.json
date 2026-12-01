@@ -35,6 +35,7 @@
     "app:ios": "npm run app:sync && cap open ios",
     "docs:gen": "node scripts/docs/gen-reference.mjs",
     "docs:check": "node scripts/ops/docs-check.mjs",
+    "i18n:review": "node scripts/ops/i18n-review.mjs",
     "pack:updates": "node scripts/ops/pack-updates.mjs",
     "lint:sql": "node scripts/ops/lint-migrations.mjs"
   },
