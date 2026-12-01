@@ -1,4 +1,4 @@
-import { clearSession } from '../lib/sessionState';
+import { claimSession, clearSession } from '../lib/sessionState';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
@@ -34,10 +34,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let alive = true;
     void api.auth.getUserId().then((id) => {
       if (!alive) return;
+      if (id) claimSession(id);
       setUserId(id);
       setStatus((s) => (s === 'loading' ? (id ? 'signedIn' : 'signedOut') : s));
     }).catch(() => alive && setStatus('signedOut'));
     const off = api.auth.onChange((id, ev) => {
+      if (id) claimSession(id); // before any page reads its drafts
       setUserId(id);
       if (ev === 'PASSWORD_RECOVERY') setStatus('recovery');
       else setStatus((s) => (s === 'recovery' && id ? s : id ? 'signedIn' : 'signedOut'));

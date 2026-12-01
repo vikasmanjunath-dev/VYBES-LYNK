@@ -1,6 +1,9 @@
 import { Camera, Download, Lock, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { isSameShape, useSessionState } from '../hooks/useSessionState';
+import { writeSession } from '../lib/sessionState';
+import { clearDeviceTraces } from '../lib/deviceData';
 import { Page, Section } from '../components/layout/Page';
 import { TagInput } from '../components/TagInput';
 import { badgesFor } from '../lib/badges';
@@ -78,16 +81,15 @@ function EditProfile() {
   const priv = useAsync(() => api.profiles.getPrivate(), []);
   const fileRef = useRef<HTMLInputElement>(null);
   const p = profile!;
-  const [f, setF] = useState({
-    full_name: p.full_name, branch: p.branch, course: p.course, year: String(p.year), bio: p.bio,
-    vibes: p.vibes, interests: p.interests,
-  });
+  const saved = { full_name: p.full_name, branch: p.branch, course: p.course, year: String(p.year), bio: p.bio, vibes: p.vibes, interests: p.interests };
+  // Unsaved edits survive moving to another screen (this tab only, per account, cleared at log out).
+  const draftKey = `draft:profile:${p.id}`;
+  const [f, setF] = useSessionState(draftKey, saved, isSameShape(saved));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
-  const dirty = JSON.stringify(f) !== JSON.stringify({
-    full_name: p.full_name, branch: p.branch, course: p.course, year: String(p.year), bio: p.bio, vibes: p.vibes, interests: p.interests,
-  });
+  const dirty = JSON.stringify(f) !== JSON.stringify(saved);
+  useEffect(() => { if (!dirty) writeSession(draftKey, f, () => true); }, [dirty, draftKey, f]);
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -122,6 +124,7 @@ function EditProfile() {
         bio: f.bio.trim(), vibes: f.vibes, interests: cleanInterests(f.interests),
       });
       setProfile(updated);
+      setF({ full_name: updated.full_name, branch: updated.branch, course: updated.course, year: String(updated.year), bio: updated.bio, vibes: updated.vibes, interests: updated.interests });
       toast({ title: t('pr.saved'), tone: 'success' });
     } catch (err) {
       toast({ title: friendlyMessage(err), tone: 'error' });
@@ -172,6 +175,7 @@ function EditProfile() {
       <TagInput label={t('pr.interests')} value={f.interests} onChange={(interests) => setF({ ...f, interests })} />
       <div className="flex items-center justify-end gap-3">
         {dirty && <span className="text-sm font-semibold text-muted">{t('pr.unsaved')}</span>}
+        {dirty && <Button type="button" variant="ghost" onClick={() => { setF(saved); setErrors({}); }}>{t('pr.discard')}</Button>}
         <Button type="submit" variant="primary" loading={busy} disabled={!dirty}>{t('pr.save')}</Button>
       </div>
     </form>
@@ -384,7 +388,8 @@ function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
   const [busy, setBusy] = useState(false);
   async function go() {
     setBusy(true);
-    try { await api.auth.deleteAccount(); onDeleted(); }
+    // a deleted account leaves nothing behind on this device: drafts, filters, recent searches
+    try { await api.auth.deleteAccount(); clearDeviceTraces(); onDeleted(); }
     catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); setBusy(false); }
   }
   return (
