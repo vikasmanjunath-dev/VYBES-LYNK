@@ -50,7 +50,7 @@ function Nav() {
       {/* desktop sidebar (macOS style: translucent, tinted selection) */}
       <aside className="glass hidden w-64 shrink-0 flex-col border-r-[0.5px] border-line p-3 md:flex">
         <div className="mb-5 px-3 pt-3"><Logo /></div>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-0.5">
+        <nav aria-label={t('as.main')} className="flex flex-1 flex-col gap-0.5">
           {TABS.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={({ isActive }) => clsx(
               'relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-[0.9375rem] font-medium transition-colors',
@@ -63,12 +63,12 @@ function Nav() {
           ))}
         </nav>
         <Button variant="ghost" onClick={() => set(isDark ? 'light' : 'dark')} icon={isDark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />} aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme (currently ${pref})`}>
-          {isDark ? 'Light theme' : 'Dark theme'}
+          {t(isDark ? 'as.light' : 'as.dark')}
         </Button>
       </aside>
 
       {/* iOS tab bar: translucent, hairline top, 49 pt */}
-      <nav aria-label="Main" className="glass safe-bottom fixed inset-x-0 bottom-0 z-[1500] border-t-[0.5px] border-line md:hidden">
+      <nav aria-label={t('as.main')} className="glass safe-bottom fixed inset-x-0 bottom-0 z-[1500] border-t-[0.5px] border-line md:hidden">
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {TABS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
@@ -154,6 +154,7 @@ function OfflineBanner() {
 }
 
 function Shell({ status, onAck }: { status: AccountStatus; onAck: () => void }) {
+  const { t } = useT();
   return (
     <div className="fixed inset-0 flex flex-col md:flex-row">
       <Nav />
@@ -161,8 +162,8 @@ function Shell({ status, onAck }: { status: AccountStatus; onAck: () => void }) 
         <OfflineBanner />
         {status.status === 'warned' && (
           <div role="alert" className="m-3 flex flex-wrap items-center gap-3 rounded-[20px] bg-warn/12 p-4 text-[0.9375rem]" data-testid="warning-banner">
-            <p className="min-w-0 flex-1"><strong>Warning from the moderators.</strong> {status.note || 'A report about your behaviour was reviewed. Please follow the Terms.'}</p>
-            <Button size="sm" onClick={onAck}>I understand</Button>
+            <p className="min-w-0 flex-1"><strong>{t('as.warn')}</strong> {status.note || t('as.warnDefault')}</p>
+            <Button size="sm" onClick={onAck}>{t('as.ack')}</Button>
           </div>
         )}
         <RouteTransition />
@@ -174,15 +175,16 @@ function Shell({ status, onAck }: { status: AccountStatus; onAck: () => void }) 
 
 /** Everything inside needs a signed-in user with a profile. */
 export function AppShell() {
+  const { t } = useT();
   const { profile, profileLoading, profileError, refreshProfile } = useAuth();
   const logOut = useSignOut();
   if (!profile) {
-    if (profileLoading || !profileError) return <div className="grid h-dvh place-items-center"><Spinner label="Loading your profile" /></div>;
+    if (profileLoading || !profileError) return <div className="grid h-dvh place-items-center"><Spinner label={t('as.loadingP')} /></div>;
     return (
       <div className="grid h-dvh place-items-center p-6">
         <div className="card max-w-sm space-y-3 p-6 text-center" role="alert">
           <p className="font-bold">{profileError}</p>
-          <div className="flex justify-center gap-2"><Button onClick={() => void refreshProfile()}>Retry</Button><Button variant="ghost" onClick={logOut}>Log out</Button></div>
+          <div className="flex justify-center gap-2"><Button onClick={() => void refreshProfile()}>{t('as.retry')}</Button><Button variant="ghost" onClick={logOut}>{t('as.logout')}</Button></div>
         </div>
       </div>
     );
@@ -192,6 +194,7 @@ export function AppShell() {
 
 /** Suspended/banned people see a notice instead of the app; a warning shows as a banner. */
 function StatusGate() {
+  const { t } = useT();
   const logOut = useSignOut();
   const { toast } = useToast();
   const [status, setStatus] = useState<AccountStatus | null>(null);
@@ -202,18 +205,18 @@ function StatusGate() {
     const t = setInterval(refresh, 60000);
     return () => clearInterval(t);
   }, [refresh]);
-  if (!status) return <div className="grid h-dvh place-items-center"><Spinner label="Loading" /></div>;
+  if (!status) return <div className="grid h-dvh place-items-center"><Spinner label={t('as.loading')} /></div>;
   if (status.status === 'suspended' || status.status === 'banned') {
     const banned = status.status === 'banned';
     return (
       <div className="grid h-dvh place-items-center p-6">
         <div className="card max-w-sm space-y-3 p-6 text-center" role="alert" data-testid="restricted">
-          <p className="text-xl font-bold">{banned ? 'Your account has been banned' : 'Your account is suspended'}</p>
+          <p className="text-xl font-bold">{t(banned ? 'as.banned' : 'as.susp')}</p>
           {!banned && status.until && <p className="text-sm text-muted">Until {new Date(status.until).toLocaleString()}.</p>}
           {status.note && <p className="rounded-xl bg-[rgb(var(--fill)/0.14)] p-3 text-sm">{status.note}</p>}
-          <p className="text-sm text-muted">While restricted you are hidden from other students and cannot use the app. If you think this is a mistake, send an appeal below.</p>
+          <p className="text-sm text-muted">{t('as.restricted')}</p>
           <AppealForm />
-          <Button variant="ghost" onClick={logOut}>Log out</Button>
+          <Button variant="ghost" onClick={logOut}>{t('as.logout')}</Button>
         </div>
       </div>
     );
@@ -221,7 +224,7 @@ function StatusGate() {
   return (
     <PresenceProvider>
       <SocialProvider>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[5000] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[5000] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">{t('as.skip')}</a>
         <Shell status={status} onAck={() => { void api.moderation.ackWarning().then(refresh).catch((e) => toast({ title: friendlyMessage(e), tone: 'error' })); }} />
       </SocialProvider>
     </PresenceProvider>

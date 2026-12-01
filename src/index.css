@@ -77,6 +77,8 @@
   @supports ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
     .glass { background-color: rgb(var(--surface) / 0.72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
   }
+  /* dialogs sit on a dimmed page: more opaque, so tinted text keeps 4.5:1 whatever is behind */
+  .glass[role='dialog'] { background-color: rgb(var(--surface) / 0.92); }
   .vl-moving .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(var(--surface) / 0.9); }
   .shimmer { position: relative; overflow: hidden; }
   .shimmer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent); transform: translateX(-100%); animation: shimmer 1.4s linear infinite; }
