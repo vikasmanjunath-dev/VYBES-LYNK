@@ -7,6 +7,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { MotionProvider } from './lib/motion';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { isChunkError } from './lib/staleChunk';
 import { ConfigError } from './components/ConfigError';
 import { api, isDemo } from './lib/api';
 import { validateRelease } from './config/releaseCheck';
@@ -29,7 +30,7 @@ applyTextSize(loadTextSize());
 applyReduceMotion(loadReduceMotion());
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ErrorBoundary onError={(e, info) => reportCrash('render', e, { componentStack: info.componentStack })}>
+    <ErrorBoundary onError={(e, info) => { if (!isChunkError(e)) reportCrash('render', e, { componentStack: info.componentStack }); }}>
       {problems.length ? (
         <ConfigError problems={problems} />
       ) : (
