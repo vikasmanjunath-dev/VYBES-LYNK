@@ -21,9 +21,9 @@ export function SuggestionCard({ s, myBranch, myYear, index = 0, onDismiss, onBl
   const [explain, setExplain] = useState(false);
   return (
     <m.article {...enter(index)} className="card p-4" aria-label={t('sg.label').replace('{name}', () => s.full_name)} data-testid="suggestion-card">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <Link to={`/u/${s.id}`} tabIndex={-1} aria-hidden><Avatar name={s.full_name} id={s.id} url={s.avatar_url} size="lg" /></Link>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[9rem] flex-1">
           <div className="flex items-center gap-1.5">
             <Link to={`/u/${s.id}`} className="-my-2.5 block min-w-0 truncate py-2.5 text-base font-bold hover:text-accent">{s.full_name}</Link>
             <VerifyMark id={s.id} />
