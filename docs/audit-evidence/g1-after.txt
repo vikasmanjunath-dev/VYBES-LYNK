@@ -1,0 +1,18 @@
+Sa-01 | banned user signs up again, same USN, new mailbox => ERR [signup_not_allowed]
+Sa-01 | profiles for that USN after re-signup => 0
+Sa-01 | evidence of the report still held after account deletion => 1
+Sa-04 | suspended user edits own bio => OK (rows=0)
+Sa-04 | suspended user files a report => ERR [account_restricted]
+Sa-04 | suspended user reads connection contacts => ERR [account_restricted]
+Sa-04 | bio actually changed => 
+S-04 | stranger signs up with a USN nobody verified => ERR [usn_not_verified]
+S-03 | anonymous call to usn_available => ERR [permission denied for function usn_available]
+S-08 | sign-up with an empty domain allow-list => ERR [email_domain_not_allowed]
+S-02 | avatar_url = tracking pixel on another host => ERR [invalid_avatar]
+S-02 | stored avatar_url => NULL
+S-06 | objects listed by an anonymous client => 0
+S-06 | objects listed by a signed-in client => 1
+S-07 | files of the deleted account queued for removal from Storage => 1
+P-01 | coordinates of a 30-day-old row before any heartbeats by others => 12.825,77.515
+P-01 | same row after 1,000 heartbeats by another student (no pg_cron in this harness) => NULL
+P-01 | direct write leaves coordinates on a NOT-live row => NULL

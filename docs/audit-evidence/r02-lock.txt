@@ -1,0 +1,2 @@
+DELETE of the receiver issued 1.2 s into a 4 s send_request transaction waited 2.8 s (expected about 2.8 s)
+connections left after the delete: 0  (cascade removed the new request; no FK error reached the client)

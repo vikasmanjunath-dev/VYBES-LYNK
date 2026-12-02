@@ -1,0 +1,4 @@
+  ✘  1 [chromium] › e2e/targets.spec.ts:32:1 › A-01: named controls are >= 44 px and nothing interactive is below 24 px (4.1s)
+    Error: remove-interest hit width
+    Expected: >= 44
+    Received:    32
