@@ -162,7 +162,7 @@ export default function ChatPage() {
           messages.length === 0 ? (
             <EmptyState title={t('dm.hi')}>
               {t('dm.hiT')}
-              <span className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Conversation starters" data-testid="icebreakers">
+              <span className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label={t('ch.starters')} data-testid="icebreakers">
                 {icebreakers(myProfile, other).map((line) => (
                   <button key={line} type="button" onClick={() => { setText(line); document.getElementById('chat-input')?.focus(); }}
                     className="hit44 rounded-full bg-accent/10 px-3.5 py-2 text-left text-[0.9375rem] font-medium text-accent transition active:scale-95">{line}</button>
@@ -172,7 +172,7 @@ export default function ChatPage() {
           ) : (
             <>
             <EarlierButton show={earlier.hasMore} busy={earlier.busy} load={earlier.load} scroller={scrollerRef} />
-            <ul className="space-y-1.5" aria-label="Messages" data-testid="messages">
+            <ul className="space-y-1.5" aria-label={t('ch.msgs')} data-testid="messages">
               {(shown ?? []).map((m, i) => {
                 const mine = m.sender_id === userId;
                 const counts = reactionCounts(reactions, m.id, userId ?? '');
@@ -193,10 +193,10 @@ export default function ChatPage() {
                       {m.image_path && <ChatPhoto path={m.image_path} mine={mine} />}
                       {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && m.body}
                       <span className={`mt-0.5 block text-right text-[0.6875rem] ${mine ? 'text-white/85' : 'text-muted'}`}>{fmt(m.created_at)}</span>
-                      <span className="sr-only">. {open ? 'Hide' : 'Show'} reactions</span>
+                      <span className="sr-only">. {t(open ? 'ch.hideR' : 'ch.showR')}</span>
                     </button>
                     {counts.length > 0 && (
-                      <span className="mt-0.5 flex flex-wrap gap-1" role="group" aria-label="Reactions" data-testid="reaction-counts">
+                      <span className="mt-0.5 flex flex-wrap gap-1" role="group" aria-label={t('ch.reactions')} data-testid="reaction-counts">
                         {counts.map((c) => (
                           <button key={c.reaction} type="button" aria-pressed={c.mine} aria-label={`${c.label}, ${c.count}`} onClick={() => void react(m.id, c.mine ? null : c.reaction)}
                             className={`hit44 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8125rem] font-semibold ${c.mine ? 'bg-accent/15 text-accent' : 'bg-surface text-ink'}`}>
@@ -206,7 +206,7 @@ export default function ChatPage() {
                       </span>
                     )}
                     {open && (
-                      <span className="mt-1 flex max-w-full flex-wrap gap-1 rounded-3xl bg-surface p-1 shadow-sm" role="group" aria-label="Pick a reaction" data-testid="reaction-bar">
+                      <span className="mt-1 flex max-w-full flex-wrap gap-1 rounded-3xl bg-surface p-1 shadow-sm" role="group" aria-label={t('ch.pick')} data-testid="reaction-bar">
                         {MESSAGE_REACTIONS.map((r) => (
                           <button key={r.id} type="button" aria-pressed={my === r.id} aria-label={r.label} onClick={() => void react(m.id, my === r.id ? null : r.id)}
                             className={`hit44 grid h-11 w-11 place-items-center rounded-full text-[1.375rem] transition active:scale-90 ${my === r.id ? 'bg-accent/15' : ''}`}>
@@ -237,7 +237,8 @@ export default function ChatPage() {
 
       <Modal open={!!reportMsg} onClose={() => setReportMsg(null)} title={t('dm.report')}>
         <SelectField label={t('safe.problem')} value={reportWhy} onChange={(e) => setReportWhy(e.target.value)}>
-          {REPORT_REASONS.map((r) => <option key={r.label}>{r.label}</option>)}
+          {/* the value stays English: it is what moderators read */}
+          {REPORT_REASONS.map((r, i) => <option key={r.label} value={r.label}>{t(`rr.${i as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)}</option>)}
         </SelectField>
         <p className="mt-2 text-[0.8125rem] text-muted">{t('dm.reportT')}</p>
         <div className="mt-4 flex justify-end gap-2">
@@ -245,7 +246,7 @@ export default function ChatPage() {
           <Button loading={reportBusy} onClick={async () => {
             if (!reportMsg) return;
             setReportBusy(true);
-            try { await api.chat.reportMessage(reportMsg.id, reportWhy, REPORT_REASONS.find((r) => r.label === reportWhy)?.category ?? 'other'); setReportMsg(null); toast({ title: 'Report sent', body: 'A moderator will look at it.', tone: 'success' }); }
+            try { await api.chat.reportMessage(reportMsg.id, reportWhy, REPORT_REASONS.find((r) => r.label === reportWhy)?.category ?? 'other'); setReportMsg(null); toast({ title: t('ch.reported'), body: t('ch.reportedB'), tone: 'success' }); }
             catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); }
             finally { setReportBusy(false); }
           }}>{t('safe.send')}</Button>
