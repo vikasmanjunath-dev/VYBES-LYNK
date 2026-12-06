@@ -1,0 +1,40 @@
+import type { CampusEvent } from './types';
+
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[;,]/g, (c) => '\\' + c).replace(/\r\n|[\r\n]/g, '\\n'); // a lone CR must not start a new calendar line
+const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
+/** RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. */
+function fold(line: string): string {
+  const bytes = (c: string) => { const n = c.codePointAt(0)!; return n < 0x80 ? 1 : n < 0x800 ? 2 : n < 0x10000 ? 3 : 4; };
+  const out: string[] = [];
+  let part = '', size = 0;
+  for (const c of line) { // iterates code points, so a surrogate pair is never split
+    const b = bytes(c);
+    if (size + b > 74) { out.push(part); part = ''; size = 0; } // 74 leaves room for the continuation space
+    part += c; size += b;
+  }
+  out.push(part);
+  return out.join('\r\n ');
+}
+
+export function eventsToIcs(events: Pick<CampusEvent, 'id' | 'title' | 'description' | 'venue' | 'starts_at' | 'ends_at'>[], now = new Date()): string {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VYBES LYNK//Campus events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const e of events) {
+    const start = new Date(e.starts_at);
+    if (Number.isNaN(start.getTime())) continue;
+    const end = e.ends_at ? new Date(e.ends_at) : new Date(start.getTime() + 3_600_000);
+    lines.push('BEGIN:VEVENT', `UID:${e.id}@vybes-lynk`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+      `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.venue)}`, ...(e.description ? [`DESCRIPTION:${esc(e.description)}`] : []),
+      'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:Starts in 30 minutes', 'END:VALARM', 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+export function downloadIcs(name: string, ics: string): void {
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `${name.replace(/[^\w-]+/g, '-').slice(0, 40) || 'events'}.ics`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

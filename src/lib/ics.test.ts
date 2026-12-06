@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest';
+import { eventsToIcs } from './ics';
+
+describe('eventsToIcs', () => {
+  const e = { id: 'e1', title: 'Hack; night, 2026', description: 'Line1\nLine2', venue: 'Block A', starts_at: '2026-12-01T10:00:00.000Z', ends_at: null };
+  it('builds a valid calendar with escaped text and a default 1h length', () => {
+    const s = eventsToIcs([e], new Date('2026-11-01T00:00:00Z'));
+    expect(s).toContain('BEGIN:VCALENDAR');
+    expect(s).toContain('SUMMARY:Hack\\; night\\, 2026');
+    expect(s).toContain('DTSTART:20261201T100000Z');
+    expect(s).toContain('DTEND:20261201T110000Z');
+    expect(s).toContain('DESCRIPTION:Line1\\nLine2');
+    expect(s.endsWith('END:VCALENDAR\r\n')).toBe(true);
+  });
+  it('folds long non-ASCII text by bytes without cutting a character, and keeps it intact', () => {
+    const title = 'ಕನ್ನಡ ಹಬ್ಬ 🎉'.repeat(12);
+    const s = eventsToIcs([{ ...e, title }]);
+    for (const line of s.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+    expect(s.replace(/\r\n /g, '')).toContain(`SUMMARY:${title}`);
+  });
+  it('a lone carriage return cannot add a calendar line', () => {
+    expect(eventsToIcs([{ ...e, title: 'x\rATTENDEE:evil' }])).toContain('SUMMARY:x\\nATTENDEE:evil');
+  });
+  it('skips events with a bad date', () => {
+    expect(eventsToIcs([{ ...e, starts_at: 'nope' }])).not.toContain('VEVENT');
+  });
+});
