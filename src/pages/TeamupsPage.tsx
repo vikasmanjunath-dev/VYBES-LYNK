@@ -1,0 +1,86 @@
+import { useT } from '../hooks/useT';
+import { ClearFilters } from '../components/ClearFilters';
+import { isOneOf, isOneOfOrNull, isString, useSessionState } from '../hooks/useSessionState';
+import { Plus, Search } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { GroupsSwitch } from '../components/GroupsSwitch';
+import { Page } from '../components/layout/Page';
+import { TeamupCard } from '../components/TeamupCard';
+import { TeamupEditor } from '../components/TeamupEditor';
+import { Button } from '../components/ui/Button';
+import { Segmented, ToggleChip } from '../components/ui/Chip';
+import { CardSkeletons, EmptyState, ErrorState } from '../components/ui/Feedback';
+import { useToast } from '../context/ToastContext';
+import { useDebounced } from '../hooks/useAsync';
+import { useLiveQuery } from '../hooks/useLiveQuery';
+import { api } from '../lib/api';
+import { TEAMUP_KINDS, type TeamupKind } from '../lib/types';
+
+const PAGE = 20;
+
+export default function TeamupsPage() {
+  const { t } = useT();
+  const nav = useNavigate();
+  const { toast } = useToast();
+  const [tab, setTab] = useSessionState<'discover' | 'mine'>('filter:teamups:tab', 'discover', isOneOf<'discover' | 'mine'>(['discover', 'mine'] as const));
+  const [query, setQuery] = useSessionState('filter:teamups:query', '', isString, (v) => v === '');
+  const [kind, setKind] = useSessionState<TeamupKind | null>('filter:teamups:kind', null, (v): v is TeamupKind | null => isOneOfOrNull<TeamupKind>(TEAMUP_KINDS.map((x) => (typeof x === 'string' ? x : x.id) as TeamupKind))(v), (v) => v === null);
+  const [limit, setLimit] = useState(PAGE);
+  const [creating, setCreating] = useState(false);
+  const q = useDebounced(query, 300);
+
+  const list = useLiveQuery(
+    () => api.teamups.list({ query: q, kind, mine: tab === 'mine' }, { limit, offset: 0 }),
+    [q, kind, tab, limit],
+    { poll: { activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 } },
+  );
+  const rows = list.data ?? [];
+
+  return (
+    <Page title={t('ct.tTitle')} subtitle={t('ct.tSub')}
+      action={<Button size="sm" icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setCreating(true)}>{t('ct.tNew')}</Button>}>
+      <GroupsSwitch current="teamups" />
+      <Segmented label={t('ev.show')} value={tab} onChange={(v) => { setTab(v); setLimit(PAGE); }}
+        options={[{ value: 'discover', label: t('ct.discover') }, { value: 'mine', label: t('ct.tMine') }]} />
+
+      <div className="relative mt-3">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
+        <input type="search" aria-label={t('ct.tSearch')} placeholder={t('ct.tPh')} className="input h-11 pl-10" value={query}
+          onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+      </div>
+      <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t('ct.tKind')}>
+        {TEAMUP_KINDS.map((k) => (
+          <ToggleChip key={k.id} selected={kind === k.id} onClick={() => { setKind(kind === k.id ? null : k.id); setLimit(PAGE); }}>{k.label}</ToggleChip>
+        ))}
+      </div>
+
+      <ClearFilters active={query !== '' || kind !== null} onClear={() => { setQuery(''); setKind(null); setLimit(PAGE); }} />
+      <div className="mt-4" aria-live="polite">
+        {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
+          : list.loading && list.data === null ? <CardSkeletons count={3} />
+          : rows.length === 0 ? (
+            <EmptyState title={tab === 'mine' ? t('ev.nothing') : t('ct.tNo')}
+              action={<Button size="sm" onClick={() => (tab === 'mine' ? setTab('discover') : setCreating(true))}>{tab === 'mine' ? t('ct.tBrowse') : t('ct.tPost')}</Button>}>
+              {tab === 'mine' ? t('ct.tHMine') : q || kind ? t('ct.tHFilter') : t('ct.tHFirst')}
+            </EmptyState>
+          ) : (
+            <>
+              <ul className="space-y-3" data-testid="teamup-list">
+                {rows.map((p, i) => <li key={p.id}><TeamupCard post={p} index={i} /></li>)}
+              </ul>
+              {rows.length === limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
+            </>
+          )}
+      </div>
+
+      {creating && (
+        <TeamupEditor open onClose={() => setCreating(false)} onCreate={async (d) => {
+          const id = await api.teamups.create(d);
+          toast({ title: 'Posted', body: 'You will see answers on the post.', tone: 'success' });
+          nav(`/teamups/${id}`);
+        }} />
+      )}
+    </Page>
+  );
+}
