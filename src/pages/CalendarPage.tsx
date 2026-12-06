@@ -1,0 +1,46 @@
+import { CalendarPlus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Page } from '../components/layout/Page';
+import { Button } from '../components/ui/Button';
+import { EmptyState, ErrorState, Spinner } from '../components/ui/Feedback';
+import { useAsync } from '../hooks/useAsync';
+import { api } from '../lib/api';
+import { useT } from '../hooks/useT';
+import { clashingIds, dayHeading } from '../lib/calendar';
+import { downloadIcs, eventsToIcs } from '../lib/ics';
+
+/** My calendar: the events I am going to, by day, with one-tap export to the phone calendar. */
+export default function CalendarPage() {
+  const { t } = useT();
+  const ev = useAsync(() => api.events.list({ scope: 'going' }, { limit: 50, offset: 0 }), []);
+  const list = (ev.data ?? []).filter((e) => e.phase !== 'ended' && e.phase !== 'cancelled').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const days = new Map<string, typeof list>();
+  for (const e of list) {
+    const k = dayHeading(e.starts_at, { today: t('cal.today'), tomorrow: t('cal.tomorrow') });
+    days.set(k, [...(days.get(k) ?? []), e]);
+  }
+  const clashes = clashingIds(list);
+  return (
+    <Page title={t('cal.title')} subtitle={t('cal.sub')}
+      action={list.length ? <Button size="sm" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => downloadIcs('vybes-lynk-events', eventsToIcs(list))}>{t('cal.addAll')}</Button> : undefined}>
+      {ev.error ? <ErrorState message={ev.error} onRetry={ev.reload} /> : ev.loading && !ev.data ? <Spinner /> :
+        list.length === 0 ? <EmptyState title={t('cal.empty')}>{t('cal.emptyHint')} <Link to="/events" className="font-bold text-accent hover:underline">{t('cal.browse')}</Link></EmptyState> : (
+          <div className="space-y-5" data-testid="calendar">
+            {[...days.entries()].map(([day, items]) => (
+              <section key={day} aria-label={day}>
+                <h2 className="mb-2 px-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted">{day}</h2>
+                <ul className="space-y-2">
+                  {items.map((e) => (
+                    <li key={e.id}><Link to={`/events/${e.id}`} className="card flex items-center gap-3 p-4">
+                      <span className="w-16 shrink-0 text-sm font-bold text-accent">{new Date(e.starts_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+                      <span className="min-w-0 flex-1"><b className="block truncate">{e.title}</b><span className="text-sm text-muted">{e.venue}</span>{clashes.has(e.id) && <span data-testid="clash" className="block text-[0.8125rem] font-semibold text-danger">{t('cal.clash')}</span>}</span>
+                    </Link></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+    </Page>
+  );
+}
