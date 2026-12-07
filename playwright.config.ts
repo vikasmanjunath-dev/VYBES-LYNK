@@ -5,6 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
  * Supabase project. Set PW_CHROME_PATH to use an already-installed Chrome/Chromium instead of
  * Playwright's downloaded one.
  */
+process.env.TZ = 'Asia/Kolkata';   // specs build local times in Node; they must match the browser's timezoneId
+
 const PORT = Number(process.env.PW_PORT ?? 4173);   // set PW_PORT when another run already holds 4173
 
 export default defineConfig({
