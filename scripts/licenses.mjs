@@ -2,14 +2,14 @@
 //   node scripts/licenses.mjs          -> writes THIRD_PARTY_NOTICES.md
 //   node scripts/licenses.mjs --check  -> exits 1 if the file is stale, or any shipped package has an unknown or strong-copyleft licence
 // Map tiles and their attribution come from the tile provider you configure (VITE_TILE_URL / VITE_TILE_ATTRIBUTION); they are data, not code, and are not listed here.
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 const check = process.argv.includes('--check');
 const DENY = /(^|[^L])GPL|AGPL|SSPL|BUSL|CC-BY-NC/i;          // strong copyleft / non-commercial (LGPL is allowed when dynamically used; none expected)
-const tree = JSON.parse(execFileSync('npm', ['ls', '--omit=dev', '--all', '--json', '--long'], { cwd: root, encoding: 'utf8', maxBuffer: 64e6 }));
+// The lockfile, not `npm ls`: its tree shape differs between npm versions and installs.
+const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8')).packages;
 const pkgs = new Map();
 const add = (dir, note = '') => {
   const pj = path.join(dir, 'package.json');
@@ -21,7 +21,7 @@ const add = (dir, note = '') => {
   const file = fs.readdirSync(dir).find((f) => /^(licen[sc]e|copying|notice)(\.|$)/i.test(f));
   pkgs.set(key, { name: j.name, version: j.version, license: lic, repo: (typeof j.repository === 'string' ? j.repository : j.repository?.url ?? j.homepage ?? '').replace(/^git\+/, '').replace(/\.git$/, ''), text: file ? fs.readFileSync(path.join(dir, file), 'utf8').trim() : '', note });
 };
-(function walk(n) { for (const v of Object.values(n.dependencies ?? {})) { if (v.path) add(v.path); walk(v); } })(tree);
+for (const [dir, p] of Object.entries(lock)) if (dir && !p.dev && !p.devOptional && !p.peer) add(path.join(root, dir));
 const nm = path.join(root, 'node_modules');
 for (const d of fs.readdirSync(nm)) if (d.startsWith('workbox-')) add(path.join(nm, d), 'copied into the service worker by vite-plugin-pwa (dist/sw.js, dist/workbox-*.js)');
 if (fs.existsSync(path.join(nm, 'idb'))) add(path.join(nm, 'idb'), 'used by Workbox in the service worker');
