@@ -1,0 +1,24 @@
+name: healthcheck
+# Runs every 15 minutes and on demand. A failed run notifies the repository's watchers (Settings > Notifications); route it further
+# (e-mail / chat / pager) as described in docs/ops/UPTIME_ALERTS.md. Needs three repository secrets, see that file. NOT VERIFIED until run once against a real deployment.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe site, database and auth
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node scripts/ops/healthcheck.mjs
