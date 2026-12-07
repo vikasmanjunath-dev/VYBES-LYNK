@@ -1,0 +1,7 @@
+# Emulated mid-range Android profile  2026-11-10
+url=http://127.0.0.1:4173  viewport=360x800  cpu=4x slower  network=latency 150 ms, 1.7 Mbit/s down
+load event: 1485 ms
+map ready after sign-in (tiles container + first pin): 1356 ms
+long tasks total: 146 ms
+JS heap: 9 MB
+EMULATION ONLY - not a real device.

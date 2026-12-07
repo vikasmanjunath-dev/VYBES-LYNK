@@ -1,0 +1,14 @@
+RolldownError: Release configuration is incomplete (13):
+ - VITE_ALLOWED_EMAIL_DOMAINS still contains the placeholder "college.edu".
+ - VITE_CAMPUS_LAT must be set explicitly to a number (no defaults in production).
+ - VITE_CAMPUS_LNG must be set explicitly to a number (no defaults in production).
+ - VITE_CAMPUS_RADIUS_M must be set explicitly to a number (no defaults in production).
+ - VITE_CAMPUS_RADIUS_M must be between 50 and 3000 metres.
+ - VITE_CAMPUS_VERIFIED is not "true": walk the boundary with docs/ONSITE_BOUNDARY_TEST.md first, then set it.
+ - VITE_TILE_URL is not set: use a tile provider with an SLA (the public OpenStreetMap server is for development only).
+ - VITE_TILE_ATTRIBUTION is not set (required by every tile licence).
+ - VITE_OPERATOR_NAME is not set (who is the data fiduciary / operator named in the Privacy Policy).
+ - VITE_DATA_REGION is not set (where the database is hosted, e.g. the Supabase region, shown in the Privacy Policy).
+ - VITE_CONTACT_EMAIL must be a valid e-mail address.
+ - VITE_GRIEVANCE_OFFICER_NAME is not set (grievance officer named in the Privacy Policy).
+ - VITE_GRIEVANCE_OFFICER_EMAIL must be a valid e-mail address.
