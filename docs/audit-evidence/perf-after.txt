@@ -1,0 +1,27 @@
+# perf after  (2026-11-10), 2 vCPU, clients=16, 12s per run, DB layer only
+--- 3000 students, 733 live
+people @3000 users | number of failed transactions: 0 (0.000%) tps = 351.801046 (without initial connection time)  | n=4233 p50=44.5ms p95=69.8ms p99=84.1ms
+directory scrape by one signed-in student (1x campus, 3000 profiles): pages of 60 over every branch x year filter, as fast as possible
+
+  harvested 1020 of 2999 profiles in 28 calls / 0.06 s; stopped because: rate_limited
+payload per call @1x (733 live, viewer sees everybody):
+  people (full rows): 263180 raw / 12934 gzip
+  pins snapshot (lean): 126807 raw / 7837 gzip
+  pins delta 20s (lean): 6327 raw / 748 gzip
+pins_snapshot @3000 users | number of failed transactions: 0 (0.000%) tps = 271.650427 (without initial connection time)  | n=3273 p50=57.2ms p95=85.8ms p99=105.8ms
+pins_delta @3000 users | number of failed transactions: 0 (0.000%) tps = 478.356113 (without initial connection time)  | n=5747 p50=32.1ms p95=58.7ms p99=73.0ms
+pins_count @3000 users | number of failed transactions: 0 (0.000%) tps = 472.675738 (without initial connection time)  | n=5679 p50=32.4ms p95=59.4ms p99=70.6ms
+--- 15000 students, 3715 live
+people @15000 users | number of failed transactions: 0 (0.000%) tps = 88.617934 (without initial connection time)  | n=1074 p50=178.7ms p95=216.5ms p99=251.8ms
+pins_snapshot @15000 users | number of failed transactions: 0 (0.000%) tps = 68.384460 (without initial connection time)  | n=828 p50=228.9ms p95=276.1ms p99=312.9ms
+pins_delta @15000 users | number of failed transactions: 0 (0.000%) tps = 131.607058 (without initial connection time)  | n=1585 p50=119.4ms p95=155.7ms p99=178.0ms
+pins_count @15000 users | number of failed transactions: 0 (0.000%) tps = 127.113247 (without initial connection time)  | n=1535 p50=124.2ms p95=154.0ms p99=165.1ms
+--- 30000 students, 7447 live
+people @30000 users | number of failed transactions: 0 (0.000%) tps = 41.373515 (without initial connection time)  | n=504 p50=379.9ms p95=455.8ms p99=473.1ms
+pins_snapshot @30000 users | number of failed transactions: 0 (0.000%) tps = 33.683020 (without initial connection time)  | n=415 p50=461.9ms p95=548.5ms p99=622.1ms
+pins_delta @30000 users | number of failed transactions: 0 (0.000%) tps = 66.785019 (without initial connection time)  | n=811 p50=234.8ms p95=286.3ms p99=310.4ms
+pins_count @30000 users | number of failed transactions: 0 (0.000%) tps = 64.299633 (without initial connection time)  | n=781 p50=244.9ms p95=285.0ms p99=320.3ms
+--- messages: sender rate-limit query with 1,000,000 messages
+messages rate-limit query:   ->  Index Only Scan using messages_sender_idx on messages  (cost=0.43..8.45 rows=1 width=0) (actual rows=0 loops=1) Execution Time: 0.094 ms 
+messages rate-limit query:   ->  Index Only Scan using messages_sender_idx on messages  (cost=0.43..8.45 rows=1 width=0) (actual rows=0 loops=1) Execution Time: 0.048 ms 
+messages rate-limit query:   ->  Index Only Scan using messages_sender_idx on messages  (cost=0.43..8.45 rows=1 width=0) (actual rows=0 loops=1) Execution Time: 0.059 ms 

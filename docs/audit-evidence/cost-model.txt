@@ -1,0 +1,7 @@
+size  students  live  gz/snapshot  gz/delta  per-viewer-hour(gz)  requests/day(M)  egress GB/month (gz)  egress GB/month (raw)  est. USD
+1x        3000   733       7.7 KB   0.73 KB               0.6 MB            0.36                  27.2                  393.6 n/a (set prices)
+5x       15000  3665      38.3 KB   3.65 KB              3.02 MB             1.8                 680.5                9,840.7 n/a (set prices)
+10x      30000  7330      76.5 KB    7.3 KB              6.05 MB             3.6               2,721.9               39,362.8 n/a (set prices)
+
+Note: payload per call scales with the number of live pins, and the number of callers scales with students, so map transfer grows with the SQUARE of campus size.
+Assumptions in use: {"viewerHoursPerDay":1,"dailyActiveShare":0.5,"daysPerMonth":30,"snapshotPerHour":60,"deltaPerHour":180,"liveShare":0.24433333333333335}

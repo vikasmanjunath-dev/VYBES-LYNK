@@ -1,0 +1,16 @@
+# perf before  (2026-11-10), 2 vCPU, clients=16, 10s per run, DB layer only
+--- 3000 students, 733 live
+people @3000 users | number of failed transactions: 0 (0.000%) tps = 137.012752 (without initial connection time)  | n=1378 p50=113.9ms p95=160.7ms p99=190.2ms
+directory scrape by one signed-in student (1x campus, 3000 profiles): pages of 60 over every branch x year filter, as fast as possible
+
+  harvested 2999 of 2999 profiles in 80 calls / 0.20 s; stopped because: finished all filters
+payload per call @1x (733 live, viewer sees everybody):
+  people (full rows): 270377 raw / 14479 gzip
+--- 15000 students, 3715 live
+people @15000 users | number of failed transactions: 0 (0.000%) tps = 29.612148 (without initial connection time)  | n=304 p50=525.0ms p95=632.5ms p99=667.7ms
+--- 30000 students, 7447 live
+people @30000 users | number of failed transactions: 0 (0.000%) tps = 15.026844 (without initial connection time)  | n=160 p50=1050.3ms p95=1185.6ms p99=1205.0ms
+--- messages: sender rate-limit query with 1,000,000 messages
+messages rate-limit query:   ->  Seq Scan on messages  (cost=0.00..31364.00 rows=1 width=0) (actual rows=0 loops=1) Execution Time: 63.308 ms 
+messages rate-limit query:   ->  Seq Scan on messages  (cost=0.00..31364.00 rows=1 width=0) (actual rows=0 loops=1) Execution Time: 72.119 ms 
+messages rate-limit query:   ->  Seq Scan on messages  (cost=0.00..31364.00 rows=1 width=0) (actual rows=0 loops=1) Execution Time: 68.423 ms 

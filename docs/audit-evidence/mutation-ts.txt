@@ -1,0 +1,23 @@
+# TypeScript mutation test, 2026-11-10: killed 22 of 22 (21 in the full run; T22 survived, errors.test.ts was added, T22 re-run on its own: 3 tests fail = killed)
+T1 requestMachine: pair match ignores swapped direction        KILLED FAIL  src/lib/requestMachine.test.ts > relationFor > distinguishes outgoing and 
+T2 requestMachine: cooldown never applies                      KILLED FAIL  src/lib/requestMachine.test.ts > relationFor > holds the declined requeste
+T3 requestMachine: incoming/outgoing swapped                   KILLED FAIL  src/lib/requestMachine.test.ts > relationFor > distinguishes outgoing and 
+T4 validation: password min 8 -> 4                             KILLED FAIL  src/lib/validation.test.ts > sign-up validation > enforces password basics
+T5 validation: age upper bound off                             KILLED FAIL  src/lib/validation.test.ts > sign-up validation > requires 18+ |       Tes
+T6 validation: unknown vibes allowed                           KILLED FAIL  src/lib/validation.test.ts > validateProfileText boundaries (mutation surv
+T7 validation: bio limit +1000                                 KILLED FAIL  src/lib/validation.test.ts > validateProfileText boundaries (mutation surv
+T8 geo: bounds east edge exclusive                             KILLED FAIL  src/lib/geo.test.ts > geo helpers > insideBounds includes the edges and ex
+T9 geo: bounds south check dropped                             KILLED FAIL  src/lib/geo.test.ts > geo helpers > insideBounds includes the edges and ex
+T10 geo: rounding 4 dp -> 3 dp                                 KILLED FAIL  src/lib/geo.test.ts > geo helpers > roundCoord matches the database (4 dec
+T11 geo: active window boundary inclusive                      KILLED FAIL  src/lib/presence.test.ts > active-user expiry > is active just under 3 min
+T12 filters: hidden age matches age filter                     KILLED FAIL  src/lib/filters.test.ts > filterPeople > excludes people who hide their ag
+T13 filters: age max off by one                                KILLED FAIL  src/lib/filters.test.ts > filterPeople > treats the age range as inclusive
+T14 filters: USN match becomes substring                       KILLED FAIL  src/lib/filters.test.ts > filterPeople > matches an exact USN only when it
+T15 pinStore: snapshot does not clear old pins                 KILLED FAIL  src/lib/pinStore.test.ts > pin store > a snapshot replaces everything and 
+T16 pinStore: gone ids ignored                                 KILLED FAIL  src/hooks/useLivePins.test.tsx > useLivePins > starts with a snapshot, the
+T17 pinStore: forced refresh ignored                           KILLED FAIL  src/hooks/useLivePins.test.tsx > useLivePins > reload() forces a snapshot 
+T18 pinStore: periodic snapshot never due                      KILLED FAIL  src/hooks/useLivePins.test.tsx > useLivePins > takes a fresh snapshot at l
+T19 pinStore: stale pins never expire                          KILLED FAIL  src/lib/pinStore.test.ts > pin store > drops pins it could not refresh for
+T20 throttle: leading call dropped                             KILLED FAIL  src/lib/throttle.test.ts > throttled > runs immediately, then at most once
+T21 throttle: trailing call dropped                            KILLED FAIL  src/lib/throttle.test.ts > throttled > delivers a trailing call after a bu
+T22 errors: unknown error leaks raw message                    KILLED after src/lib/errors.test.ts was added (3 failing tests)
