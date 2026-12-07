@@ -1,0 +1,18 @@
+# D-04: dependency updates. Dependabot opens the pull requests; CI (lint, types, tests + coverage, SQL, Playwright, size budget, licence check)
+# decides whether they are safe. Nothing merges by itself. Review security updates the same week.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      react: { patterns: ['react', 'react-dom', 'react-router-dom', '@types/react*'] }
+      supabase: { patterns: ['@supabase/*'] }
+      lint-and-types: { patterns: ['eslint*', '@eslint/*', 'typescript*', '@typescript-eslint/*'], update-types: [minor, patch] }
+      test-tools: { patterns: ['vitest*', '@vitest/*', '@playwright/*', 'playwright*', '@testing-library/*', '@axe-core/*', 'jsdom'] }
+    labels: [dependencies]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    labels: [dependencies, ci]
