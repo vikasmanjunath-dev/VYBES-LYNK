@@ -34,8 +34,11 @@ test('events depth: waitlist promotes, QR/code check-in, host stats, official cl
   const guests = ['aarav.joshi1@college.edu', 'vihaan.menon3@college.edu', 'diya.rao4@college.edu'];
   const pages = [];
   for (const g of guests) { const p = await ctx.newPage(); await login(p, g); await p.goto(url); pages.push(p); }
-  await pages[0]!.getByRole('button', { name: 'Going', exact: true }).click();
-  await pages[1]!.getByRole('button', { name: 'Going', exact: true }).click();
+  for (const p of [pages[0]!, pages[1]!]) {
+    await p.getByRole('button', { name: 'Going', exact: true }).click();
+    await expect(p.getByText("You're going")).toBeVisible();   // saved before the next guest looks
+  }
+  await pages[2]!.reload();
   await pages[2]!.getByRole('button', { name: 'Join waitlist' }).click();
   await expect(pages[2]!.getByText(/On the waitlist \(#1\)/)).toBeVisible();
 
