@@ -47,13 +47,13 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y postgresql-16 || sudo apt-get install -y postgresql
           PGBIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1) npm run test:sql
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
           path: coverage
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -81,7 +81,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npx playwright test --shard=${{ matrix.shard }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report-${{ strategy.job-index }}
@@ -103,7 +103,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test e2e/visual.spec.ts --update-snapshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: snapshots
           path: e2e/visual.spec.ts-snapshots/*-linux.png
@@ -123,7 +123,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y postgresql-16 || sudo apt-get install -y postgresql
       - run: PGBIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1) python3 scripts/mutation/mut_sql.py
       - run: python3 scripts/mutation/mut_ts.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mutation
