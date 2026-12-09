@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process';
 import http from 'node:http';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -20,6 +22,14 @@ const goodApi = (req, res) => {
 };
 
 describe('healthcheck.mjs', () => {
+  it('reads the Supabase settings from deploy.env only when asked', async () => {
+    const site = await listen(goodSite), api = await listen(goodApi);
+    const dir = mkdtempSync(path.join(tmpdir(), 'hc-'));
+    writeFileSync(path.join(dir, 'deploy.env'), `VITE_SUPABASE_URL=${api}\nVITE_SUPABASE_ANON_KEY=k\n`);
+    const go = (args) => new Promise((res) => execFile('node', [script, ...args], { cwd: dir, env: { PATH: process.env.PATH, SITE_URL: site } }, (err, o, e) => res({ code: err ? err.code : 0, out: o + e })));
+    expect((await go(['--deploy-env'])).code).toBe(0);
+    expect((await go([])).out).toContain('missing SUPABASE_URL');
+  });
   it('passes against a healthy deployment', async () => {
     const site = await listen(goodSite), api = await listen(goodApi);
     const r = await run({ SITE_URL: site, SUPABASE_URL: api, SUPABASE_ANON_KEY: 'k' });

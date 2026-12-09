@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 // D-02: one command that says whether VYBES LYNK is up. Used by .github/workflows/healthcheck.yml (every 15 min) and by hand.
 //   SITE_URL=https://<your-domain> SUPABASE_URL=https://<ref>.supabase.co SUPABASE_ANON_KEY=<anon key> node scripts/ops/healthcheck.mjs
+//   SITE_URL=https://<your-domain> node scripts/ops/healthcheck.mjs --deploy-env      (Supabase URL and anon key come from ./deploy.env)
 // Exit 0 = all checks pass, 1 = at least one failed (the output says which). Prints no secrets.
-const need = (k) => { const v = process.env[k]; if (!v) { console.error(`missing ${k}`); process.exit(2); } return v.replace(/\/$/, ''); };
+import { readFileSync } from 'node:fs';
+import { parseEnv } from '../config-sql.mjs';
+// only on request, so a scheduled run or a test never picks up a local file by accident
+const file = process.argv.includes('--deploy-env') ? parseEnv(readFileSync('deploy.env', 'utf8')) : {};
+const env = { SUPABASE_URL: file.VITE_SUPABASE_URL, SUPABASE_ANON_KEY: file.VITE_SUPABASE_ANON_KEY, ...process.env };
+const need = (k) => { const v = env[k]; if (!v) { console.error(`missing ${k}`); process.exit(2); } return v.replace(/\/$/, ''); };
 const site = need('SITE_URL'), sb = need('SUPABASE_URL'), key = need('SUPABASE_ANON_KEY');
 // New-style publishable keys (sb_publishable_...) are not JWTs: send them as `apikey` only. Legacy anon keys (JWTs) also go in Authorization.
 const auth = key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {};
