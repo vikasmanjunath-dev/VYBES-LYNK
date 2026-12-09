@@ -27,9 +27,9 @@ export BACKUP_PASSPHRASE="drill-only-$(date +%s)"
 {
   echo "# restore drill (local rehearsal), $(date -u +%FT%TZ), $($PGBIN/postgres --version | cut -d' ' -f3)"
   echo "source: $($RUN $PGBIN/psql -h $DIR -p $PORT -U postgres -d source -Atc "select count(*) from public.profiles") students, $($RUN $PGBIN/psql -h $DIR -p $PORT -U postgres -d source -Atc "select count(*) from public.messages") messages"
-  SOURCE_DB_URL="$(URL source)" PATH="$PGBIN:$PATH" runuser -u postgres -- env SOURCE_DB_URL="$(URL source)" BACKUP_PASSPHRASE="$BACKUP_PASSPHRASE" PATH="$PGBIN:$PATH" bash scripts/backup/backup.sh $DIR/out
+  SOURCE_DB_URL="$(URL source)" PATH="$PGBIN:$PATH" $RUN env SOURCE_DB_URL="$(URL source)" BACKUP_PASSPHRASE="$BACKUP_PASSPHRASE" PATH="$PGBIN:$PATH" bash scripts/backup/backup.sh $DIR/out
   # a wrong passphrase must fail
-  if runuser -u postgres -- env TARGET_DB_URL="$(URL scratch)" BACKUP_PASSPHRASE="wrong" PATH="$PGBIN:$PATH" bash scripts/backup/restore-drill.sh $DIR/out/*.dump.enc >/dev/null 2>&1; then echo "FAIL: a wrong passphrase restored the backup"; exit 1; else echo "wrong passphrase: restore refused (good)"; fi
-  runuser -u postgres -- env TARGET_DB_URL="$(URL scratch)" BACKUP_PASSPHRASE="$BACKUP_PASSPHRASE" PATH="$PGBIN:$PATH" bash scripts/backup/restore-drill.sh $DIR/out/*.dump.enc "$(URL source)"
+  if $RUN env TARGET_DB_URL="$(URL scratch)" BACKUP_PASSPHRASE="wrong" PATH="$PGBIN:$PATH" bash scripts/backup/restore-drill.sh $DIR/out/*.dump.enc >/dev/null 2>&1; then echo "FAIL: a wrong passphrase restored the backup"; exit 1; else echo "wrong passphrase: restore refused (good)"; fi
+  $RUN env TARGET_DB_URL="$(URL scratch)" BACKUP_PASSPHRASE="$BACKUP_PASSPHRASE" PATH="$PGBIN:$PATH" bash scripts/backup/restore-drill.sh $DIR/out/*.dump.enc "$(URL source)"
   echo "plain-text check: $(strings $DIR/out/*.dump.enc | grep -c 'Student ' ) readable student names in the encrypted file"
 } 2>&1 | tee docs/audit-evidence/restore-drill.txt

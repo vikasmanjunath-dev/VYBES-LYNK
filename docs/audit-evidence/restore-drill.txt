@@ -1,10 +1,10 @@
-# restore drill (local rehearsal), 2026-11-10T16:11:47Z, 16.15
+# restore drill (local rehearsal), 2026-12-07T18:50:47Z, 16.15
 source: 3000 students, 20000 messages
-/tmp/vl-drill/out/vl-20261110T161147Z.dump.enc (1.3M)
+/tmp/vl-drill/out/vl-20261207T185047Z.dump.enc (1.7M)
 wrong passphrase: restore refused (good)
 checksum ok
-restored  (profiles/presence/connections/messages/reports/config/auth.users/policies/functions/checksum): 3000/3000/2960/20000/0/16/3000/8/57/d5886f3fcf177d01745a95449acb6a08
-restore took 0 s
-source    (same fields): 3000/3000/2960/20000/0/16/3000/8/57/d5886f3fcf177d01745a95449acb6a08
+restored  (profiles/presence/connections/messages/reports/config/auth.users/policies/functions/checksum): 3000/3000/2960/20000/0/26/3000/9/246/d5886f3fcf177d01745a95449acb6a08
+restore took 1 s
+source    (same fields): 3000/3000/2960/20000/0/26/3000/9/246/d5886f3fcf177d01745a95449acb6a08
 MATCH: restored copy equals the source
 plain-text check: 0 readable student names in the encrypted file
