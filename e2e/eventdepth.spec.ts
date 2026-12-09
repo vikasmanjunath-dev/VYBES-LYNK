@@ -36,7 +36,7 @@ test('events depth: waitlist promotes, QR/code check-in, host stats, official cl
   for (const g of guests) { const p = await ctx.newPage(); await login(p, g); await p.goto(url); pages.push(p); }
   for (const p of [pages[0]!, pages[1]!]) {
     await p.getByRole('button', { name: 'Going', exact: true }).click();
-    await expect(p.getByText("You're going")).toBeVisible();   // saved before the next guest looks
+    await expect(p.getByTestId('event-actions').getByText("You're going")).toBeVisible();   // saved before the next guest looks
   }
   await pages[2]!.reload();
   await pages[2]!.getByRole('button', { name: 'Join waitlist' }).click();
