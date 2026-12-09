@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Connect to a hosted Supabase project, apply every migration in order, then audit the result. Safe to re-run.
+# Connect to a hosted Supabase project, apply every migration in order, then audit the result.
+# Each file runs in one transaction: a failing file leaves nothing behind. Re-running files that already went in can fail,
+# so after a stop, fix the cause and continue with --from=<the file that stopped>.
 #
 #   export DATABASE_URL='postgresql://postgres.<ref>:<password>@<pooler-host>:5432/postgres'   # Dashboard > Connect > Session pooler
 #   bash scripts/ops/connect.sh            # checks, applies, audits
 #   bash scripts/ops/connect.sh --check    # checks and audits only, changes nothing
+#   bash scripts/ops/connect.sh --from=20261130000000   # apply that file and the later ones only
 #
 # Or give the pieces and the script builds the direct URL (needs IPv6 on your network):
 #   SUPABASE_REF=<ref> SUPABASE_DB_PASSWORD=<password> bash scripts/ops/connect.sh
@@ -11,7 +14,14 @@
 # The password is read from the environment only; it is never written to a file or printed.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-MODE=apply; [ "${1:-}" = "--check" ] && MODE=check
+MODE=apply; FROM=""
+for a in "$@"; do
+  case "$a" in
+    --check) MODE=check;;
+    --from=[0-9]*) FROM="${a#--from=}";;
+    *) echo "unknown option: $a (use --check or --from=YYYYMMDDhhmmss)"; exit 2;;
+  esac
+done
 command -v psql >/dev/null || { echo "psql is required (PostgreSQL client)"; exit 2; }
 
 if [ -z "${DATABASE_URL:-}" ]; then
@@ -39,7 +49,10 @@ if [ "$MODE" = apply ]; then
   echo "== 3/4 applying migrations"
   for f in supabase/migrations/*.sql; do
     case "$f" in *_init.sql) if [ "$HAS_APP" = 1 ]; then echo "   skip (already applied) $f"; continue; fi;; esac
-    echo "   $f"; PGOPTIONS="-c client_min_messages=warning" "${P[@]}" -o /dev/null -f "$f"
+    n=$(basename "$f"); if [ -n "$FROM" ] && [[ "$n" < "$FROM" ]]; then continue; fi
+    echo "   $f"
+    PGOPTIONS="-c client_min_messages=warning" "${P[@]}" --single-transaction -o /dev/null -f "$f" \
+      || { echo "STOPPED at $f (nothing from this file was kept). After fixing the cause: bash scripts/ops/connect.sh --from=${n%%_*}"; exit 5; }
   done
 else
   echo "== 3/4 applying migrations: skipped (--check)"
