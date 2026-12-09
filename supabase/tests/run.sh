@@ -99,6 +99,9 @@ $AUD < ../verify/remote_audit.sql 2>&1 | grep -E "FAIL|audited|passed|ERROR" || 
 $AUD -o /dev/null < ../verify/remote_audit.sql 2>/dev/null || { echo "AUDIT FAILED on a migrations-only database"; $AUD < ../verify/remote_audit.sql 2>&1 | grep -E "FAIL|ERROR" | head -20; exit 1; }
 if $SEEDPSQL < ../verify/remote_audit.sql 2>/dev/null; then echo "AUDIT FAILED: it accepted a database with demo profiles"; exit 1; fi
 echo "ok - remote audit passes on migrations only and refuses a seeded database"
+# the post-apply smoke test the owner runs on live: its success is an error that says SMOKE_OK, and it keeps nothing
+SMOKE=$($AUD -o /dev/null < ../verify/remote_smoke.sql 2>&1 || true)
+case "$SMOKE" in *"SMOKE_OK "*) echo "ok - remote smoke test passes on migrations only";; *) echo "SMOKE FAILED: $SMOKE"; exit 1;; esac
 # --- migration round trip: up twice (idempotent) then down must equal the init-only schema ---
 for db in rt_init rt_cycle; do
   $RUN $PGBIN/createdb -h $DIR -p $PORT -U postgres $db
