@@ -2,7 +2,7 @@ import { isString, useSessionState } from '../hooks/useSessionState';
 import { useOnline } from '../hooks/useOnline';
 import { useT } from '../hooks/useT';
 import { ChatPhoto, PHOTO_PLACEHOLDER, PhotoSender } from '../components/ChatPhoto';
-import { ArrowLeft, ArrowUp, Copy, Flag, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Copy, Flag, Search, ShieldCheck, X } from 'lucide-react';
 import { REPORT_REASONS } from '../config/options';
 import { Modal } from '../components/ui/Modal';
 import { SelectField } from '../components/ui/Field';
@@ -23,6 +23,7 @@ import { EarlierButton } from '../components/EarlierButton';
 import { CharsLeft } from '../components/CharsLeft';
 import { DayMark } from '../components/DayMark';
 import { JumpButton } from '../components/JumpButton';
+import { searchMessages } from '../lib/chatSearch';
 import { firstUnreadId } from '../lib/chatUnread';
 import { icebreakers } from '../lib/trust';
 import { myReaction, reactionCounts, withMyReaction } from '../lib/reactions';
@@ -58,6 +59,9 @@ export default function ChatPage() {
   const fetchBefore = useCallback((before: string) => api.chat.list(id, before), [id]);
   const earlier = useEarlier(messages, fetchBefore, id);
   const shown = earlier.all;
+  const [find, setFind] = useState<string | null>(null);   // null = search closed
+  useEffect(() => setFind(null), [id]);
+  const visible = find ? searchMessages(shown ?? [], find) : (shown ?? []);
   const stickRef = useRef(true);
   const [away, setAway] = useState(false);
   // The divider is fixed when the chat is opened and stays put although the messages are marked read straight away.
@@ -151,8 +155,17 @@ export default function ChatPage() {
           <h1 className="min-w-0 truncate text-[1.0625rem] font-semibold" data-testid="chat-title">{name}</h1>
           {other && <VerifyMark id={other.id} />}
         </Link>
-        <button type="button" onClick={() => setMeetup(true)} aria-label={t('dm.meetup')} title={t('dm.meetup')} className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-accent transition active:scale-90 hover:bg-accent/10"><ShieldCheck className="h-6 w-6" strokeWidth={2.2} aria-hidden /></button>
+        <button type="button" onClick={() => setFind((v) => (v === null ? '' : null))} aria-label={t(find === null ? 'cs.open' : 'cs.close')} aria-expanded={find !== null} className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-accent transition active:scale-90 hover:bg-accent/10">
+          {find === null ? <Search className="h-5 w-5" aria-hidden /> : <X className="h-5 w-5" aria-hidden />}
+        </button>
+        <button type="button" onClick={() => setMeetup(true)} aria-label={t('dm.meetup')} title={t('dm.meetup')} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-accent transition active:scale-90 hover:bg-accent/10"><ShieldCheck className="h-6 w-6" strokeWidth={2.2} aria-hidden /></button>
       </header>
+      {find !== null && (
+        <div className="border-b-[0.5px] border-line px-3 py-2">
+          <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} aria-label={t('cs.open')} placeholder={t('cs.open')} className="input min-h-11 w-full" />
+          {find.trim() && <p role="status" className="mt-1 text-[0.8125rem] text-muted">{t('cs.found').replace('{n}', String(visible.length))}</p>}
+        </div>
+      )}
       {meetup && <MeetupShare otherName={name} onClose={() => setMeetup(false)} />}
 
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -173,7 +186,7 @@ export default function ChatPage() {
             <>
             <EarlierButton show={earlier.hasMore} busy={earlier.busy} load={earlier.load} scroller={scrollerRef} />
             <ul className="space-y-1.5" aria-label={t('ch.msgs')} data-testid="messages">
-              {(shown ?? []).map((m, i) => {
+              {visible.map((m, i) => {
                 const mine = m.sender_id === userId;
                 const counts = reactionCounts(reactions, m.id, userId ?? '');
                 const open = picker === m.id;
@@ -186,7 +199,7 @@ export default function ChatPage() {
                     </li>
                   )}
                   <li className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-                    <DayMark at={m.created_at} previous={shown?.[i - 1]?.created_at} />
+                    <DayMark at={m.created_at} previous={visible[i - 1]?.created_at} />
                     <button type="button" aria-expanded={open}
                       onClick={() => setPicker(open ? null : m.id)}
                       className={`max-w-[80%] whitespace-pre-wrap break-words rounded-[20px] px-3.5 py-2 text-left text-[1.0625rem] leading-snug ${mine ? 'rounded-br-md bg-grad text-white' : 'rounded-bl-md bg-surface text-ink'}`}>
