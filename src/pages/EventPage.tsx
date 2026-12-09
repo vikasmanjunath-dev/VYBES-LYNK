@@ -1,3 +1,4 @@
+import { startsIn } from '../lib/startsIn';
 import { ArrowLeft, CalendarClock, Flag, MapPin, Pencil, Users } from 'lucide-react';
 import { downloadIcs, eventsToIcs } from '../lib/ics';
 import { useState } from 'react';
@@ -84,7 +85,7 @@ export default function EventPage() {
         {club.data && <Link to={`/circles/${club.data.id}`} data-testid="event-club"><Chip tone="accent">{t('cd.official')} · {club.data.name}</Chip></Link>}
         {e.description ? <p className="whitespace-pre-line text-[1rem] leading-relaxed">{e.description}</p> : <p className="text-muted">{t('tp.noDetails')}</p>}
         <ul className="space-y-1.5 text-[0.9375rem] text-muted">
-          <li className="inline-flex items-center gap-2"><CalendarClock className="h-4 w-4" aria-hidden /> <span data-testid="when">{whenText(e, ...dateLocale(lang))}</span>{e.phase === 'live' && <Chip tone="accent">{t('bg.live')}</Chip>}</li>
+          <li className="inline-flex items-center gap-2"><CalendarClock className="h-4 w-4" aria-hidden /> <span data-testid="when">{whenText(e, ...dateLocale(lang))}</span>{e.phase === 'upcoming' && startsIn(e.starts_at, lang) && <Chip tone="accent">{startsIn(e.starts_at, lang)}</Chip>}{e.phase === 'live' && <Chip tone="accent">{t('bg.live')}</Chip>}</li>
           {e.venue && <li className="flex items-center gap-2"><MapPin className="h-4 w-4" aria-hidden /> {e.venue}</li>}
           <li className="flex items-center gap-2"><Users className="h-4 w-4" aria-hidden /> <span data-testid="going">{t(e.capacity ? 'cd.goingOf' : 'cd.going').replace('{n}', String(e.going_count)).replace('{c}', String(e.capacity))}</span>{e.interested_count > 0 && <span>· {t('ep.interestedN').replace('{n}', String(e.interested_count))}</span>}</li>
         </ul>
