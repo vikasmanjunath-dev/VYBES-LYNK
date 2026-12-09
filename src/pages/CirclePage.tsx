@@ -1,4 +1,4 @@
-import { ArrowLeft, BadgeCheck, CalendarDays, Crown, Flag, LogOut, Pencil, Shield, Users } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, CalendarDays, CalendarPlus, Crown, Flag, LogOut, Pencil, Shield, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useT } from '../hooks/useT';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -20,6 +20,7 @@ import { useAsync } from '../hooks/useAsync';
 import { whenText } from '../lib/events';
 import { dateLocale } from '../lib/badgeText';
 import { api } from '../lib/api';
+import { downloadIcs, eventsToIcs } from '../lib/ics';
 import { filterMembers, MEMBER_SEARCH_FROM, canManage, formatMeet, meetIsPast } from '../lib/circles';
 import { friendlyMessage } from '../lib/errors';
 import type { CircleMember } from '../lib/types';
@@ -90,7 +91,9 @@ export default function CirclePage() {
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[rgb(var(--fill)/0.08)] p-3" data-testid="circle-meet">
             <CalendarDays className="h-5 w-5 text-accent" aria-hidden />
             <div className="min-w-0 flex-1">
-              {meet ? (<><p className="font-semibold">{t(past ? 'cp.lastMeet' : 'cp.nextMeet')}{meet}</p>{c.meet_note && <p className="text-[0.9375rem] text-muted">{c.meet_note}</p>}</>)
+              {meet ? (<><p className="font-semibold">{t(past ? 'cp.lastMeet' : 'cp.nextMeet')}{meet}</p>{c.meet_note && <p className="text-[0.9375rem] text-muted">{c.meet_note}</p>}
+                {!past && c.meet_at && <Button size="sm" variant="ghost" className="!min-h-11 !px-0" icon={<CalendarPlus className="h-4 w-4" aria-hidden />}
+                  onClick={() => downloadIcs(c.name, eventsToIcs([{ id: c.id, title: c.name, description: c.meet_note ?? '', venue: '', starts_at: c.meet_at!, ends_at: null }]))}>{t('cm.add')}</Button>}</>)
                 : <p className="text-muted">{t('cp.noMeet')}</p>}
             </div>
             {manage && <Button size="sm" variant="secondary" icon={<Pencil className="h-4 w-4" aria-hidden />} onClick={() => setDialog('edit')}>{t('tp.edit')}</Button>}
