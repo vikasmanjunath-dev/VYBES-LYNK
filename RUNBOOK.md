@@ -10,6 +10,8 @@ Owner roles: **Backend** (database/Supabase), **DevOps** (hosting, CI), **Modera
 ## 2. Backups and restore (rehearse before launch, then each quarter)
 **Targets (owner to confirm):** RPO 24 h with nightly dumps, ~5 min with PITR; RTO 2 h. Retention 30 days, then delete.
 
+**Before a real backup:** `pg_dump --version` must be the same major version as the database or newer (Supabase dashboard, Settings, Infrastructure). `npm run drill:local` rehearses the scripts (passes on macOS, 2026-12-08).
+
 **Backup (scripted).** `SOURCE_DB_URL=<read-only connection string> BACKUP_PASSPHRASE=<from the password manager> scripts/backup/backup.sh backups/`
 - `pg_dump -Fc` of the `public`, `private` and `auth` schemas, encrypted with AES-256 (PBKDF2, 600k rounds) as it is written; the plain dump never touches disk; a `.sha256` file is written next to it.
 - It contains personal data and the USN pepper. Store it in a **private** bucket readable by two named people; keep the passphrase somewhere else; delete after 30 days.
@@ -70,7 +72,8 @@ Back up, apply in the order listed in `docs/RELEASE_CHECKLIST.md`, run `supabase
 
 ### Apply sheet (rehearsed locally by `npm run test:sql`; not yet on live)
 1. Rotate the DB password; take a dump and prove it restores (section 2).
-2. Apply in this order, one at a time; stop at the first error:
+Success of `remote_smoke.sql` looks like an error message containing `SMOKE_OK`; any other text names the failing step. It rolls everything back.
+2. Apply in this order, one at a time; stop at the first error. `bash scripts/ops/connect.sh` does this (each file in one transaction; rehearsed on a copy shaped like today's live database, 2026-12-08). If it stops, fix the cause and continue with the `--from=` it prints; do not rerun the whole list on a database that already has the new files:
 
 | # | File in `supabase/migrations/` |
 |---|---|

@@ -7,7 +7,7 @@
 | **Owner** | Vikas Manjunath (product owner) |
 | **Launch campus** | DSATM, Udayapura, Bengaluru |
 | **Platform** | Mobile-first installable PWA, plus an Android shell (Capacitor 8, `com.vybeslynk.app`) |
-| **Version of this document** | 1.0 (November 2026, covers the product as built through update 126) |
+| **Version of this document** | 1.0 (November 2026, covers the product as built through update 132) |
 | **Status** | Built and tested in demo mode; real-backend rollout awaits owner actions (see section 14) |
 
 ## 1. Vision and problem
