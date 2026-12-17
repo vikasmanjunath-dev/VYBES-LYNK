@@ -1,3 +1,4 @@
+import { PHOTO_PLACEHOLDER } from '../lib/chatSearch';
 import { ImagePlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '../context/ToastContext';
@@ -9,7 +10,7 @@ import { Button } from './ui/Button';
 import { TextAreaField } from './ui/Field';
 import { Modal } from './ui/Modal';
 
-export const PHOTO_PLACEHOLDER = '📷 Photo';
+export { PHOTO_PLACEHOLDER };
 
 function useMediaUrl(path: string, resolve: (p: string) => Promise<string | null> = (x) => api.media.url(x)): { url: string | null; failed: boolean } {
   const [url, setUrl] = useState<string | null>(null);
