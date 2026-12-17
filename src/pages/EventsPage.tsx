@@ -9,6 +9,8 @@ import { EventEditor } from '../components/EventEditor';
 import { GroupsSwitch } from '../components/GroupsSwitch';
 import { Page } from '../components/layout/Page';
 import { Button } from '../components/ui/Button';
+import { inNextWeek } from '../lib/eventWeek';
+import { isFull } from '../lib/events';
 import { Segmented, ToggleChip } from '../components/ui/Chip';
 import { CardSkeletons, EmptyState, ErrorState } from '../components/ui/Feedback';
 import { useToast } from '../context/ToastContext';
@@ -27,6 +29,8 @@ export default function EventsPage() {
   const [scope, setScope] = useSessionState<Scope>('filter:events:scope', 'upcoming', isOneOf<Scope>(['upcoming', 'going', 'mine'] as const));
   const [query, setQuery] = useSessionState('filter:events:query', '', isString, (v) => v === '');
   const [category, setCategory] = useSessionState<EventCategory | null>('filter:events:category', null, (v): v is EventCategory | null => isOneOfOrNull<EventCategory>(EVENT_CATEGORIES.map((x) => (typeof x === 'string' ? x : x.id) as EventCategory))(v), (v) => v === null);
+  const [week, setWeek] = useSessionState('filter:events:week', false, (v): v is boolean => typeof v === 'boolean', (v) => !v);
+  const [space, setSpace] = useSessionState('filter:events:space', false, (v): v is boolean => typeof v === 'boolean', (v) => !v);
   const [limit, setLimit] = useState(PAGE);
   const [creating, setCreating] = useState(false);
   const q = useDebounced(query, 300);
@@ -36,7 +40,8 @@ export default function EventsPage() {
     [q, category, scope, limit],
     { poll: { activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 } },
   );
-  const rows = list.data ?? [];
+  const all = list.data ?? [];
+  const rows = all.filter((e) => (!week || inNextWeek(e.starts_at, e.ends_at)) && (!space || (!isFull(e) && e.phase !== 'cancelled' && e.phase !== 'ended')));
 
   return (
     <Page title={t('grp.events')} subtitle={t('events.sub')}
@@ -49,15 +54,19 @@ export default function EventsPage() {
       <div className="relative mt-3">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
         <input type="search" aria-label={t('ev.search')} placeholder={t('ev.ph')} className="input h-11 pl-10" value={query}
-          onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+          onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} onKeyDown={(e) => { if (e.key === 'Escape' && query) { setQuery(''); setLimit(PAGE); } }} />
       </div>
       <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t('ev.category')}>
         {EVENT_CATEGORIES.map((c) => (
           <ToggleChip key={c.id} selected={category === c.id} onClick={() => { setCategory(category === c.id ? null : c.id); setLimit(PAGE); }}>{c.label}</ToggleChip>
         ))}
+        <ToggleChip selected={week} onClick={() => setWeek(!week)}>{t('ev.week')}</ToggleChip>
+        <ToggleChip selected={space} onClick={() => setSpace(!space)}>{t('ct.space')}</ToggleChip>
       </div>
 
-      <ClearFilters active={query !== '' || category !== null} onClear={() => { setQuery(''); setCategory(null); setLimit(PAGE); }} />
+      <ClearFilters active={query !== '' || category !== null || week || space} onClear={() => { setQuery(''); setCategory(null); setWeek(false); setSpace(false); setLimit(PAGE); }} />
+      <p role="status" className="sr-only" data-testid="result-count">{list.data ? t('res.count').replace('{n}', String(rows.length)) : ''}</p>
+      {(week || space) && all.length === limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
       <div className="mt-4" aria-live="polite">
         {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
           : list.loading && list.data === null ? <CardSkeletons count={3} />
@@ -65,16 +74,16 @@ export default function EventsPage() {
             <EmptyState title={scope === 'upcoming' ? t('ev.none') : t('ev.nothing')}
               action={<Button size="sm" onClick={() => (scope === 'upcoming' ? setCreating(true) : setScope('upcoming'))}>{scope === 'upcoming' ? t('ev.post') : t('ev.browse')}</Button>}>
               {scope === 'going' ? t('ev.hGoing') : scope === 'mine' ? t('ev.hMine')
-                : q || category ? t('ev.hFilter') : t('ev.hFirst')}
+                : q || category || week || space ? t('ev.hFilter') : t('ev.hFirst')}
             </EmptyState>
           ) : (
             <>
               <ul className="space-y-3" data-testid="event-list">
                 {rows.map((e, i) => <li key={e.id}><EventCard event={e} index={i} /></li>)}
               </ul>
-              {rows.length === limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
             </>
           )}
+        {!list.error && list.data && all.length === limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
       </div>
 
       {creating && (
