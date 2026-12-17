@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useT } from '../../hooks/useT';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { CAMPUS } from '../../config/campus';
 import type { MapPin } from '../../lib/types';
@@ -137,6 +138,7 @@ export function buildItems(
 export const CampusMap = forwardRef<MapHandle, Props>(function CampusMap(
   { people, meId, connectedIds, requestedIds, ghostPos, selectedId, showBoundary = true, zones = [], showZones = false, onSelect, onDeselect }, ref,
 ) {
+  const { t } = useT();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const boundary = useRef<L.Rectangle | null>(null);
@@ -292,5 +294,5 @@ export const CampusMap = forwardRef<MapHandle, Props>(function CampusMap(
     }
   }, [selectedId, people, zoom]);
 
-  return <div ref={el} className="vl-map absolute inset-0 z-0" role="application" aria-label="Campus map with active students" data-testid="campus-map" />;
+  return <div ref={el} className="vl-map absolute inset-0 z-0" role="application" aria-label={t('ui.mapLabel')} data-testid="campus-map" />;
 });
