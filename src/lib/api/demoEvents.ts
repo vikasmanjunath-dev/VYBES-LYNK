@@ -407,7 +407,7 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
           })
           .filter((x): x is AdminEventReport => !!x)
           .sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at))
-          .slice(0, 100);
+          .slice(0, 200);
       },
       async actEvent(reportId, action, note) {
         await env.delay();
