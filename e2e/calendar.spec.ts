@@ -15,3 +15,20 @@ for (const scheme of SCHEMES) {
     await ctx.close();
   });
 }
+
+test('every calendar row says how I answered', async ({ browser }) => {
+  const ctx = await newCtx(browser, { width: 360, height: 780, scheme: 'light' });
+  const p = await ctx.newPage();
+  await login(p, 'aarav.joshi1@college.edu');
+  await p.goto('/events');
+  await p.locator('a[href^="/events/"]').first().click();
+  await p.getByRole('button', { name: 'Interested' }).click();
+  await expect(p.getByText("You're going").or(p.getByRole('button', { name: /Remove/ })).first()).toBeVisible();
+  await p.goto('/calendar');
+  await expect(p.locator('main h1')).toHaveText('My calendar');
+  const rows = p.getByTestId('calendar').locator('li');
+  const n = await rows.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) await expect(rows.nth(i)).toContainText(/Going|Interested|Waitlist/);
+  await ctx.close();
+});
