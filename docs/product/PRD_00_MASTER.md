@@ -7,7 +7,7 @@
 | **Owner** | Vikas Manjunath (product owner) |
 | **Launch campus** | DSATM, Udayapura, Bengaluru |
 | **Platform** | Mobile-first installable PWA, plus an Android shell (Capacitor 8, `com.vybeslynk.app`) |
-| **Version of this document** | 1.0 (November 2026, covers the product as built through update 132) |
+| **Version of this document** | 1.0 (November 2026, covers the product as built through update 170) |
 | **Status** | Built and tested in demo mode; real-backend rollout awaits owner actions (see section 14) |
 
 ## 1. Vision and problem
@@ -77,13 +77,15 @@ Shell navigation groups Circles, Team-ups, Events, Boards, Study and Feed behind
 
 ## 5. Scope delivered (as built)
 
-The product has 14 modules, 28 route entries, 42 migrations, 54 tables, 167 public RPCs and 77 private helpers (see `docs/reference/`). Tests: 566 unit and component, SQL suites p1-p34 (where present) plus g1-g3, and Playwright end-to-end suites across mobile and desktop in light and dark.
+The product has 14 modules, 28 route entries, 42 migrations, 54 tables, 167 public RPCs and 77 private helpers (see `docs/reference/`). Tests: 659 unit and component, SQL suites p1-p34 (where present) plus g1-g3, and Playwright end-to-end suites across mobile and desktop in light and dark.
 
 Delivery history (feature IDs used in the build log):
 - Foundations: auth, profiles, requests, map, chat, moderation, privacy hardening (audit groups G1-G3).
 - P1 circles, P2 vibe match, P3 team-ups, P4 events, P5 busy areas, P6 trust, P7 digest and join poster, P8 boards and reactions.
 - #61-#69 verification, group chat, photos, saved searches, vibe results, live timer, event depth, board depth.
 - #70 ID-photo verification and response-time stats; #71 badges and share card; #72 feed; #73 study, timetable, mentoring; #74 career boards; #75 multi-campus model; #76 accessibility audit; #77 monitoring; #78 final verification; #79 meet-up safety share.
+- Updates 133-149 (find and filter polish, client-side): chat search with highlighting (Escape closes); event and circle start countdowns; circle meet to calendar; event venue map link; events "This week" and "Has space" filters; circles "Has space" filter and "Biggest first" order; Escape clears list search boxes; screen-reader result counts on events and circles; unsent-draft markers on the dashboard, circle cards and event cards; moderators see how long each open report has waited (overdue at 24 h), stalking first then oldest; Insights shows errors against the 200 pilot budget. Filters and ordering act on the loaded page only.
+- Updates 150-162 (client-side): result counts, unsent-draft markers, report waiting times, error budget, search highlighting that follows accents and Indian scripts, a moderator card on the dashboard for waiting reports.
 
 ## 6. Cross-cutting requirements
 
