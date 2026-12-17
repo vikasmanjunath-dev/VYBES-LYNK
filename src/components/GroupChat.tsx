@@ -1,4 +1,6 @@
-import { ArrowUp, Bell, BellOff, Copy, Flag, MessageCircle, Trash2, VolumeX } from 'lucide-react';
+import { Highlight } from './Highlight';
+import { searchMessages } from '../lib/chatSearch';
+import { ArrowUp, Bell, BellOff, Copy, Flag, MessageCircle, Search, Trash2, VolumeX } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
@@ -39,6 +41,9 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
   const fetchBefore = useCallback((before: string) => api.groupChat.list(scope, id, before), [scope, id]);
   const earlier = useEarlier(rows, fetchBefore, `${scope}:${id}`);
   const shown = earlier.all;
+  const [find, setFind] = useState<string | null>(null);   // null = search closed
+  // removed messages have no text left to match
+  const visible = find?.trim() ? searchMessages((shown ?? []).filter((m) => !m.deleted), find) : (shown ?? []);
   const stick = useRef(true);
   const { t } = useT();
   const title = given ?? t('gc.title');
@@ -78,6 +83,13 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
       checkAway(el);
     } else if (stick.current) endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [rows, divider]);
+  // closing search puts the full list back: return to the newest message if that is where the reader was
+  const searched = useRef(false);
+  useEffect(() => {
+    const el = scroller.current;
+    if (find === null && searched.current && stick.current && el) el.scrollTop = el.scrollHeight;
+    searched.current = find !== null;
+  }, [find]);
 
   const once = useSingleFlight(); // a double tap on Report or Delete acts once
   async function send(e: FormEvent) {
@@ -99,11 +111,21 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
     <section className="mt-5" aria-label={title}>
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
         <h2 className="flex items-center gap-2 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted"><MessageCircle className="h-4 w-4" aria-hidden /> {title}</h2>
+        <div className="ml-auto flex items-center gap-2">
+        <button type="button" aria-label={t(find === null ? 'cs.open' : 'cs.close')} aria-expanded={find !== null} onClick={() => setFind((v) => (v === null ? '' : null))}
+          className="hit44 grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-[rgb(var(--fill)/0.14)]"><Search className="h-[18px] w-[18px]" aria-hidden /></button>
         <button type="button" aria-pressed={!notify} aria-label={t(notify ? 'gc.mute' : 'gc.unmute')} className="hit44 grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-[rgb(var(--fill)/0.14)]"
           onClick={() => { const next = !notify; setNotify(next); void api.groupChat.setNotify(scope, id, next).catch((e) => { setNotify(!next); toast({ title: friendlyMessage(e), tone: 'error' }); }); }}>
           {notify ? <Bell className="h-[18px] w-[18px]" aria-hidden /> : <BellOff className="h-[18px] w-[18px]" aria-hidden />}
         </button>
+        </div>
       </div>
+      {find !== null && (
+        <div className="mb-2">
+          <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setFind(null); }} aria-label={t('cs.open')} placeholder={t('cs.open')} className="input min-h-11 w-full" />
+          {find.trim() && <p role="status" className="mt-1 px-1 text-[0.8125rem] text-muted">{t('cs.found').replace('{n}', String(visible.length))}{earlier.hasMore && ` · ${t('cs.loaded')}`}</p>}
+        </div>
+      )}
       <div className="card overflow-hidden">
         <div className="relative">
         <div ref={scroller} className="max-h-80 min-h-24 overflow-y-auto p-3" onScroll={(e) => checkAway(e.currentTarget)}>
@@ -114,7 +136,7 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
               <>
               <EarlierButton show={earlier.hasMore} busy={earlier.busy} load={earlier.load} scroller={scroller} />
               <ul className="space-y-2.5" data-testid="group-messages">
-                {(shown ?? []).map((m, i) => (
+                {visible.map((m, i) => (
                   <Fragment key={m.id}>
                   {divider?.key === key && divider.msg === m.id && (
                     <li ref={line} data-testid="unread-divider" className="flex items-center gap-2 text-[0.8125rem] font-semibold text-accent">
@@ -122,7 +144,7 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
                     </li>
                   )}
                   <li className={`flex flex-col ${m.mine ? 'items-end' : 'items-start'}`}>
-                    <DayMark at={m.created_at} previous={shown?.[i - 1]?.created_at} />
+                    <DayMark at={m.created_at} previous={visible[i - 1]?.created_at} />
                     {m.deleted ? <p className="text-[0.8125rem] italic text-muted">{t('dm.removed')}</p> : (
                       <>
                         {!m.mine && (
@@ -133,7 +155,7 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
                         <button type="button" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}
                           className={`max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] px-3.5 py-2 text-left text-[1rem] leading-snug ${m.mine ? 'rounded-br-md bg-grad text-white' : 'rounded-bl-md bg-[rgb(var(--fill)/0.14)] text-ink'}`}>
                           {m.image_path && <ChatPhoto path={m.image_path} mine={m.mine} />}
-                          {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && m.body}
+                          {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Highlight text={m.body} query={find} />}
                           <span className={`mt-0.5 block text-right text-[0.6875rem] ${m.mine ? 'text-white/85' : 'text-muted'}`}>{fmt(m.created_at)}</span>
                         </button>
                         {open === m.id && (
