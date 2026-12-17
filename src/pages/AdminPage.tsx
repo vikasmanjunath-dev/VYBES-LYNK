@@ -1,3 +1,5 @@
+import { QueueSummary, WaitChip } from '../components/ReportWait';
+import { oldestFirst } from '../lib/reportWait';
 import { ShieldCheck } from 'lucide-react';
 import { AppealsQueue } from '../components/AppealsQueue';
 import { FeedbackInbox } from '../components/FeedbackInbox';
@@ -32,7 +34,7 @@ export default function AdminPage() {
   const viewToggle = <div className="mb-3"><Segmented<'review' | 'insights'> label="Moderator area" value={view} onChange={setView} options={[{ value: 'review', label: 'Review' }, { value: 'insights', label: 'Insights' }]} /></div>;
   const toggle = (
     <div className="mb-3">
-      <Segmented<Kind> label="What to review" value={kind} onChange={setKind} options={[{ value: 'people', label: 'People' }, { value: 'verify', label: 'Verify' }, { value: 'appeals', label: 'Appeals' }, { value: 'circles', label: 'Circles' }, { value: 'teamups', label: 'Team-ups' }, { value: 'events', label: 'Events' }, { value: 'boards', label: 'Boards' }, { value: 'feed', label: 'Feed' }, { value: 'feedback', label: 'Feedback' }]} />
+      <Segmented<Kind> scroll label="What to review" value={kind} onChange={setKind} options={[{ value: 'people', label: 'People' }, { value: 'verify', label: 'Verify' }, { value: 'appeals', label: 'Appeals' }, { value: 'circles', label: 'Circles' }, { value: 'teamups', label: 'Team-ups' }, { value: 'events', label: 'Events' }, { value: 'boards', label: 'Boards' }, { value: 'feed', label: 'Feed' }, { value: 'feedback', label: 'Feedback' }]} />
     </div>
   );
   if (view === 'insights') return <InsightsPanel toggle={viewToggle} />;
@@ -46,6 +48,7 @@ export default function AdminPage() {
 function PeopleModeration({ toggle }: { toggle: ReactNode }) {
   const [filter, setFilter] = useState<Filter>('open');
   const reports = useAsync(() => api.moderation.reports(filter), [filter]);
+  const list = filter === 'open' ? oldestFirst(reports.data ?? []) : reports.data ?? [];
   const [target, setTarget] = useState<{ report: AdminReport; action: AdminAction } | null>(null);
 
   if (reports.error) {
@@ -66,9 +69,11 @@ function PeopleModeration({ toggle }: { toggle: ReactNode }) {
           options={[{ value: 'open', label: 'Open' }, { value: 'actioned', label: 'Actioned' }, { value: 'dismissed', label: 'Dismissed' }]} />
       </div>
       {reports.loading && !reports.data ? <Spinner /> :
-        (reports.data ?? []).length === 0 ? <EmptyState icon={<ShieldCheck className="h-6 w-6" aria-hidden />} title="Nothing here">No {filter} reports.</EmptyState> : (
+        list.length === 0 ? <EmptyState icon={<ShieldCheck className="h-6 w-6" aria-hidden />} title="Nothing here">No {filter} reports.</EmptyState> : (
+          <>
+          {filter === 'open' && <QueueSummary list={list} />}
           <ul className="space-y-3" data-testid="reports">
-            {(reports.data ?? []).map((r) => (
+            {list.map((r) => (
               <li key={r.id} className="card space-y-3 p-4" aria-label={`Report about ${r.reported_name}`}>
                 <div className="flex items-center gap-3">
                   <Avatar name={r.reported_name} id={r.reported_id} url={r.reported_avatar} size="sm" />
@@ -80,6 +85,7 @@ function PeopleModeration({ toggle }: { toggle: ReactNode }) {
                     <Chip tone={r.category === 'stalking' ? 'accent' : undefined}>{r.category}</Chip>
                     <Chip>{r.reported_report_count} report{r.reported_report_count === 1 ? '' : 's'} · {r.distinct_reporters} {r.distinct_reporters === 1 ? 'person' : 'people'}</Chip>
                     {r.reported_state !== 'active' && <Chip tone="accent">{r.reported_state}</Chip>}
+                    {r.status === 'open' && <WaitChip at={r.created_at} />}
                   </div>
                 </div>
                 <p className="rounded-xl bg-[rgb(var(--fill)/0.12)] p-3 text-[0.9375rem]">{r.reason}</p>
@@ -96,6 +102,7 @@ function PeopleModeration({ toggle }: { toggle: ReactNode }) {
               </li>
             ))}
           </ul>
+          </>
         )}
       {target && <ActModal target={target} onClose={() => setTarget(null)} onDone={() => { setTarget(null); reports.reload(); }} />}
     </Page>
@@ -195,6 +202,7 @@ function ContentModeration({ toggle, kind, before }: { toggle: ReactNode; kind: 
   const label: Record<CircleAction, string> = { dismiss: 'Dismiss', hide: `Hide ${noun}`, restore: `Restore ${noun}` };
   const [filter, setFilter] = useState<Filter>('open');
   const reports = useAsync(() => kind.fetch(filter), [filter, noun]);
+  const list = filter === 'open' ? oldestFirst(reports.data ?? []) : reports.data ?? [];
   const [target, setTarget] = useState<{ report: ModItem; action: CircleAction } | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -219,9 +227,11 @@ function ContentModeration({ toggle, kind, before }: { toggle: ReactNode; kind: 
           options={[{ value: 'open', label: 'Open' }, { value: 'actioned', label: 'Actioned' }, { value: 'dismissed', label: 'Dismissed' }]} />
       </div>
       {reports.loading && !reports.data ? <Spinner /> :
-        (reports.data ?? []).length === 0 ? <EmptyState icon={<ShieldCheck className="h-6 w-6" aria-hidden />} title="Nothing here">No {filter} {noun} reports.</EmptyState> : (
+        list.length === 0 ? <EmptyState icon={<ShieldCheck className="h-6 w-6" aria-hidden />} title="Nothing here">No {filter} {noun} reports.</EmptyState> : (
+          <>
+          {filter === 'open' && <QueueSummary list={list} />}
           <ul className="space-y-3" data-testid={kind.testid}>
-            {(reports.data ?? []).map((r) => (
+            {list.map((r) => (
               <li key={r.id} className="card space-y-3 p-4" aria-label={`Report about ${noun} ${r.name}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -231,6 +241,7 @@ function ContentModeration({ toggle, kind, before }: { toggle: ReactNode; kind: 
                   <div className="flex flex-col items-end gap-1">
                     <Chip>{r.distinct} {r.distinct === 1 ? 'person' : 'people'} reported</Chip>
                     {r.hidden && <Chip tone="accent">hidden</Chip>}
+                    {r.status === 'open' && <WaitChip at={r.created_at} />}
                   </div>
                 </div>
                 <p className="rounded-xl bg-[rgb(var(--fill)/0.12)] p-3 text-[0.9375rem]">{r.reason}</p>
@@ -245,6 +256,7 @@ function ContentModeration({ toggle, kind, before }: { toggle: ReactNode; kind: 
               </li>
             ))}
           </ul>
+          </>
         )}
       {target && (
         <Modal open onClose={() => setTarget(null)} title={`${label[target.action]}: ${target.report.name}?`}>
