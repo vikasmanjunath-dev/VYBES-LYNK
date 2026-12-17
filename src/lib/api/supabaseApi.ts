@@ -605,7 +605,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       async adminPending() { return unwrap<AdminFeedPending[]>(await sb.rpc('admin_feed_pending', { p_limit: 100 })) ?? []; },
       async adminDecide(id, approve, note) { unwrap(await sb.rpc('admin_feed_decide', { p_post: id, p_approve: approve, p_note: note ?? null })); },
       async adminReports(status) {
-        return (unwrap<(Omit<AdminFeedReport, 'distinct_reporters'> & { distinct_reporters: number | string })[]>(await sb.rpc('admin_feed_reports', { p_status: status, p_limit: 100 })) ?? [])
+        return (unwrap<(Omit<AdminFeedReport, 'distinct_reporters'> & { distinct_reporters: number | string })[]>(await sb.rpc('admin_feed_reports', { p_status: status, p_limit: 200 })) ?? [])
           .map((r) => ({ ...r, distinct_reporters: Number(r.distinct_reporters) }));
       },
       async adminAct(reportId, action, note) { unwrap(await sb.rpc('admin_feed_act', { p_report: reportId, p_action: action, p_note: note ?? null })); },
@@ -655,19 +655,19 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
 
     moderation: {
-      async boardReports(status) { return unwrap<AdminBoardReport[]>(await sb.rpc('admin_board_reports', { p_status: status, p_limit: 100 })) ?? []; },
+      async boardReports(status) { return unwrap<AdminBoardReport[]>(await sb.rpc('admin_board_reports', { p_status: status, p_limit: 200 })) ?? []; },
       async actBoard(reportId: string, action: CircleAction, note?: string) {
         unwrap(await sb.rpc('admin_board_act', { p_report: reportId, p_action: action, p_note: note ?? null }));
       },
-      async eventReports(status) { return unwrap<AdminEventReport[]>(await sb.rpc('admin_event_reports', { p_status: status, p_limit: 100 })) ?? []; },
+      async eventReports(status) { return unwrap<AdminEventReport[]>(await sb.rpc('admin_event_reports', { p_status: status, p_limit: 200 })) ?? []; },
       async actEvent(reportId: string, action: CircleAction, note?: string) {
         unwrap(await sb.rpc('admin_event_act', { p_report: reportId, p_action: action, p_note: note ?? null }));
       },
-      async teamupReports(status) { return unwrap<AdminTeamupReport[]>(await sb.rpc('admin_teamup_reports', { p_status: status, p_limit: 100 })) ?? []; },
+      async teamupReports(status) { return unwrap<AdminTeamupReport[]>(await sb.rpc('admin_teamup_reports', { p_status: status, p_limit: 200 })) ?? []; },
       async actTeamup(reportId: string, action: CircleAction, note?: string) {
         unwrap(await sb.rpc('admin_teamup_act', { p_report: reportId, p_action: action, p_note: note ?? null }));
       },
-      async circleReports(status) { return unwrap<AdminCircleReport[]>(await sb.rpc('admin_circle_reports', { p_status: status, p_limit: 100 })) ?? []; },
+      async circleReports(status) { return unwrap<AdminCircleReport[]>(await sb.rpc('admin_circle_reports', { p_status: status, p_limit: 200 })) ?? []; },
       async actCircle(reportId: string, action: CircleAction, note?: string) {
         unwrap(await sb.rpc('admin_circle_act', { p_report: reportId, p_action: action, p_note: note ?? null }));
       },
@@ -675,7 +675,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       async ackWarning() { unwrap(await sb.rpc('ack_warning')); },
       async amIAdmin() { return unwrap<boolean>(await sb.rpc('am_i_admin')) === true; },
       async reports(status) {
-        return unwrap<AdminReport[]>(await sb.rpc('admin_reports', { p_status: status, p_limit: 100 })) ?? [];
+        return unwrap<AdminReport[]>(await sb.rpc('admin_reports', { p_status: status, p_limit: 200 })) ?? [];
       },
       async act(reportId: string, action: AdminAction, opts?: { days?: number; note?: string }) {
         unwrap(await sb.rpc('admin_act', { p_report: reportId, p_action: action, p_days: opts?.days ?? null, p_note: opts?.note ?? null }));
