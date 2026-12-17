@@ -201,6 +201,8 @@ test('terms and privacy pages are public, and a moderator can suspend a reported
   await mod.getByRole('link', { name: 'Profile' }).first().click();
   await mod.getByRole('link', { name: 'Moderation' }).click();
   await expect(mod.getByTestId('reports')).toContainText(name);
+  await expect(mod.getByTestId('reports')).toContainText('waiting under 1 h');
+  await expect(mod.getByTestId('queue-summary')).toContainText('0 waiting over 24 h');
   await mod.getByRole('button', { name: `Suspend ${name}` }).click();
   await mod.getByRole('dialog').getByRole('button', { name: 'Suspend' }).click();
   await expect(mod.getByText('No open reports.')).toBeVisible();
