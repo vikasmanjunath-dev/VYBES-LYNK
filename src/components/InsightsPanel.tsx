@@ -26,6 +26,12 @@ function Bars({ days, k, label }: { days: InsightsDay[]; k: Exclude<keyof Insigh
   );
 }
 
+/** KR3.3: at most this many error occurrences over the whole pilot. */
+const ERROR_BUDGET = 200;
+function ErrorBudget({ used, days }: { used: number; days: number }) {
+  return <p className={`text-sm font-semibold ${used > ERROR_BUDGET ? 'text-danger' : 'text-muted'}`} data-testid="error-budget">{used} of {ERROR_BUDGET} pilot error budget in the last {days} day{days === 1 ? '' : 's'}{used > ERROR_BUDGET ? ' (over budget)' : ''}.</p>;
+}
+
 /** Moderators only: counts per day and the app errors users hit. No person is ever named here. */
 export function InsightsPanel({ toggle }: { toggle: ReactNode }) {
   const [range, setRange] = useState<'7' | '14' | '30'>('14');
@@ -50,6 +56,7 @@ export function InsightsPanel({ toggle }: { toggle: ReactNode }) {
       )}
       {!noErrorAccess && <section aria-label="App errors" className="mt-6 space-y-2">
         <h2 className="text-base font-bold">App errors</h2>
+        {errs.data && ins.data && <ErrorBudget used={ins.data.days.reduce((n, d) => n + d.errors, 0)} days={ins.data.days.length} />}
         {errs.error ? <ErrorState message={errs.error} onRetry={errs.reload} /> : !errs.data ? <Spinner label="Loading errors" /> : errs.data.length === 0 ? (
           <p className="text-sm text-muted" data-testid="no-errors">No errors reported in this period.</p>
         ) : (
