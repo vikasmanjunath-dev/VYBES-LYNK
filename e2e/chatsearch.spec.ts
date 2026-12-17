@@ -26,7 +26,28 @@ test('search a chat: only matching messages show, closing brings them back', asy
   await expect(list).toContainText('bring the notes');
   await expect(list).not.toContainText('library later');
   await audit(p, 'chat search');
-  await p.getByRole('button', { name: 'Close search' }).click();
+  await p.getByRole('searchbox', { name: 'Search this chat' }).press('Escape');
+  await expect(p.getByRole('searchbox', { name: 'Search this chat' })).toHaveCount(0);
   await expect(list).toContainText('library later');
+  await ctx.close();
+});
+
+test('search a circle chat', async ({ browser }) => {
+  const ctx = await newCtx(browser, { width: 360, height: 780 });
+  const p = await ctx.newPage();
+  await login(p);
+  await p.goto('/circles');
+  await p.locator('main a[href^="/circles/"]').first().click();
+  const join = p.getByRole('button', { name: /^Join/ });
+  if (await join.isVisible().catch(() => false)) await join.click();
+  const box = p.getByRole('textbox', { name: 'Message' });
+  for (const text of ['seat by the window', 'bring snacks']) { await box.fill(text); await box.press('Enter'); await expect(p.getByTestId('group-messages')).toContainText(text); }
+  await p.getByRole('button', { name: 'Search this chat' }).click();
+  await p.getByRole('searchbox', { name: 'Search this chat' }).fill('snacks');
+  await expect(p.getByTestId('group-messages')).not.toContainText('seat by the window');
+  await expect(p.getByTestId('group-messages')).toContainText('bring snacks');
+  await audit(p, 'circle chat search');
+  await p.getByRole('searchbox', { name: 'Search this chat' }).press('Escape');
+  await expect(p.getByTestId('group-messages')).toContainText('seat by the window');
   await ctx.close();
 });
