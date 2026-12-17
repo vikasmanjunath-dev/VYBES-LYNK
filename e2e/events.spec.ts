@@ -81,6 +81,8 @@ test('events: post, RSVP with capacity, friends going, cancel, report, admin hid
   await mod.goto('/admin');
   await mod.getByRole('radio', { name: 'Events' }).click();
   await expect(mod.getByTestId('event-reports')).toContainText('Rooftop jam session');
+  await expect(mod.getByTestId('event-reports')).toContainText('waiting under 1 h');
+  await expect(mod.getByTestId('queue-summary')).toHaveText('1 open, 0 waiting over 24 h');
   await mod.getByRole('button', { name: 'Hide event Rooftop jam session' }).click();
   await mod.getByRole('dialog').getByRole('button', { name: 'Hide event' }).click();
   await expect(mod.getByText('No open event reports.')).toBeVisible();
