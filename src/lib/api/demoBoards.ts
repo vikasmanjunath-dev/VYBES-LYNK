@@ -228,7 +228,7 @@ export function createBoardsApi<Db extends CircleStore & BoardStore & { messages
           })
           .filter((x): x is AdminBoardReport => !!x)
           .sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at))
-          .slice(0, 100);
+          .slice(0, 200);
       },
       async actBoard(reportId, action, note) {
         await env.delay();
