@@ -1,8 +1,11 @@
+import { readSession } from '../lib/sessionState';
+import { isString } from '../hooks/useSessionState';
 import { CalendarClock, MapPin, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useT } from '../hooks/useT';
 import { badgeText, dateLocale, friendsLine } from '../lib/badgeText';
 import { phaseBadge, whenText } from '../lib/events';
+import { CountdownChip } from './CountdownChip';
 import { enter, m } from '../lib/motion';
 import type { CampusEvent } from '../lib/types';
 import { Chip } from './ui/Chip';
@@ -22,7 +25,9 @@ export function EventCard({ event, index = 0 }: { event: CampusEvent; index?: nu
       </div>
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.875rem] text-muted">
         <span className="inline-flex items-center gap-1.5"><CalendarClock className="h-4 w-4" aria-hidden /> {whenText(event, ...dateLocale(lang))}</span>
+        {event.phase === 'upcoming' && <CountdownChip at={event.starts_at} />}
         {event.venue && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden /> {event.venue}</span>}
+        {(event.is_mine || event.my_rsvp === 'going') && event.phase !== 'cancelled' && readSession(`draft:event:${event.id}`, '', isString).trim() && <span className="font-semibold text-accent">{t('dh.draft')}</span>}
         <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" aria-hidden /> {t(event.capacity ? 'cd.goingOf' : 'cd.going').replace('{n}', String(event.going_count)).replace('{c}', String(event.capacity))}</span>
         {badge && <span className="font-semibold text-accent">{badgeText(badge, t)}</span>}
       </p>
