@@ -26,6 +26,8 @@ export default function CirclesPage() {
   const [tab, setTab] = useSessionState<'discover' | 'mine'>('filter:circles:tab', 'discover', isOneOf<'discover' | 'mine'>(['discover', 'mine'] as const));
   const [query, setQuery] = useSessionState('filter:circles:query', '', isString, (v) => v === '');
   const [topic, setTopic] = useSessionState<CircleTopic | null>('filter:circles:topic', null, (v): v is CircleTopic | null => isOneOfOrNull<CircleTopic>(CIRCLE_TOPICS.map((x) => (typeof x === 'string' ? x : x.id) as CircleTopic))(v), (v) => v === null);
+  const [space, setSpace] = useSessionState('filter:circles:space', false, (v): v is boolean => typeof v === 'boolean', (v) => !v);
+  const [big, setBig] = useSessionState('filter:circles:big', false, (v): v is boolean => typeof v === 'boolean', (v) => !v);
   const [limit, setLimit] = useState(PAGE);
   const [creating, setCreating] = useState(false);
   const q = useDebounced(query, 300);
@@ -37,7 +39,9 @@ export default function CirclesPage() {
     [q, topic, tab, limit],
     { poll: { activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 } },
   );
-  const rows = list.data ?? [];
+  const all = list.data ?? [];
+  const shown = space ? all.filter((c) => !c.is_full || c.is_member) : all;
+  const rows = big ? [...shown].sort((a, b) => b.member_count - a.member_count) : shown;
 
   return (
     <Page title={t('grp.circles')} subtitle={t('circles.sub')}
@@ -49,31 +53,35 @@ export default function CirclesPage() {
       <div className="relative mt-3">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
         <input type="search" aria-label={t('ct.search')} placeholder={t('ct.search')} className="input h-11 pl-10" value={query}
-          onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+          onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} onKeyDown={(e) => { if (e.key === 'Escape' && query) { setQuery(''); setLimit(PAGE); } }} />
       </div>
       <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t('ct.topic')}>
         {CIRCLE_TOPICS.map((t) => (
           <ToggleChip key={t.id} selected={topic === t.id} onClick={() => { setTopic(topic === t.id ? null : t.id); setLimit(PAGE); }}>{t.label}</ToggleChip>
         ))}
+        <ToggleChip selected={space} onClick={() => setSpace(!space)}>{t('ct.space')}</ToggleChip>
+        <ToggleChip selected={big} onClick={() => setBig(!big)}>{t('ct.big')}</ToggleChip>
       </div>
 
-      <ClearFilters active={query !== '' || topic !== null} onClear={() => { setQuery(''); setTopic(null); setLimit(PAGE); }} />
+      <ClearFilters active={query !== '' || topic !== null || space || big} onClear={() => { setQuery(''); setTopic(null); setSpace(false); setBig(false); setLimit(PAGE); }} />
+      <p role="status" className="sr-only" data-testid="result-count">{list.data ? t('res.count').replace('{n}', String(rows.length)) : ''}</p>
+      {(space || big) && all.length === limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
       <div className="mt-4" aria-live="polite">
         {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
           : list.loading && list.data === null ? <CardSkeletons count={3} />
           : rows.length === 0 ? (
             <EmptyState title={tab === 'mine' ? t('ct.noJoined') : t('ct.noMatch')}
               action={<Button size="sm" onClick={() => (tab === 'mine' ? setTab('discover') : setCreating(true))}>{tab === 'mine' ? t('ct.browse') : t('ct.start')}</Button>}>
-              {tab === 'mine' ? t('ct.hMine') : q || topic ? t('ct.hFilter') : t('ct.hFirst')}
+              {tab === 'mine' ? t('ct.hMine') : q || topic || space ? t('ct.hFilter') : t('ct.hFirst')}
             </EmptyState>
           ) : (
             <>
               <ul className="space-y-3" data-testid="circle-list">
                 {rows.map((c, i) => <li key={c.id}><CircleCard circle={c} index={i} official={officialIds.has(c.id)} /></li>)}
               </ul>
-              {rows.length === limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
             </>
           )}
+        {!list.error && list.data && all.length === limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
       </div>
 
       {creating && (
