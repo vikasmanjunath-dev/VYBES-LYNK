@@ -3,7 +3,9 @@
 Template to agree with the college. The software gives a queue and the actions below; **it does not provide people**. Every `[OWNER]` cell must be filled before launch. Targets are proposals, not facts about what you can staff.
 
 ## What the tool does (built and tested)
-Report categories: harassment, stalking, impersonation, inappropriate, spam, other. The queue (Profile -> Moderation, admins only) puts open stalking reports first, then newest first, and shows how many distinct people reported the same account. Actions: `dismiss`, `warn`, `suspend` (days), `ban`, `remove_photo`, `restore`. The report row records who acted, when, the action and the note. There is no notification to the reported person and no separate audit-log table yet: communicate sanctions yourselves if your policy says they must be told (counsel). Reporters are rate-limited (config `report_rate_limit_per_hour`); a banned or suspended USN cannot re-register while the sanction stands (hashed fingerprint only); report evidence is deleted after `report_evidence_retention_days` (365 proposed).
+When reports are waiting, a moderator's home screen shows the count, the longest wait and any stalking reports; nothing is pushed or e-mailed, so open the app at least daily.
+
+Report categories: harassment, stalking, impersonation, inappropriate, spam, other. The queue (Profile -> Moderation, admins only) puts open stalking reports first, then the longest waiting, marks anything over 24 h as overdue, and shows how many distinct people reported the same account. Actions: `dismiss`, `warn`, `suspend` (days), `ban`, `remove_photo`, `restore`. The report row records who acted, when, the action and the note. There is no notification to the reported person and no separate audit-log table yet: communicate sanctions yourselves if your policy says they must be told (counsel). Reporters are rate-limited (config `report_rate_limit_per_hour`); a banned or suspended USN cannot re-register while the sanction stands (hashed fingerprint only); report evidence is deleted after `report_evidence_retention_days` (365 proposed).
 
 ## Staffing
 | Item | Decision |
