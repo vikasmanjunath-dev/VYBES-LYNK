@@ -1,8 +1,11 @@
+import { readSession } from '../lib/sessionState';
+import { isString } from '../hooks/useSessionState';
 import { BadgeCheck, CalendarDays, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useT } from '../hooks/useT';
 import { dateLocale } from '../lib/badgeText';
 import { formatMeet, meetIsPast } from '../lib/circles';
+import { CountdownChip } from './CountdownChip';
 import { enter, m } from '../lib/motion';
 import type { Circle } from '../lib/types';
 import { Chip } from './ui/Chip';
@@ -24,8 +27,10 @@ export function CircleCard({ circle, index = 0, official = false }: { circle: Ci
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.875rem] text-muted">
         <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" aria-hidden /> {t(circle.member_count === 1 ? 'cd.member1' : 'cd.memberN').replace('{n}', String(circle.member_count))}</span>
         {meet && <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4" aria-hidden /> {meet}</span>}
+        {meet && circle.meet_at && <CountdownChip at={circle.meet_at} />}
         {circle.is_member && <span className="font-semibold text-accent">{t(circle.my_role === 'owner' ? 'cd.own' : 'cd.joined')}</span>}
         {circle.is_full && !circle.is_member && <span>{t('cd.full')}</span>}
+        {circle.is_member && readSession(`draft:circle:${circle.id}`, '', isString).trim() && <span className="font-semibold text-accent">{t('dh.draft')}</span>}
       </p>
     </m.article>
   );
