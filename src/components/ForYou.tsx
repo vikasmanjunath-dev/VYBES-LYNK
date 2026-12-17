@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './ui/Button';
 import { CardSkeletons, EmptyState, ErrorState } from './ui/Feedback';
+import { InviteButton } from './InviteButton';
 import { SuggestionCard } from './SuggestionCard';
 import { useAuth } from '../context/AuthContext';
 import { useLiveQuery } from '../hooks/useLiveQuery';
@@ -26,7 +27,7 @@ export function ForYou({ max, compact, throughConnections }: { max?: number; com
     const noTags = (profile?.interests.length ?? 0) + (profile?.vibes.length ?? 0) === 0;
     return (
       <EmptyState title={t(noTags ? 'fy.noTags' : throughConnections ? 'fy.noVia' : 'fy.none')}
-        action={noTags ? <Link to="/profile"><Button size="sm">{t('fy.edit')}</Button></Link> : undefined}>
+        action={noTags ? <Link to="/profile"><Button size="sm">{t('fy.edit')}</Button></Link> : throughConnections ? undefined : <InviteButton />}>
         {t(noTags ? 'fy.noTagsB' : throughConnections ? 'fy.noViaB' : 'fy.noneB')}
       </EmptyState>
     );
