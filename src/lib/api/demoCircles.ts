@@ -253,7 +253,7 @@ export function createCirclesApi<Db extends CircleStore>(env: CircleEnv<Db>): Pi
             distinct_reporters: new Set(db.circleReports.filter((x) => x.circle_id === c.id).map((x) => x.reporter_id)).size,
           });
         }
-        return rows.sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at)).slice(0, 100);
+        return rows.sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at)).slice(0, 200);
       },
       async actCircle(reportId, action, note) {
         await env.delay();
