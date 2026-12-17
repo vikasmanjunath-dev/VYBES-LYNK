@@ -25,3 +25,13 @@ describe('eventsToIcs', () => {
     expect(eventsToIcs([{ ...e, starts_at: 'nope' }])).not.toContain('VEVENT');
   });
 });
+
+describe('eventsToIcs RSVP', () => {
+  const base = { title: 'T', description: '', venue: 'V', starts_at: '2026-12-20T10:00:00Z', ends_at: null };
+  it('marks interested and waitlisted as tentative, going as confirmed, and never drops an event', () => {
+    const out = eventsToIcs([{ ...base, id: 'a', my_rsvp: 'going' }, { ...base, id: 'b', my_rsvp: 'interested' }, { ...base, id: 'c', my_rsvp: 'waitlist' }]);
+    expect(out.match(/STATUS:CONFIRMED/g)).toHaveLength(1);
+    expect(out.match(/STATUS:TENTATIVE/g)).toHaveLength(2);
+    expect(out).toContain('c@vybes-lynk');
+  });
+});
