@@ -22,7 +22,8 @@ test('Circles section tabs do not run into each other, in all three languages', 
     await page.goto('/study');   // the last tab: it must be on screen when the page opens
     const row = page.getByRole('radiogroup').first();
     await expect(row.getByRole('radio')).toHaveCount(6);
-    const clipped = await row.getByRole('radio').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+    // a few px of tolerance: some fonts' Kannada conjuncts overhang their advance width, which clips nothing
+    const clipped = await row.getByRole('radio').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 4).map((e) => e.textContent));
     expect(clipped, lang).toEqual([]);
     await expect(row.getByRole('radio').last()).toBeInViewport({ ratio: 0.95 });
   }
