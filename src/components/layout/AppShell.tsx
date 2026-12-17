@@ -50,14 +50,14 @@ function Nav() {
       {/* desktop sidebar (macOS style: translucent, tinted selection) */}
       <aside className="glass hidden w-64 shrink-0 flex-col border-r-[0.5px] border-line p-3 md:flex">
         <div className="mb-5 px-3 pt-3"><Logo /></div>
-        <nav aria-label={t('as.main')} className="flex flex-1 flex-col gap-0.5">
+        <nav aria-label={t('as.main')} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
           {TABS.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={({ isActive }) => clsx(
-              'relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-[0.9375rem] font-medium transition-colors',
+              'relative flex min-h-11 shrink-0 items-center gap-3 rounded-[10px] px-3 py-2 text-[0.9375rem] font-medium transition-colors',
               on(to, isActive) ? 'bg-accent/12 text-accent' : 'text-ink/80 hover:bg-[rgb(var(--fill)/0.12)]')}>
               <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden /> {t(label)}
               {to === '/dashboard' && count > 0 && (
-                <span aria-label={`${count} pending request${count === 1 ? '' : 's'}`} className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[#ff3b30] px-1.5 text-[0.75rem] font-bold text-white">{count}</span>
+                <span aria-label={(count === 1 ? t('ui.pending1') : t('ui.pendingN')).replace('{n}', String(count))} className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[rgb(var(--badge))] px-1.5 text-[0.75rem] font-bold text-white">{count}</span>
               )}
             </NavLink>
           ))}
@@ -79,7 +79,7 @@ function Nav() {
                       {isActive && <m.span layoutId="tab-indicator" transition={SPRING_SNAPPY} className="absolute inset-x-0 inset-y-0 rounded-full bg-accent/12" aria-hidden />}
                       <Icon className="relative h-6 w-6" strokeWidth={isActive ? 2.2 : 1.75} fill={isActive ? 'currentColor' : 'none'} fillOpacity={0.2} aria-hidden />
                       {to === '/dashboard' && count > 0 && (
-                        <span aria-label={`${count} pending request${count === 1 ? '' : 's'}`} data-testid="request-badge" className="absolute -right-0.5 -top-0.5 grid animate-pop place-items-center rounded-full bg-[#ff3b30] px-1 text-[0.6875rem] font-bold text-white" style={{ height: 18, minWidth: 18 }}><Roll value={count} /></span>
+                        <span aria-label={(count === 1 ? t('ui.pending1') : t('ui.pendingN')).replace('{n}', String(count))} data-testid="request-badge" className="absolute -right-0.5 -top-0.5 grid animate-pop place-items-center rounded-full bg-[rgb(var(--badge))] px-1 text-[0.6875rem] font-bold text-white" style={{ height: 18, minWidth: 18 }}><Roll value={count} /></span>
                       )}
                     </span>
                     {t(label)}
