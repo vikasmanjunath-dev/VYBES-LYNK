@@ -172,7 +172,7 @@ export function adminDecide(env: FeedEnv, id: string, approve: boolean, note?: s
 export function adminReports(env: FeedEnv, status: 'open' | 'dismissed' | 'actioned' | 'all'): AdminFeedReport[] {
   admin(env); const s = loadFeed();
   return s.reports.filter((r) => status === 'all' || r.status === status).sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at))
-    .map((r) => {
+    .slice(0, 200).map((r) => {
       const p = s.posts.find((x) => x.id === r.post_id)!; const anon = p.kind === 'confession';
       return { id: r.id, reason: r.reason, created_at: r.created_at, status: r.status, action: r.action, admin_note: r.admin_note,
         reporter_name: env.users.find((u) => u.id === r.reporter_id)?.full_name ?? 'Someone', post_id: p.id, post_kind: p.kind, post_body: p.body, post_status: p.status,
