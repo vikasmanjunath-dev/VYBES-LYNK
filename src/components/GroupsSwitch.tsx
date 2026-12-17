@@ -8,7 +8,7 @@ export function GroupsSwitch({ current }: { current: 'circles' | 'teamups' | 'ev
   const { t } = useT();
   return (
     <div className="mb-3">
-      <Segmented label="Groups" value={current} onChange={(v) => nav(`/${v}`)}
+      <Segmented scroll label={t('ui.groups')} value={current} onChange={(v) => nav(`/${v}`)}
         options={[{ value: 'circles', label: t('grp.circles') }, { value: 'teamups', label: t('grp.teamups') }, { value: 'events', label: t('grp.events') }, { value: 'boards', label: t('grp.boards') }, { value: 'feed', label: t('grp.feed') }, { value: 'study', label: t('grp.study') }]} />
     </div>
   );
