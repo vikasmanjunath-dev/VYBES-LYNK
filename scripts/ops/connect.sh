@@ -60,4 +60,4 @@ fi
 
 echo "== 4/4 audit"
 "${P[@]}" -f supabase/verify/remote_audit.sql 2>&1 | grep -E "NOTICE|WARNING|ERROR" | sed -E 's/^(psql:[^ ]+ )?//' || true
-echo "done. Next: npm run config:sql / campus:sql / roster:sql, then 'npm run staging' (docs/STAGING.md)."
+echo "done. Next: npm run config:sql / campus:sql / roster:sql, then deploy (bash scripts/ops/deploy.sh) and run docs/testing/REAL_BACKEND_T01.md."
