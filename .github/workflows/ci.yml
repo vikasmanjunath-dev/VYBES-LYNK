@@ -79,6 +79,7 @@ jobs:
       - run: npm ci
       - name: End-to-end (demo backend), shard ${{ matrix.shard }}
         run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-core   # Devanagari and Kannada, as on a student's phone
           npx playwright install --with-deps chromium
           npx playwright test --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
