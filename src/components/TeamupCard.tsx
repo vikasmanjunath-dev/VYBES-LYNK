@@ -1,3 +1,5 @@
+import { isString } from '../hooks/useSessionState';
+import { readSession } from '../lib/sessionState';
 import { CalendarClock, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useT } from '../hooks/useT';
@@ -27,6 +29,7 @@ export function TeamupCard({ post, index = 0 }: { post: Teamup; index?: number }
         <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" aria-hidden /> {t(post.slots === 1 ? 'cd.place1' : 'cd.placeN').replace('{a}', String(post.accepted_count)).replace('{s}', String(post.slots))}</span>
         <span className="inline-flex items-center gap-1.5"><CalendarClock className="h-4 w-4" aria-hidden /> {ends}</span>
         {badge && <span className={live ? 'font-semibold text-accent' : 'font-semibold'}>{badgeText(badge, t)}</span>}
+        {(post.is_mine || post.my_response === 'accepted') && readSession(`draft:teamup:${post.id}`, '', isString).trim() && <span className="font-semibold text-accent">{t('dh.draft')}</span>}
       </p>
       {!post.is_mine && <p className="mt-1 text-[0.8125rem] text-muted">{t('cd.by').replace('{name}', post.author_name)} · {post.author_branch}, {t('find.s.year').replace('{n}', String(post.author_year))}</p>}
     </m.article>
