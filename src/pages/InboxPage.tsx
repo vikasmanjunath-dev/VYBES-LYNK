@@ -39,7 +39,8 @@ export default function InboxPage() {
     <Page title={t('inbox.title')} subtitle={t('inbox.sub')}
       action={perm === 'default' ? <Button size="sm" icon={<Bell className="h-4 w-4" aria-hidden />} onClick={async () => setPerm(await requestNotify())}>{t('inbox.alert')}</Button> : undefined}>
       {events.loading && !events.data && ver.loading ? <Spinner /> : nothing ? (
-        <EmptyState icon={<Bell className="h-6 w-6" aria-hidden />} title={t('inbox.clear')}>{t('inbox.clearHint')}</EmptyState>
+        <EmptyState icon={<Bell className="h-6 w-6" aria-hidden />} title={t('inbox.clear')}
+          action={<Link to="/find" className="inline-flex min-h-11 items-center"><Button size="sm">{t('dh.find')}</Button></Link>}>{t('inbox.clearHint')}</EmptyState>
       ) : (
         <ul className="space-y-3" data-testid="inbox">
           {ver.data?.verification === 'none' && (
