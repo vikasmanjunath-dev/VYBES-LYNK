@@ -19,7 +19,7 @@ function run({ env = FULL, pg = 17 } = {}) {
   const file = join(dir, 'deploy.env');
   if (env) writeFileSync(file, `${env.join('\n')}\n`);
   let code = 0; let out = '';
-  try { out = execFileSync('bash', ['scripts/ops/preflight.sh'], { env: { ...process.env, PGBIN: dir, PREFLIGHT_ENV: file, PREFLIGHT_SKIP_BUILD: '1', PG_MAJOR: '17' }, stdio: 'pipe' }).toString(); }
+  try { out = execFileSync('bash', ['scripts/ops/preflight.sh'], { env: { ...process.env, PGBIN: dir, PREFLIGHT_ENV: file, PREFLIGHT_SKIP_BUILD: '1', PG_MAJOR: '17', PGBIN_ONLY: '1' }, stdio: 'pipe' }).toString(); }
   catch (e) { code = e.status; out = String(e.stdout); }
   return { code, out };
 }
