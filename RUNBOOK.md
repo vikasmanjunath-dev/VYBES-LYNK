@@ -10,7 +10,7 @@ Owner roles: **Backend** (database/Supabase), **DevOps** (hosting, CI), **Modera
 ## 2. Backups and restore (rehearse before launch, then each quarter)
 **Targets (owner to confirm):** RPO 24 h with nightly dumps, ~5 min with PITR; RTO 2 h. Retention 30 days, then delete.
 
-**Before a real backup:** `pg_dump --version` must be the same major version as the database or newer (Supabase dashboard, Settings, Infrastructure). `npm run drill:local` rehearses the scripts (passes on macOS, 2026-12-08).
+**Before a real backup:** `pg_dump` must be the same major version as the database or newer. The hosted database is PostgreSQL 17 and this Mac had only 16, so first run `brew install postgresql@17`; `backup.sh` and `restore-drill.sh` now find a new-enough client themselves, or stop with that command (checked 2026-12-16). A hosted dump has never been restored into a local server: do the first restore into the scratch target named in T-110. `npm run drill:local` rehearses the scripts (passes on macOS, 2026-12-08).
 
 **Backup (scripted).** `SOURCE_DB_URL=<read-only connection string> BACKUP_PASSPHRASE=<from the password manager> scripts/backup/backup.sh backups/`
 - `pg_dump -Fc` of the `public`, `private` and `auth` schemas, encrypted with AES-256 (PBKDF2, 600k rounds) as it is written; the plain dump never touches disk; a `.sha256` file is written next to it.
