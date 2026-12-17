@@ -1,7 +1,7 @@
 # VYBES LYNK - what only you (or counsel / the college) can do
 
 **Start here:** `docs/ops/CAMPUS_LAUNCH.md` is the step-by-step launch guide. The hosted project was migrated, audited and smoke-tested up to 20261123 (2026-11-11). **Migrations 20261124 to 20261218 are not applied**: say "apply it" (order in `docs/RELEASE_CHECKLIST.md`). The list below is what is left.
-0. **Rotate the database password** that was pasted into a chat, and confirm which project is staging and which is production.
+0. **Before M1, run `bash scripts/ops/preflight.sh`** (read-only: checks pg 17 tools, deploy.env keys, a production build, Vercel link; never prints a value). Then **rotate the database password** that was pasted into a chat, and confirm which project is staging and which is production.
 
 **Blockers (nothing launches without these)**
 1. **Counsel review** of Terms and Privacy (`src/pages/LegalPage.tsx`, `docs/legal/COUNSEL_BRIEF.md`, `DATA_MAP.md`, `DPIA_DRAFT.md`); publish a real contact / grievance officer address (`VITE_CONTACT_EMAIL`). [L-01]
