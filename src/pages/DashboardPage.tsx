@@ -1,8 +1,14 @@
+import { readSession } from '../lib/sessionState';
+import { isString } from '../hooks/useSessionState';
 import { useGroupUnread } from '../hooks/useGroupUnread';
 import { useState } from 'react';
 import { arrangeConnections } from '../lib/connectionList';
 import { MEMBER_SEARCH_FROM } from '../lib/circles';
 import { DailyPrompt } from '../components/DailyPrompt';
+import { ModeratorCard } from '../components/ModeratorCard';
+import { SayHi } from '../components/SayHi';
+import { waitingDays } from '../lib/requestAge';
+import { connectionsLeft } from '../lib/circleGoal';
 import { VibeQuiz } from '../components/VibeQuiz';
 import { Roll } from '../lib/motion';
 import { Bell, MapPin, MessageCircle, Search, Users } from 'lucide-react';
@@ -46,10 +52,12 @@ export default function DashboardPage() {
   const activeCount = active.data ?? 0;
   const first = profile?.full_name.split(' ')[0] ?? 'there';
 
+  const goalLeft = connectionsLeft(social.connected.length);
   return (
     <Page title={`${t(greetingKey())}, ${first}`} subtitle={t('dh.sub')}
-      action={<Link to="/inbox" aria-label={inboxCount ? t('dh.inboxN').replace('{n}', String(inboxCount)) : t('dh.inbox')} className="hit44 relative grid h-10 w-10 place-items-center rounded-full text-accent hover:bg-accent/10"><Bell className="h-6 w-6" aria-hidden />{inboxCount > 0 && <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-[#ff3b30] px-1 text-[0.75rem] font-bold text-white">{inboxCount}</span>}</Link>}>
-      <section aria-label="Campus pulse" className="card p-5">
+      action={<Link to="/inbox" aria-label={inboxCount ? t('dh.inboxN').replace('{n}', String(inboxCount)) : t('dh.inbox')} className="hit44 relative grid h-10 w-10 place-items-center rounded-full text-accent hover:bg-accent/10"><Bell className="h-6 w-6" aria-hidden />{inboxCount > 0 && <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-[rgb(var(--badge))] px-1 text-[0.75rem] font-bold text-white">{inboxCount}</span>}</Link>}>
+      <ModeratorCard />
+      <section aria-label={t('ui.pulse')} className="card p-5">
         <div className="flex items-center gap-2 text-ok">
           <span className="relative flex h-2.5 w-2.5" aria-hidden>
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-60" />
@@ -69,6 +77,7 @@ export default function DashboardPage() {
         <Link to="/activity" className="flex min-h-[44px] items-center justify-center gap-2 text-[0.9375rem] font-semibold text-accent"><Bell className="h-4 w-4" aria-hidden />{t('act.title')}{unseen > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-[0.75rem] text-white" data-testid="activity-unseen">{unseen > 9 ? '9+' : unseen}</span>}</Link>
       </section>
       <ProfileNudge />
+      <SayHi />
       {profile && profile.interests.length === 0 && profile.vibes.length === 0 && !quizSkipped && (
         <div className="mt-4"><VibeQuiz onDone={() => { try { localStorage.setItem(`vl-quiz-skip:${userId}`, '1'); } catch { /* ignore */ } setQuizSkipped(true); }} /></div>
       )}
@@ -87,6 +96,7 @@ export default function DashboardPage() {
           <ul className="card rows overflow-hidden" data-testid="pending-list">
             {social.incoming.map((c) => {
               const p = social.people[c.requester_id];
+              const wait = waitingDays(c.created_at);
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
                   <Link to={`/u/${c.requester_id}`} className="flex min-w-[12rem] flex-1 items-center gap-3">
@@ -94,6 +104,7 @@ export default function DashboardPage() {
                     <span className="min-w-0">
                       <span className="block truncate text-[1.0625rem] font-semibold">{p?.full_name ?? 'Student'}</span>
                       {p && <span className="block truncate text-[0.8125rem] text-muted">{metaLine(p, t)}</span>}
+                      {wait !== null && <span className="block text-[0.8125rem] font-semibold text-muted" data-testid="request-age">{t('dh.waiting').replace('{n}', String(wait))}</span>}
                     </span>
                   </Link>
                   <RelationActions person={{ id: c.requester_id, full_name: p?.full_name ?? 'this student' }} size="sm" />
@@ -134,19 +145,23 @@ export default function DashboardPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[1.0625rem] font-semibold">{p?.full_name ?? 'Student'}</span>
                       {p && <span className="block truncate text-[0.8125rem] text-muted">{metaLine(p, t)}</span>}
+                      {readSession(`draft:chat:${otherId}`, '', isString).trim() && <span data-testid="draft-mark" className="block text-[0.8125rem] font-semibold text-accent">{t('dh.draft')}</span>}
                     </span>
                   </Link>
                   <Link to={`/chat/${otherId}`} aria-label={t(social.unread[otherId] ? 'dh.msgN' : 'dh.msg').replace('{n}', String(social.unread[otherId] ?? 0)).replace('{name}', () => p?.full_name ?? 'student')}
                     className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/12 text-accent transition active:scale-90 hover:bg-accent/20">
                     <MessageCircle className="h-5 w-5" aria-hidden />
                     {!!social.unread[otherId] && (
-                      <span aria-hidden data-testid="unread-badge" className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3b30] px-1 text-[0.6875rem] font-bold text-white">{social.unread[otherId]}</span>
+                      <span aria-hidden data-testid="unread-badge" className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[rgb(var(--badge))] px-1 text-[0.6875rem] font-bold text-white">{social.unread[otherId]}</span>
                     )}
                   </Link>
                 </li>
               );
             })}
           </ul>
+          {goalLeft !== null && !who && (
+            <Link to="/find?tab=foryou" className="mt-2 flex min-h-11 items-center px-1 text-[0.9375rem] font-semibold text-accent" data-testid="circle-goal">{t('dh.goal').replace('{n}', String(goalLeft))}</Link>
+          )}
           </>
         )}
       </Section>
