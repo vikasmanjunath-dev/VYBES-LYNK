@@ -1194,6 +1194,7 @@ export function createDemoApi(): Api {
         return db.reports
           .filter((r) => status === 'all' || r.status === status)
           .sort((a, b) => Number(b.category === 'stalking' && b.status === 'open') - Number(a.category === 'stalking' && a.status === 'open') || b.created_at.localeCompare(a.created_at))
+          .slice(0, 200)
           .map((r) => {
             const reported = db.users.find((u) => u.id === r.reported_id);
             const sn = db.sanctions[r.reported_id];
