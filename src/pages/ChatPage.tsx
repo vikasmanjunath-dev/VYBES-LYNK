@@ -23,6 +23,7 @@ import { EarlierButton } from '../components/EarlierButton';
 import { CharsLeft } from '../components/CharsLeft';
 import { DayMark } from '../components/DayMark';
 import { JumpButton } from '../components/JumpButton';
+import { Highlight } from '../components/Highlight';
 import { searchMessages } from '../lib/chatSearch';
 import { firstUnreadId } from '../lib/chatUnread';
 import { icebreakers } from '../lib/trust';
@@ -61,7 +62,7 @@ export default function ChatPage() {
   const shown = earlier.all;
   const [find, setFind] = useState<string | null>(null);   // null = search closed
   useEffect(() => setFind(null), [id]);
-  const visible = find ? searchMessages(shown ?? [], find) : (shown ?? []);
+  const visible = searchMessages(shown ?? [], find ?? '');
   const stickRef = useRef(true);
   const [away, setAway] = useState(false);
   // The divider is fixed when the chat is opened and stays put although the messages are marked read straight away.
@@ -104,6 +105,12 @@ export default function ChatPage() {
       if (scrollerRef.current) checkAway(scrollerRef.current);
     } else if (stickRef.current) endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [messages, divider]);
+  // closing search puts the full list back: return to the newest message if that is where the reader was
+  const searched = useRef(false);
+  useEffect(() => {
+    if (find === null && searched.current && stickRef.current) endRef.current?.scrollIntoView?.({ block: 'end' });
+    searched.current = find !== null;
+  }, [find]);
 
   if (id === userId) return <Navigate to="/profile" replace />;
   if (!social.loading && !connected) {
@@ -162,8 +169,8 @@ export default function ChatPage() {
       </header>
       {find !== null && (
         <div className="border-b-[0.5px] border-line px-3 py-2">
-          <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} aria-label={t('cs.open')} placeholder={t('cs.open')} className="input min-h-11 w-full" />
-          {find.trim() && <p role="status" className="mt-1 text-[0.8125rem] text-muted">{t('cs.found').replace('{n}', String(visible.length))}</p>}
+          <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setFind(null); }} aria-label={t('cs.open')} placeholder={t('cs.open')} className="input min-h-11 w-full" />
+          {find.trim() && <p role="status" className="mt-1 text-[0.8125rem] text-muted">{t('cs.found').replace('{n}', String(visible.length))}{earlier.hasMore && ` · ${t('cs.loaded')}`}</p>}
         </div>
       )}
       {meetup && <MeetupShare otherName={name} onClose={() => setMeetup(false)} />}
@@ -204,7 +211,7 @@ export default function ChatPage() {
                       onClick={() => setPicker(open ? null : m.id)}
                       className={`max-w-[80%] whitespace-pre-wrap break-words rounded-[20px] px-3.5 py-2 text-left text-[1.0625rem] leading-snug ${mine ? 'rounded-br-md bg-grad text-white' : 'rounded-bl-md bg-surface text-ink'}`}>
                       {m.image_path && <ChatPhoto path={m.image_path} mine={mine} />}
-                      {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && m.body}
+                      {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Highlight text={m.body} query={find} />}
                       <span className={`mt-0.5 block text-right text-[0.6875rem] ${mine ? 'text-white/85' : 'text-muted'}`}>{fmt(m.created_at)}</span>
                       <span className="sr-only">. {t(open ? 'ch.hideR' : 'ch.showR')}</span>
                     </button>
