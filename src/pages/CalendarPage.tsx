@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { EmptyState, ErrorState, Spinner } from '../components/ui/Feedback';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
+import { Chip } from '../components/ui/Chip';
 import { useT } from '../hooks/useT';
 import { clashingIds, dayHeading } from '../lib/calendar';
 import { downloadIcs, eventsToIcs } from '../lib/ics';
@@ -19,10 +20,11 @@ export default function CalendarPage() {
     const k = dayHeading(e.starts_at, { today: t('cal.today'), tomorrow: t('cal.tomorrow') });
     days.set(k, [...(days.get(k) ?? []), e]);
   }
-  const clashes = clashingIds(list);
+  const held = list.filter((e) => e.my_rsvp !== 'waitlist');   // a waitlist place is not a seat: it neither clashes nor goes into "add all"
+  const clashes = clashingIds(held);
   return (
     <Page title={t('cal.title')} subtitle={t('cal.sub')}
-      action={list.length ? <Button size="sm" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => downloadIcs('vybes-lynk-events', eventsToIcs(list))}>{t('cal.addAll')}</Button> : undefined}>
+      action={held.length ? <Button size="sm" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => downloadIcs('vybes-lynk-events', eventsToIcs(held))}>{t('cal.addAll')}</Button> : undefined}>
       {ev.error ? <ErrorState message={ev.error} onRetry={ev.reload} /> : ev.loading && !ev.data ? <Spinner /> :
         list.length === 0 ? <EmptyState title={t('cal.empty')}>{t('cal.emptyHint')} <Link to="/events" className="font-bold text-accent hover:underline">{t('cal.browse')}</Link></EmptyState> : (
           <div className="space-y-5" data-testid="calendar">
@@ -33,7 +35,7 @@ export default function CalendarPage() {
                   {items.map((e) => (
                     <li key={e.id}><Link to={`/events/${e.id}`} className="card flex items-center gap-3 p-4">
                       <span className="w-16 shrink-0 text-sm font-bold text-accent">{new Date(e.starts_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
-                      <span className="min-w-0 flex-1"><b className="block truncate">{e.title}</b><span className="text-sm text-muted">{e.venue}</span>{clashes.has(e.id) && <span data-testid="clash" className="block text-[0.8125rem] font-semibold text-danger">{t('cal.clash')}</span>}</span>
+                      <span className="min-w-0 flex-1"><b className="block truncate">{e.title}</b><span className="text-sm text-muted">{e.venue}</span>{e.my_rsvp && <Chip tone={e.my_rsvp === 'going' ? 'accent' : 'default'} className="ml-2 align-middle">{t(e.my_rsvp === 'going' ? 'ep.going' : e.my_rsvp === 'waitlist' ? 'ci.wait' : 'bg.interested')}</Chip>}{clashes.has(e.id) && <span data-testid="clash" className="block text-[0.8125rem] font-semibold text-danger">{t('cal.clash')}</span>}</span>
                     </Link></li>
                   ))}
                 </ul>
