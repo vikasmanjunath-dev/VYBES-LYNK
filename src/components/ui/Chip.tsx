@@ -1,8 +1,8 @@
 import clsx from 'clsx';
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { m, SPRING_SNAPPY } from '../../lib/motion';
 
-export function Chip({ children, tone = 'default', className }: { children: ReactNode; tone?: 'default' | 'accent' | 'vibe'; className?: string }) {
+export function Chip({ children, tone = 'default', className }: { children: ReactNode; tone?: 'default' | 'accent' | 'vibe' | 'danger'; className?: string }) {
   return (
     <span
       className={clsx(
@@ -10,6 +10,7 @@ export function Chip({ children, tone = 'default', className }: { children: Reac
         tone === 'default' && 'bg-[rgb(var(--fill)/0.14)] text-muted',
         tone === 'accent' && 'bg-accent/12 text-accent',
         tone === 'vibe' && 'bg-pink/12 text-pink',
+        tone === 'danger' && 'bg-danger/12 text-danger',
         className,
       )}
     >
@@ -38,11 +39,33 @@ export function ToggleChip({ selected, onClick, children, disabled, className }:
 }
 
 /** iOS segmented control. Options are mutually exclusive; the active segment is a raised white pill. */
-export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: ReadonlyArray<{ value: T; label: string }>; label: string }) {
+export function Segmented<T extends string>({ value, onChange, options, label, scroll }: { value: T; onChange: (v: T) => void; options: ReadonlyArray<{ value: T; label: string }>; label: string;
+  /** Too many options to share the width equally: segments are sized by their label and the row scrolls sideways if needed. */
+  scroll?: boolean }) {
   const gid = useId();
+  const row = useRef<HTMLDivElement>(null);
+  // a scrolling row must open with the current choice on screen (without scrolling the page itself)
+  useEffect(() => {
+    const box = row.current;
+    const on = box?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (!scroll || !box || !on) return;
+    const b = box.getBoundingClientRect(); const o = on.getBoundingClientRect();
+    if (o.left < b.left) box.scrollLeft -= b.left - o.left;
+    else if (o.right > b.right) box.scrollLeft += o.right - b.right;
+  }, [scroll, value]);
+  // radio-group keyboard pattern: one tab stop, arrows move and select
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const i = options.findIndex((o) => o.value === value);
+    const next = (i + step + options.length) % options.length;
+    onChange(options[next]!.value);
+    row.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+  };
   return (
-    <div role="radiogroup" aria-label={label} className="flex h-8 rounded-[9px] bg-[rgb(var(--fill)/var(--fill-a))] p-[2px]">
-      {options.map((o) => {
+    <div ref={row} onKeyDown={onKey} role="radiogroup" aria-label={label} className={clsx('flex rounded-[9px] bg-[rgb(var(--fill)/var(--fill-a))] p-[2px]', scroll ? 'h-12 overflow-x-auto scrollbar-none' : 'h-8')}>
+      {options.map((o, i) => {
         const on = o.value === value;
         return (
           <button
@@ -50,9 +73,11 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
             type="button"
             role="radio"
             aria-checked={on}
+            tabIndex={on || (i === 0 && !options.some((x) => x.value === value)) ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={clsx(
-              'hit44 relative h-[28px] min-w-0 flex-1 whitespace-nowrap rounded-[7px] px-1.5 text-[0.8125rem] font-semibold min-[400px]:px-3 min-[400px]:text-[0.875rem]',
+              'hit44 relative whitespace-nowrap rounded-[7px] px-1.5 text-[0.8125rem] font-semibold',
+              scroll ? 'h-11 flex-auto shrink-0' : 'h-[28px] min-w-0 flex-1 min-[400px]:px-3 min-[400px]:text-[0.875rem]',
               on ? 'text-ink' : 'text-ink/80',
             )}
           >

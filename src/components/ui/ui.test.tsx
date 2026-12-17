@@ -99,3 +99,15 @@ describe('safeImageUrl (S-02 allow-list)', () => {
     expect(safeImageUrl(undefined, P)).toBeNull();
   });
 });
+
+describe('Segmented keyboard', () => {
+  it('has one tab stop and arrows move the choice, wrapping', () => {
+    const onChange = vi.fn();
+    render(<Segmented label="x" value="a" onChange={onChange} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />);
+    const [a, b] = screen.getAllByRole('radio');
+    expect([a!.tabIndex, b!.tabIndex]).toEqual([0, -1]);
+    fireEvent.keyDown(a!, { key: 'ArrowLeft' });
+    expect(onChange).toHaveBeenCalledWith('b');
+    expect(document.activeElement).toBe(b);
+  });
+});
