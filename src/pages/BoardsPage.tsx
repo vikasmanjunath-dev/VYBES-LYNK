@@ -78,7 +78,7 @@ export default function BoardsPage() {
       <div className="relative mt-3">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
         <input type="search" aria-label={t('bd.search')} placeholder={t('bd.ph')} className="input h-11 pl-10" value={query}
-          onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+          onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} onKeyDown={(e) => { if (e.key === 'Escape' && query) { setQuery(''); setLimit(PAGE); } }} />
       </div>
       <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t('bd.type')}>
         {BOARD_KINDS.map((k) => (
