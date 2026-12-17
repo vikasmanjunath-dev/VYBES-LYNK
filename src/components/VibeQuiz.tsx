@@ -1,6 +1,6 @@
 import type { Key } from '../lib/i18n';
 import { useT } from '../hooks/useT';
-import { Sparkles } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -55,7 +55,7 @@ export function VibeQuiz({ onDone }: { onDone?: () => void }) {
   return (
     <div className="card space-y-3 p-4" role="group" aria-label={t('vq.title')} data-testid="vibe-quiz">
       <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 font-bold"><Sparkles className="h-5 w-5 text-accent" aria-hidden />{t(`qz.${q.id}.q` as Key)}</p>
+        <p className="flex items-center gap-2 font-bold"><Compass className="h-5 w-5 text-accent" aria-hidden />{t(`qz.${q.id}.q` as Key)}</p>
         <span className="text-[0.8125rem] text-muted">{step + 1}/{QUIZ.length}</span>
       </div>
       <div className="grid gap-2">

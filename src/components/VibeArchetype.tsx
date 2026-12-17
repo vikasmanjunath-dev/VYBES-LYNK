@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import { useT } from '../hooks/useT';
 import type { Key } from '../lib/i18n';
 import { ARCHETYPES } from '../lib/vibeQuiz';
@@ -13,7 +13,7 @@ export function VibeArchetype({ result, withBlurb }: { result: VibeResult | null
   const key = `va.${result.top_vibe.replace(' ', '')}`;
   return (
     <div data-testid="archetype">
-      <p className="flex items-center gap-1.5 text-[0.9375rem] font-bold text-accent"><Sparkles className="h-4 w-4" aria-hidden />{t(`${key}.n` as Key)}
+      <p className="flex items-center gap-1.5 text-[0.9375rem] font-bold text-accent"><Compass className="h-4 w-4" aria-hidden />{t(`${key}.n` as Key)}
         {result.runner_up && <span className="font-medium text-muted"> · {t('va.touch').replace('{x}', () => result.runner_up ?? '')}</span>}</p>
       {withBlurb && <p className="mt-1 text-[0.9375rem] text-muted">{t(`${key}.b` as Key)}</p>}
     </div>
