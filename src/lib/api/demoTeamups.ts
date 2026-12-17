@@ -266,7 +266,7 @@ export function createTeamupsApi<Db extends CircleStore & TeamupStore>(env: Team
           })
           .filter((x): x is AdminTeamupReport => !!x)
           .sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at))
-          .slice(0, 100);
+          .slice(0, 200);
       },
       async actTeamup(reportId, action, note) {
         await env.delay();
