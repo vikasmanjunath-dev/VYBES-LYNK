@@ -11,7 +11,7 @@ afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force
 const FULL = ['VITE_SUPABASE_URL=https://x.supabase.co', 'VITE_SUPABASE_ANON_KEY=anon-test', 'VITE_ALLOWED_EMAIL_DOMAINS=dsatm.edu.in', 'VITE_CAMPUS_NAME=DSATM',
   'VITE_CAMPUS_LAT=12.8', 'VITE_CAMPUS_LNG=77.5', 'VITE_CAMPUS_RADIUS_M=900', 'VITE_TILE_URL=https://t/{z}/{x}/{y}.png', 'VITE_OPERATOR_NAME=Op', 'VITE_CONTACT_EMAIL=a@b.in'];
 
-function run({ env = FULL, pg = 17 } = {}) {
+function run({ env = FULL, pg = 17, shell = 'bash' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'vl-preflight-'));
   dirs.push(dir);
   const tool = (n) => { writeFileSync(join(dir, n), `#!/bin/sh\nif [ "$1" = --version ]; then echo "${n} (PostgreSQL) ${pg}.1"; exit 0; fi\n`); chmodSync(join(dir, n), 0o755); };
@@ -19,7 +19,7 @@ function run({ env = FULL, pg = 17 } = {}) {
   const file = join(dir, 'deploy.env');
   if (env) writeFileSync(file, `${env.join('\n')}\n`);
   let code = 0; let out = '';
-  try { out = execFileSync('bash', ['scripts/ops/preflight.sh'], { env: { ...process.env, PGBIN: dir, PREFLIGHT_ENV: file, PREFLIGHT_SKIP_BUILD: '1', PG_MAJOR: '17', PGBIN_ONLY: '1' }, stdio: 'pipe' }).toString(); }
+  try { out = execFileSync(shell, ['scripts/ops/preflight.sh'], { env: { ...process.env, PGBIN: dir, PREFLIGHT_ENV: file, PREFLIGHT_SKIP_BUILD: '1', PG_MAJOR: '17', PGBIN_ONLY: '1' }, stdio: 'pipe' }).toString(); }
   catch (e) { code = e.status; out = String(e.stdout); }
   return { code, out };
 }
@@ -34,6 +34,12 @@ describe('preflight.sh', () => {
   it('treats an empty value as missing', () => {
     const r = run({ env: [...FULL.filter((l) => !l.startsWith('VITE_OPERATOR_NAME')), 'VITE_OPERATOR_NAME='] });
     expect(r.out).toContain('missing a value for: VITE_OPERATOR_NAME');
+  });
+  it('survives a deploy.env with no KEY=value lines on the macOS system bash (3.2)', () => {
+    const r = run({ env: ['# nothing yet'], shell: '/bin/bash' });
+    expect(r.code).toBe(1);
+    expect(r.out).not.toContain('unbound variable');
+    expect(r.out).toContain('missing a value for: VITE_SUPABASE_URL');
   });
   it('fails when deploy.env is absent', () => {
     const r = run({ env: null });
