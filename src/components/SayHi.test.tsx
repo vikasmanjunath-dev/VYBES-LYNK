@@ -2,12 +2,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../lib/api';
-import { SayHi } from './SayHi';
+import { forgetSayHi, SayHi } from './SayHi';
 
 const social = vi.hoisted(() => ({ connected: [] as unknown[], people: {} as Record<string, unknown> }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ userId: 'me' }) }));
 vi.mock('../context/SocialContext', () => ({ useSocial: () => social }));
-afterEach(() => { vi.restoreAllMocks(); sessionStorage.clear(); });
+afterEach(() => { vi.restoreAllMocks(); sessionStorage.clear(); forgetSayHi(); });
 
 const fresh = (id: string, hours = 5) => ({ id: `c-${id}`, requester_id: 'me', receiver_id: id, status: 'accepted', created_at: '', updated_at: new Date(Date.now() - hours * 3_600_000).toISOString() });
 const setup = (ids: string[], threads: Record<string, unknown[]>) => {
@@ -23,6 +23,22 @@ describe('SayHi', () => {
     show();
     expect((await screen.findByTestId('say-hi')).textContent).toContain('Say hi to B');
     expect(screen.getByRole('link').getAttribute('href')).toBe('/chat/b');
+  });
+  it('shows a name like "$&" as typed, using its first word only', async () => {
+    setup(['a'], {});
+    social.people = { a: { full_name: '  A$&B   Person' } };
+    show();
+    expect((await screen.findByTestId('say-hi')).textContent).toContain('Say hi to A$&B');
+  });
+  it('asks about one chat when the newest is quiet, and never asks again about a chat that has messages', async () => {
+    const list = setup(['a', 'b', 'c'], { a: [{ id: 1 }], b: [], c: [] });
+    const first = show();
+    expect(await screen.findByText('Say hi to B')).toBeTruthy();
+    expect(list.mock.calls.map((c) => c[0])).toEqual(['a', 'b']);   // stopped at b, never asked about c
+    first.unmount();
+    show();
+    await screen.findByText('Say hi to B');
+    expect(list.mock.calls.filter((c) => c[0] === 'a')).toHaveLength(1);
   });
   it('shows nothing when every new connection already has messages', async () => {
     const list = setup(['a'], { a: [{ id: 1 }] });
