@@ -12,8 +12,8 @@ for (const scheme of SCHEMES) {
       const id = (m: string) => db.users.find((u: { email: string }) => u.email.startsWith(m)).id;
       const at = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
       db.connections = [
-        { id: 'c-old', requester_id: id('ananya'), receiver_id: id('aarav'), status: 'pending', created_at: at(50), updated_at: at(50) },
-        { id: 'c-new', requester_id: id('vihaan'), receiver_id: id('aarav'), status: 'pending', created_at: at(2), updated_at: at(2) },
+        { id: 'c-old', requester_id: id('ananya'), receiver_id: id('aarav'), status: 'pending', created_at: at(500), updated_at: at(50) },
+        { id: 'c-new', requester_id: id('vihaan'), receiver_id: id('aarav'), status: 'pending', created_at: at(500), updated_at: at(2) },
       ];
       localStorage.setItem('vl-demo-db-v2', JSON.stringify(db));
     });

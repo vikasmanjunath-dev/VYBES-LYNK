@@ -96,7 +96,7 @@ export default function DashboardPage() {
           <ul className="card rows overflow-hidden" data-testid="pending-list">
             {social.incoming.map((c) => {
               const p = social.people[c.requester_id];
-              const wait = waitingDays(c.created_at);
+              const wait = waitingDays(c.updated_at);   // updated_at, not created_at: a request sent again after a decline reuses the row
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
                   <Link to={`/u/${c.requester_id}`} className="flex min-w-[12rem] flex-1 items-center gap-3">
