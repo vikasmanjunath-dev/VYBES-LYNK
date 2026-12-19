@@ -93,7 +93,7 @@ export default function CirclePage() {
             <div className="min-w-0 flex-1">
               {meet ? (<><p className="font-semibold">{t(past ? 'cp.lastMeet' : 'cp.nextMeet')}{meet}</p>{c.meet_note && <p className="text-[0.9375rem] text-muted">{c.meet_note}</p>}
                 {!past && c.meet_at && <Button size="sm" variant="ghost" className="!min-h-11 !px-0" icon={<CalendarPlus className="h-4 w-4" aria-hidden />}
-                  onClick={() => downloadIcs(c.name, eventsToIcs([{ id: c.id, title: c.name, description: c.meet_note ?? '', venue: '', starts_at: c.meet_at!, ends_at: null }]))}>{t('cm.add')}</Button>}</>)
+                  onClick={() => downloadIcs(c.name, eventsToIcs([{ id: c.id, title: c.name, description: c.meet_note ?? '', venue: '', starts_at: c.meet_at!, ends_at: null }], new Date(), t('ics.alarm')))}>{t('cm.add')}</Button>}</>)
                 : <p className="text-muted">{t('cp.noMeet')}</p>}
             </div>
             {manage && <Button size="sm" variant="secondary" icon={<Pencil className="h-4 w-4" aria-hidden />} onClick={() => setDialog('edit')}>{t('tp.edit')}</Button>}
