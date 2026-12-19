@@ -111,7 +111,7 @@ export default function EventPage() {
                 ? <Chip tone="accent">{t('bg.interested')}</Chip>
                 : e.my_rsvp !== 'going' && <Button variant="secondary" loading={busy === 'r'} onClick={() => rsvp('interested', t('ep.marked'))}>{t('bg.interested')}</Button>}
               {e.my_rsvp && <Button variant="ghost" loading={busy === 'r'} onClick={() => rsvp(null, t('ep.rsvpGone'))}>{t('ep.rsvpRm')}</Button>}
-              <Button variant="ghost" onClick={() => downloadIcs(e.title, eventsToIcs([e]))}>{t('ep.addCal')}</Button>
+              <Button variant="ghost" onClick={() => downloadIcs(e.title, eventsToIcs([e], new Date(), t('ics.alarm')))}>{t('ep.addCal')}</Button>
             </>
           )}
           {state === 'ended' && <p className="text-[0.9375rem] text-muted">{t('ep.endedS')}</p>}
