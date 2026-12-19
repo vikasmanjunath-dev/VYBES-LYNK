@@ -35,3 +35,13 @@ describe('eventsToIcs RSVP', () => {
     expect(out).toContain('c@vybes-lynk');
   });
 });
+
+describe('eventsToIcs edges', () => {
+  const base = { id: 'x', title: 'T', description: '', venue: 'V', starts_at: '2026-12-20T10:00:00Z' };
+  it('repairs an end at or before the start', () => {
+    expect(eventsToIcs([{ ...base, ends_at: '2026-12-20T09:00:00Z' }])).toContain('DTEND:20261220T110000Z');
+  });
+  it('uses the given reminder text, escaped', () => {
+    expect(eventsToIcs([{ ...base, ends_at: null }], new Date(), 'Starts, soon')).toContain('DESCRIPTION:Starts\\, soon');
+  });
+});

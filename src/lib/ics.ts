@@ -17,15 +17,16 @@ function fold(line: string): string {
   return out.join('\r\n ');
 }
 
-export function eventsToIcs(events: (Pick<CampusEvent, 'id' | 'title' | 'description' | 'venue' | 'starts_at' | 'ends_at'> & { my_rsvp?: string | null })[], now = new Date()): string {
+export function eventsToIcs(events: (Pick<CampusEvent, 'id' | 'title' | 'description' | 'venue' | 'starts_at' | 'ends_at'> & { my_rsvp?: string | null })[], now = new Date(), reminder = 'Starts in 30 minutes'): string {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VYBES LYNK//Campus events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const e of events) {
     const start = new Date(e.starts_at);
     if (Number.isNaN(start.getTime())) continue;
-    const end = e.ends_at ? new Date(e.ends_at) : new Date(start.getTime() + 3_600_000);
+    let end = e.ends_at ? new Date(e.ends_at) : new Date(start.getTime() + 3_600_000);
+    if (!(end > start)) end = new Date(start.getTime() + 3_600_000);   // an end at or before the start is invalid in a calendar
     lines.push('BEGIN:VEVENT', `UID:${e.id}@vybes-lynk`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`, `STATUS:${e.my_rsvp === 'interested' || e.my_rsvp === 'waitlist' ? 'TENTATIVE' : 'CONFIRMED'}`,
       `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.venue)}`, ...(e.description ? [`DESCRIPTION:${esc(e.description)}`] : []),
-      'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:Starts in 30 minutes', 'END:VALARM', 'END:VEVENT');
+      'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${esc(reminder)}`, 'END:VALARM', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
