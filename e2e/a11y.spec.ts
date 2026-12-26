@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { goTab, login, newCtx, openFromList, SCHEMES, VIEWPORTS } from './helpers';
+import { goTab, login, newCtx, openFromList, SCHEMES, VIEWPORTS, parkApp } from './helpers';
 
 async function audit(page: Page, label: string) {
   await page.waitForTimeout(700); // route transitions and the pin drop-in finish first
@@ -56,6 +56,7 @@ test('keyboard-only run through the map flow', async ({ browser }) => {
   const page = await ctx.newPage();
   await login(page);
   // make the consent screen appear again so the keyboard run covers it
+  await parkApp(page);
   await page.evaluate(() => { const db = JSON.parse(localStorage.getItem('vl-demo-db-v2') ?? '{}'); for (const u of db.users) u.location_consent_at = null; for (const k of Object.keys(db.presence)) db.presence[k].is_live = false; localStorage.setItem('vl-demo-db-v2', JSON.stringify(db)); });
   await page.goto('/map'); // (client-side navigation is covered by the e2e matrix; this checks operation by keyboard)
   const sw = page.getByRole('switch', { name: 'Go live' });

@@ -215,6 +215,9 @@ test('terms and privacy pages are public, and a moderator can suspend a reported
   const k = await context.newPage();
   await login(k, email);
   await expect(k.getByTestId('restricted')).toContainText('suspended');
+  // a suspension does not take away the right to a copy of your data or to leave
+  await expect(k.getByRole('button', { name: 'Download my data' })).toBeVisible();
+  await expect(k.getByRole('button', { name: 'Delete my account' })).toBeVisible();
   await a.goto('/find');
   await a.getByLabel('Search by name or USN').fill('Karthik');
   await expect(a.getByText('No one matches')).toBeVisible();

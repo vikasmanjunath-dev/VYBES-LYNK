@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { login, newCtx, SCHEMES } from './helpers';
+import { login, newCtx, SCHEMES, parkApp } from './helpers';
 
 for (const scheme of SCHEMES) {
   test(`chat polish (${scheme}): unread line on open, jump to latest, nothing new on return`, async ({ browser }) => {
     const ctx = await newCtx(browser, { width: 360, height: 740, scheme });
     const p = await ctx.newPage();
     await login(p, 'aarav.joshi1@college.edu');
+    await parkApp(p);
     const other = await p.evaluate(() => {
       const me = sessionStorage.getItem('vl-demo-session')!;
       const db = JSON.parse(localStorage.getItem('vl-demo-db-v2')!);

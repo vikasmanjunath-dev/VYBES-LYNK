@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login, newCtx } from './helpers';
+import { login, newCtx, parkApp } from './helpers';
 
 /** 60 live pins: pan the map and sample frame times. Headless Chrome renders in software, so the thresholds are deliberately modest; the numbers are printed. */
 test('60 live pins stay smooth while panning and zooming', async ({ browser }) => {
@@ -7,6 +7,7 @@ test('60 live pins stay smooth while panning and zooming', async ({ browser }) =
   const ctx = await newCtx(browser, { width: 412, height: 915 });
   const page = await ctx.newPage();
   await login(page);
+  await parkApp(page);
   await page.evaluate(() => {
     const db = JSON.parse(localStorage.getItem('vl-demo-db-v2') ?? '{}');
     const now = Date.now();

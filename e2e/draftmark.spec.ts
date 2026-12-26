@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { login, newCtx } from './helpers';
+import { login, newCtx, parkApp } from './helpers';
 
 test('dashboard marks a chat that has an unsent draft', async ({ browser }) => {
   const ctx = await newCtx(browser, { width: 360, height: 780, scheme: 'light' });
   const p = await ctx.newPage();
   await login(p);
+  await parkApp(p);
   const other = await p.evaluate(() => {
     const me = sessionStorage.getItem('vl-demo-session')!;
     const db = JSON.parse(localStorage.getItem('vl-demo-db-v2')!);

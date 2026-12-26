@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { login, newCtx } from './helpers';
+import { login, newCtx, parkApp } from './helpers';
 
 test('a large circle offers a member search', async ({ browser }) => {
   const ctx = await newCtx(browser, { width: 360, height: 780 });
@@ -16,15 +16,17 @@ test('a large circle offers a member search', async ({ browser }) => {
   await expect(p).toHaveURL(/\/circles\/.+/);
   await expect(p.getByTestId('circle-members').locator('li')).toHaveCount(1);
   await expect(p.getByRole('searchbox', { name: 'Find a member' })).toHaveCount(0);
-  await p.evaluate(() => {
+  const back = p.url();
+  await parkApp(p);
+  await p.evaluate((url) => {
     const db = JSON.parse(localStorage.getItem('vl-demo-db-v2')!);
-    const circle = location.pathname.split('/').pop();
+    const circle = url.split('/').pop();
     const me = sessionStorage.getItem('vl-demo-session');
     for (const u of db.users.filter((x: { id: string }) => x.id !== me && !db.admins.includes(x.id)).slice(0, 10))
       db.circleMembers.push({ circle_id: circle, user_id: u.id, role: 'member', joined_at: new Date().toISOString() });
     localStorage.setItem('vl-demo-db-v2', JSON.stringify(db));
-  });
-  await p.reload();
+  }, back);
+  await p.goto(back);
   const box = p.getByRole('searchbox', { name: 'Find a member' });
   await expect(box).toBeVisible();
   expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);

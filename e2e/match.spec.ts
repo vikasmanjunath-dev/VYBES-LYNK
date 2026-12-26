@@ -20,9 +20,8 @@ test('vibe match: dashboard strip, For you tab with reasons, Not now, connect, a
   await expect(page).toHaveURL(/\/find\?tab=foryou/);
   await expect(page.getByRole('radio', { name: 'For you' })).toBeChecked();
   const cards = page.getByTestId('suggestion-card');
-  await expect(cards.first()).toBeVisible();
-  const before = await cards.count();
-  expect(before).toBeGreaterThan(3);
+  // polled: the dashboard's three cards can still be on screen while the For you list loads
+  await expect.poll(() => cards.count()).toBeGreaterThan(3);
   const firstName = (await cards.first().getAttribute('aria-label'))!.replace('Suggestion: ', '');
 
   // Not now removes it and it stays gone after a reload
@@ -44,6 +43,6 @@ test('vibe match: dashboard strip, For you tab with reasons, Not now, connect, a
   // search results say what you have in common
   await page.getByRole('radio', { name: 'Search' }).click();
   await expect(page.getByTestId('person-card').first()).toBeVisible();
-  expect(await page.getByTestId('in-common').count()).toBeGreaterThan(0);
+  await expect(page.getByTestId('in-common').first()).toBeVisible();   // loads after the cards
   await context.close();
 });

@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { audit } from './audit';
-import { login, newCtx, SCHEMES } from './helpers';
+import { login, newCtx, parkApp, SCHEMES } from './helpers';
 
 for (const scheme of SCHEMES) {
   test(`pending requests show how long they have waited, only from one day on (${scheme})`, async ({ browser }) => {
     const ctx = await newCtx(browser, { width: 390, height: 844, scheme });
     const p = await ctx.newPage();
     await login(p, 'aarav.joshi1@college.edu');
+    await parkApp(p);
     await p.evaluate(() => {
       const db = JSON.parse(localStorage.getItem('vl-demo-db-v2')!);
       const id = (m: string) => db.users.find((u: { email: string }) => u.email.startsWith(m)).id;

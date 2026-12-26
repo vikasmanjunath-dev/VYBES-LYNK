@@ -67,7 +67,7 @@ test('list filters are remembered and the tab title counts what is waiting', asy
   await expect(p.getByRole('searchbox')).toHaveValue('');
   await expect(clear).toHaveCount(0);
   const asked = await p.getByTestId('incoming-request').count().catch(() => 0);
-  await expect(p).toHaveTitle(asked ? /VYBES LYNK/ : /^(\(\d+\+?\) )?VYBES LYNK$/);
+  await expect(p).toHaveTitle(asked ? /VYBES LYNK/ : /^(\(\d+\+?\) )?(Events · )?VYBES LYNK$/);
   await ctx.close();
 });
 

@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { audit } from './audit';
-import { login, newCtx, SCHEMES } from './helpers';
+import { login, newCtx, SCHEMES, parkApp } from './helpers';
 
 for (const scheme of SCHEMES) {
   test(`moderation queue: stalking first, then longest wait, overdue readable (${scheme})`, async ({ browser }) => {
     const ctx = await newCtx(browser, { width: 360, height: 780, scheme });
     const p = await ctx.newPage();
     await login(p, 'admin@college.edu');
+    await parkApp(p);
     await p.evaluate(() => {
       const db = JSON.parse(localStorage.getItem('vl-demo-db-v2')!);
       const people = db.users.filter((u: { id: string }) => !db.admins.includes(u.id));

@@ -42,6 +42,8 @@ export async function goTab(page: Page, name: 'Dashboard' | 'Find' | 'Map' | 'Pr
 /** Pins cluster below zoom 17: tap clusters until a pin with this test id is on screen. */
 export async function revealPin(page: Page, testid: string): Promise<Locator> {
   const pin = page.getByTestId(testid).first();
+  // count() does not wait: let the first pins arrive before deciding there is nothing to open
+  await expect(page.getByTestId('pin-cluster').or(pin).first()).toBeVisible();
   for (let i = 0; i < 24; i++) {
     if (await pin.isVisible().catch(() => false)) return pin;
     const clusters = page.getByTestId('pin-cluster');
@@ -64,4 +66,53 @@ export async function openFromList(page: Page, name: string) {
   await page.getByRole('button', { name: /People list/ }).click();
   await page.getByTestId('people-list').getByRole('button', { name: new RegExp(name) }).click();
   await expect(page.getByTestId('person-sheet')).toBeVisible();
+}
+
+/** Leave the app before editing its demo database: the running app saves its in-memory copy and would overwrite the edit. */
+export async function parkApp(page: Page) {
+  await page.goto('/favicon.svg');
+}
+
+/** Effective size of every visible control: its own box, or the 44 px box that `.hit44` adds with ::after. Exemptions: inline links in prose, sr-only controls, the sign-up checkboxes. */
+export async function sizes(page: Page) {
+  return page.evaluate(() => {
+    const out: { label: string; w: number; h: number }[] = [];
+    const sel = 'button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=switch], [role=checkbox], [role=tab]';
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
+      const r = el.getBoundingClientRect();
+      const st = getComputedStyle(el);
+      if (r.width === 0 || r.height === 0 || st.visibility === 'hidden' || st.display === 'none') continue;
+      if (el.classList.contains('sr-only') || el.closest('.sr-only') || (r.width <= 1 && r.height <= 1)) continue; // visually hidden (skip link, screen-reader list)
+      if (el.closest('[data-testid="terms-hit"], [data-testid="no-usn-hit"]')) continue; // asserted separately through its 44 px wrapper
+      if (el.closest('[aria-hidden="true"], .leaflet-control-attribution')) continue;
+      if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.parentElement?.textContent?.trim() !== el.textContent?.trim()) continue; // inline links in prose are exempt (WCAG 2.5.8)
+      let w = r.width, h = r.height;
+      const host = el.classList.contains('hit44') ? el : el.closest<HTMLElement>('.hit44');
+      if (host) {
+        const a = getComputedStyle(host, '::after');
+        w = Math.max(w, parseFloat(a.width) || 0); h = Math.max(h, parseFloat(a.height) || 0);
+      }
+      out.push({ label: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40), w: Math.round(w), h: Math.round(h) });
+    }
+    return out;
+  });
+}
+
+/** Keyboard only: Enter on `trigger` opens a dialog; focus enters it, Tab and Shift+Tab stay inside, Escape closes it and focus lands on `back`. */
+export async function keyboardDialog(p: Page, trigger: Locator, back: Locator = trigger) {
+  await trigger.focus();
+  await p.keyboard.press('Enter');
+  const dialog = p.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const inside = () => dialog.evaluate((d) => d.contains(document.activeElement));
+  expect(await inside(), 'focus enters the dialog').toBe(true);
+  for (const key of ['Tab', 'Shift+Tab']) {
+    for (let i = 0; i < 8; i++) {
+      await p.keyboard.press(key);
+      expect(await inside(), `${key} stays in the dialog`).toBe(true);
+    }
+  }
+  await p.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(back, 'focus returns to the opener').toBeFocused();
 }

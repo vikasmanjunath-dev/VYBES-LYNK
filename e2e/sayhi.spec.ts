@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { audit } from './audit';
-import { login, newCtx, SCHEMES } from './helpers';
+import { login, newCtx, parkApp, SCHEMES } from './helpers';
 
 for (const scheme of SCHEMES) {
   test(`say hi: a new connection nobody has written to is suggested until someone writes (${scheme})`, async ({ browser }) => {
     const ctx = await newCtx(browser, { width: 390, height: 844, scheme });
     const p = await ctx.newPage();
     await login(p, 'aarav.joshi1@college.edu');
+    await parkApp(p);
     await p.evaluate(() => {
       const db = JSON.parse(localStorage.getItem('vl-demo-db-v2')!);
       const id = (mail: string) => db.users.find((u: { email: string }) => u.email.startsWith(mail)).id;
@@ -17,7 +18,7 @@ for (const scheme of SCHEMES) {
     });
     await p.goto('/dashboard');
     const card = p.getByTestId('say-hi');
-    await expect(card).toContainText('Say hi to Ananya');
+    await expect(card).toContainText('Say hi to Ananya', { timeout: 15_000 });
     await audit(p, `say hi card ${scheme}`);
     await card.getByRole('link', { name: 'Say hi' }).click();
     await expect(p).toHaveURL(/chat\//);

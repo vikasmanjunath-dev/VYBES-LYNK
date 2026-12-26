@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { audit } from './audit';
-import { login, newCtx, SCHEMES } from './helpers';
+import { login, newCtx, SCHEMES, parkApp } from './helpers';
 
 /** The pages you reach by opening one thing: they have no tab of their own, so the page audits missed them. */
 for (const scheme of SCHEMES) {
@@ -19,6 +19,7 @@ for (const scheme of SCHEMES) {
       await audit(page, `${prefix} (${scheme})`);
     }
     // a fresh account has no connection yet: make one in the demo store, then open the chat
+    await parkApp(page);
     const other = await page.evaluate(() => {
       const me = sessionStorage.getItem('vl-demo-session')!;
       const db = JSON.parse(localStorage.getItem('vl-demo-db-v2')!);

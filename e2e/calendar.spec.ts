@@ -27,6 +27,7 @@ test('every calendar row says how I answered', async ({ browser }) => {
   await p.goto('/calendar');
   await expect(p.locator('main h1')).toHaveText('My calendar');
   const rows = p.getByTestId('calendar').locator('li');
+  await expect(rows.first()).toBeVisible();   // count() does not wait for the list to load
   const n = await rows.count();
   expect(n).toBeGreaterThan(0);
   for (let i = 0; i < n; i++) await expect(rows.nth(i)).toContainText(/Going|Interested|Waitlist/);

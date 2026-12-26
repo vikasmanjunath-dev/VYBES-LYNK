@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { audit } from './audit';
-import { login, newCtx, SCHEMES } from './helpers';
+import { login, newCtx, parkApp, SCHEMES } from './helpers';
 
 for (const scheme of SCHEMES) {
   test(`circle of five: the dashboard says how many connections are left, and goes quiet at five (${scheme})`, async ({ browser }) => {
@@ -16,12 +16,14 @@ for (const scheme of SCHEMES) {
       db.messages = [];
       localStorage.setItem('vl-demo-db-v2', JSON.stringify(db));
     }, n);
+    await parkApp(p);
     await setCount(2);
     await p.goto('/dashboard');
     await expect(p.getByTestId('circle-goal')).toHaveText(/^3 more to fill your circle of five/);
     await audit(p, `circle goal ${scheme}`);
     await p.getByTestId('circle-goal').click();
     await expect(p).toHaveURL(/tab=foryou/);
+    await parkApp(p);
     await setCount(5);
     await p.goto('/dashboard');
     await expect(p.getByTestId('connections-list')).toBeVisible();
