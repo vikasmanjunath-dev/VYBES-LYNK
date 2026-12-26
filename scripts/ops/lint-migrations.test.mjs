@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { leadingIndexes, lintDir, lintSql } from './lint-migrations.mjs';
 
@@ -44,4 +48,16 @@ alter table public.x enable row level security;`;
     expect(lintSql('a.sql', t, new Set(), idx)).toEqual([]);
   });
   it('the real migrations from 20261124 onward pass', () => expect(lintDir('supabase/migrations', 'supabase/rollbacks')).toEqual([]));
+});
+
+describe('command line', () => {
+  it('still runs when the project folder has a space in its name', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vl lint '));
+    mkdirSync(join(dir, 'supabase/migrations'), { recursive: true });
+    mkdirSync(join(dir, 'supabase/rollbacks'));
+    copyFileSync('scripts/ops/lint-migrations.mjs', join(dir, 'lint.mjs'));
+    const out = execFileSync('node', [join(dir, 'lint.mjs')], { cwd: dir }).toString();
+    rmSync(dir, { recursive: true, force: true });
+    expect(out).toContain('migration lint ok');
+  });
 });

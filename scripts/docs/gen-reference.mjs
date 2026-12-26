@@ -1,8 +1,9 @@
 // Generates docs/reference/*.md from the source of truth (migrations, router, errors, env, tests). Run: npm run docs:gen
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = join(root, 'docs/reference');
 mkdirSync(out, { recursive: true });
 const rd = (p) => readFileSync(join(root, p), 'utf8');

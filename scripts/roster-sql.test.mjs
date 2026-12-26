@@ -15,4 +15,8 @@ describe('rosterSql', () => {
   });
   it('refuses a file without a usn column', () => expect(rosterSql('name\nx\n', 'b')).toBeNull());
   it('splits large rosters', () => expect(rosterSql(`usn\n${'1DT22CS001\n'.repeat(4001)}`, 'b').statements).toHaveLength(3));
+  it('keeps columns in place when a quoted cell holds a comma', () => {
+    const r = rosterSql('name,usn,email\n"Rao, Asha",1DT22CS009,a@college.edu\n', 'b');
+    expect(r.statements[0]).toContain('[{"usn":"1DT22CS009","email":"a@college.edu"}]');
+  });
 });

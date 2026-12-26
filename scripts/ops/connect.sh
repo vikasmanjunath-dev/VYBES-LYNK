@@ -4,7 +4,7 @@
 # so after a stop, fix the cause and continue with --from=<the file that stopped>.
 #
 #   export DATABASE_URL='postgresql://postgres.<ref>:<password>@<pooler-host>:5432/postgres'   # Dashboard > Connect > Session pooler
-#   bash scripts/ops/connect.sh            # checks, applies, audits
+#   bash scripts/ops/connect.sh            # empty project only: checks, applies every file, audits
 #   bash scripts/ops/connect.sh --check    # checks and audits only, changes nothing
 #   bash scripts/ops/connect.sh --from=20261130000000   # apply that file and the later ones only
 #
@@ -45,6 +45,12 @@ for e in pgcrypto pg_cron; do
   one "select '   extension $e: ' || coalesce((select 'installed' from pg_extension where extname='$e'), 'NOT installed (Dashboard > Database > Extensions)')"
 done
 
+if [ "$MODE" = apply ] && [ "$HAS_APP" = 1 ] && [ -z "$FROM" ]; then
+  echo "This database already has the app. Replaying old files can overwrite settings (20261121 resets the allowed-emails list)."
+  echo "Nothing was changed. Name the first file it does not have yet, for example: bash scripts/ops/connect.sh --from=20261124000000"
+  exit 6
+fi
+
 if [ "$MODE" = apply ]; then
   echo "== 3/4 applying migrations"
   for f in supabase/migrations/*.sql; do
@@ -59,5 +65,7 @@ else
 fi
 
 echo "== 4/4 audit"
-"${P[@]}" -f supabase/verify/remote_audit.sql 2>&1 | grep -E "NOTICE|WARNING|ERROR" | sed -E 's/^(psql:[^ ]+ )?//' || true
+audit_status=0; audit=$("${P[@]}" -f supabase/verify/remote_audit.sql 2>&1) || audit_status=$?
+printf '%s\n' "$audit" | grep -E "NOTICE|WARNING|ERROR" | sed -E 's/^(psql:[^ ]+ )?//' || true
+if [ "$audit_status" -ne 0 ]; then echo "AUDIT FAILED: do not deploy. Fix the FAIL lines above, then run this again with --check."; exit 7; fi
 echo "done. Next: npm run config:sql / campus:sql / roster:sql, then deploy (bash scripts/ops/deploy.sh) and run docs/testing/REAL_BACKEND_T01.md."

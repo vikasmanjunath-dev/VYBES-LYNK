@@ -11,6 +11,7 @@ const expected = { ...STATIC_HEADERS, 'Content-Security-Policy': buildCsp({ supa
 const res = await fetch(url, { redirect: 'follow' });
 const served = Object.fromEntries([...res.headers.entries()]);
 const problems = checkServedHeaders(served, expected);
+if (!res.ok) problems.unshift(`the page answered HTTP ${res.status}`);
 console.log(`${url} -> HTTP ${res.status}`);
 if (problems.length) { console.error('HEADER PROBLEMS:\n- ' + problems.join('\n- ')); process.exit(1); }
 console.log('All security headers are served as expected.');

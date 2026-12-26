@@ -7,7 +7,11 @@ set -euo pipefail
 FILE=${1:?backup file}; SRC=${2:-}
 . "$(dirname "$0")/pgclient.sh"
 PG_RESTORE=$(find_client pg_restore "$(server_major "$TARGET_DB_URL")") || exit 3
-[ -f "$FILE.sha256" ] && (cd "$(dirname "$FILE")" && sha256sum -c "$(basename "$FILE").sha256" >/dev/null) && echo "checksum ok"
+# an `&&` chain would not stop the script on a bad checksum
+if [ -f "$FILE.sha256" ]; then
+  (cd "$(dirname "$FILE")" && sha256sum -c "$(basename "$FILE").sha256" >/dev/null) || { echo "CHECKSUM MISMATCH: not restoring $FILE"; exit 1; }
+  echo "checksum ok"
+fi
 T0=$(date +%s)
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSPHRASE -in "$FILE" | "$PG_RESTORE" -d "$TARGET_DB_URL" --no-owner --no-privileges --clean --if-exists --exit-on-error
 T1=$(date +%s)

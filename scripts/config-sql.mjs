@@ -1,7 +1,7 @@
 // Prints the SQL that makes the SERVER configuration match the app's settings (campus box, e-mail domains and exceptions, avatar URL prefix).
 // Usage: npm run config:sql            (reads .env, .env.local, .env.production, then deploy.env; run the output in the Supabase SQL editor)
-import fs from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import fs, { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 export function parseEnv(text) {
   const out = {};
@@ -45,7 +45,7 @@ export function configSql(env, day = new Date().toISOString().slice(0, 10)) {
   ].join('\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let env = {};
   for (const f of ['.env', '.env.local', '.env.production', 'deploy.env']) if (fs.existsSync(f)) env = { ...env, ...parseEnv(fs.readFileSync(f, 'utf8')) };
   env = { ...env, ...Object.fromEntries(Object.entries(process.env).filter(([k, v]) => k.startsWith('VITE_') && v)) };

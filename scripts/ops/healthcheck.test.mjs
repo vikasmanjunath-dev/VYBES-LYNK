@@ -73,4 +73,11 @@ describe('healthcheck.mjs', () => {
     expect(r.code).toBe(2);
     expect(r.out).toMatch(/missing SITE_URL/);
   });
+  it('does not call RLS safe when the people query errors', async () => {
+    const site = await listen(goodSite);
+    const api = await listen((req, res) => { if (req.url.startsWith('/rest/v1/profiles')) { res.statusCode = 500; return res.end('{}'); } goodApi(req, res); });
+    const r = await run({ SITE_URL: site, SUPABASE_URL: api, SUPABASE_ANON_KEY: 'k' });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('could not tell');
+  });
 });

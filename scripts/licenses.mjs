@@ -4,8 +4,9 @@
 // Map tiles and their attribution come from the tile provider you configure (VITE_TILE_URL / VITE_TILE_ATTRIBUTION); they are data, not code, and are not listed here.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const check = process.argv.includes('--check');
 const DENY = /(^|[^L])GPL|AGPL|SSPL|BUSL|CC-BY-NC/i;          // strong copyleft / non-commercial (LGPL is allowed when dynamically used; none expected)
 // The lockfile, not `npm ls`: its tree shape differs between npm versions and installs.

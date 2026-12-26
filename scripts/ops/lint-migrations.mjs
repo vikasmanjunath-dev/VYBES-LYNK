@@ -2,8 +2,9 @@
 // Static guard for supabase/migrations: every migration has a rollback; every SECURITY DEFINER function pins search_path;
 // every new public function is revoked from public/anon and granted to authenticated; every new public table enables RLS.
 // Usage: node scripts/ops/lint-migrations.mjs [--all]   (default: migrations from FIRST_STRICT onward; --all checks everything and only reports)
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const FIRST_STRICT = '20261124000000';
 
@@ -71,7 +72,7 @@ export function lintDir(dir, rollbackDir, { all = false } = {}) {
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {   // realpath: a symlinked folder must not skip the lint
   const all = process.argv.includes('--all');
   const p = lintDir('supabase/migrations', 'supabase/rollbacks', { all });
   if (p.length) { console.error(p.join('\n')); console.error(`\n${p.length} problem(s)`); process.exit(all ? 0 : 1); }

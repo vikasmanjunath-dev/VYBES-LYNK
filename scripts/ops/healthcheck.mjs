@@ -40,6 +40,7 @@ await check('database: health() answers', async () => {
 await check('auth: GoTrue is up', async () => { const r = await get(`${sb}/auth/v1/health`, { headers: { apikey: key } }); if (r.status !== 200) throw new Error(`HTTP ${r.status}`); });
 await check('anonymous callers cannot read people (RLS still on)', async () => {
   const r = await get(`${sb}/rest/v1/profiles?select=id&limit=1`, { headers: { apikey: key, ...auth } });
+  if (!r.ok && r.status !== 401 && r.status !== 403) throw new Error(`HTTP ${r.status}: could not tell`);   // only a refusal proves anything
   const body = r.ok ? await r.json() : null;
   if (r.ok && Array.isArray(body) && body.length > 0) throw new Error('anon can read profiles');
 });
