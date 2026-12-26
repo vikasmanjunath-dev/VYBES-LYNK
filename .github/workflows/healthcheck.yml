@@ -21,4 +21,10 @@ jobs:
           SITE_URL: ${{ secrets.SITE_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-        run: node scripts/ops/healthcheck.mjs
+        # A timer run before the secrets are set has nothing to probe: say so and pass. A run started by hand still fails.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$SITE_URL$SUPABASE_URL$SUPABASE_ANON_KEY" ]; then
+            echo "::notice::healthcheck skipped: repository secrets are not set (docs/ops/UPTIME_ALERTS.md)"
+            exit 0
+          fi
+          node scripts/ops/healthcheck.mjs
