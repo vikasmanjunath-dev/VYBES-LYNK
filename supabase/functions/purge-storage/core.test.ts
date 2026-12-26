@@ -35,4 +35,9 @@ describe('runPurge', () => {
     expect(await runPurge(d)).toEqual({ claimed: 3, removed: 0, failed: 3 });
     expect(d.done).not.toHaveBeenCalled();
   });
+  it('a thrown removal fails that bucket only', async () => {
+    const d = deps({ remove: vi.fn(async (b: string) => { if (b === 'avatars') throw new Error('network'); return { error: null }; }) });
+    expect(await runPurge(d)).toEqual({ claimed: 3, removed: 1, failed: 2 });
+    expect(d.done).toHaveBeenCalledWith([3]);
+  });
 });

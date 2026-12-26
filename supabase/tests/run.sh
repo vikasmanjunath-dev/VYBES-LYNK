@@ -54,6 +54,12 @@ $PSQL < p32.sql
 $PSQL < p33.sql
 $PSQL < p34.sql
 $PSQL < p35.sql
+$PSQL < p36.sql
+$PSQL < p37.sql
+$PSQL < p38.sql
+$PSQL < p39.sql
+$PSQL < p40.sql
+$PSQL < p41.sql
 
 # --- seed check: fresh database, migration + seed, then sanity checks ---
 $RUN $PGBIN/createdb -h $DIR -p $PORT -U postgres seedcheck
@@ -97,6 +103,9 @@ $AUD -o /dev/null < shim.sql
 for f in ../migrations/*.sql; do $AUD -o /dev/null < "$f"; done
 $AUD < ../verify/remote_audit.sql 2>&1 | grep -E "FAIL|audited|passed|ERROR" || true
 $AUD -o /dev/null < ../verify/remote_audit.sql 2>/dev/null || { echo "AUDIT FAILED on a migrations-only database"; $AUD < ../verify/remote_audit.sql 2>&1 | grep -E "FAIL|ERROR" | head -20; exit 1; }
+# the audit must also catch a launch database that lost one of the safety objects (checked inside a rolled-back change)
+BROKEN=$( { echo "begin; drop trigger push_on_report on public.reports;"; cat ../verify/remote_audit.sql; } | $AUD -o /dev/null 2>&1 || true)
+echo "$BROKEN" | grep -q "not alerted to new reports" || { echo "AUDIT FAILED: it did not notice a missing report alert"; exit 1; }
 if $SEEDPSQL < ../verify/remote_audit.sql 2>/dev/null; then echo "AUDIT FAILED: it accepted a database with demo profiles"; exit 1; fi
 echo "ok - remote audit passes on migrations only and refuses a seeded database"
 # the post-apply smoke test the owner runs on live: its success is an error that says SMOKE_OK, and it keeps nothing

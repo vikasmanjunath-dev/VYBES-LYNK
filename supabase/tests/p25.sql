@@ -1,5 +1,6 @@
 -- Multi-campus: a student on another campus must see nothing of campus A, and the other way round (migration 20261208000000)
 \set ON_ERROR_STOP 1
+update private.config set value = 'true'::jsonb where key = 'feed_enabled';
 create temp table cm (k text primary key, v uuid);
 grant all on cm to public;
 insert into public.campuses (slug, name, email_domains, bounds) values ('beta', 'Beta College', array['beta.edu'], '{"south":13.0,"west":77.6,"north":13.01,"east":77.61}'::jsonb)

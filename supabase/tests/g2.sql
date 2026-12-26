@@ -3,6 +3,7 @@
 -- Runs after tests.sql + g1.sql on the same database.
 -- =======================================================================
 \set ON_ERROR_STOP 1
+update private.config set value = 'true'::jsonb where key = 'feed_enabled';
 set client_min_messages = notice;
 update private.config set value = '"self_declared"' where key = 'usn_verification';
 
@@ -215,7 +216,7 @@ grant all on exp to public;
 insert into exp select public.export_my_data();
 reset role;
 select test.eq('export has every section', (select array_agg(k order by k) from exp, jsonb_object_keys(j) k),
-  array['account','appeals','blocks','board_posts','board_reports_made','board_votes','circle_reports_made','circles','club_announcements','connections','devices','event_checkins','event_reports_made','event_rsvps','events','exported_at','feed_posts','feed_votes','feedback','group_messages','message_reactions','messages','moderation','muted','not_included','presence','private_settings','profile','reports_made','saved_filters','teamup_reports_made','teamup_responses','teamups','timetable','verification_requests','vibe_result']::text[]);
+  array['account','appeals','blocks','board_posts','board_reports_made','board_votes','circle_reports_made','circles','club_announcements','connections','devices','event_checkins','event_reports_made','event_rsvps','events','exported_at','feed_hearts','feed_posts','feed_reports','feed_votes','feedback','group_messages','message_reactions','messages','moderation','muted','not_included','presence','private_settings','profile','removed_from_circles','report_photo_notes','reports_made','saved_filters','study_rooms_hosted','study_rooms_joined','teamup_reports_made','teamup_responses','teamups','timetable','verification_requests','vibe_result']::text[]);
 select test.eq('export contains my profile', (select j->'profile'->>'full_name' from exp), (select full_name from public.profiles where id = test.uid(12)));
 select test.eq('export contains my USN (my own data)', (select j->'private_settings'->>'usn' from exp), (select usn from public.profile_private where user_id = test.uid(12)));
 select test.eq('export never contains the USN hash', (select j::text like '%usn_hash%' from exp), false);

@@ -57,8 +57,42 @@ begin
     warns := array_append(warns, 'usn_verification is not "roster": anyone with a college email can join (set it once the roster is imported)');
   end if;
   if exists (select 1 from pg_namespace where nspname = 'cron') then
-    if not exists (select 1 from cron.job) then warns := array_append(warns, 'pg_cron is installed but has no jobs (RUNBOOK 3a)'); end if;
+    execute $q$ select string_agg(j, ', ' order by j) from unnest(array['vl-stale-presence', 'vl-prune-expired', 'vl-prune-extra', 'vl-prune-feed',
+      'vl-prune-study', 'vl-prune-media', 'vl-prune-announce', 'vl-prune-monitor', 'vl-prune-feedback']) j
+      where not exists (select 1 from cron.job c where c.jobname = j) $q$ into m;
+    if m is not null then fails := array_append(fails, 'clean-up jobs not scheduled, so data outlives the privacy policy: ' || m || ' (run supabase/verify/schedule_jobs.sql)'); end if;
+    execute $q$ select case when count(*) = 0 then 'x' end from cron.job where jobname = 'vl-purge-storage' $q$ into m;
+    if m is not null then warns := array_append(warns, 'deleted photos stay in storage: the vl-purge-storage job is not scheduled (RUNBOOK 3a)'); end if;
   else warns := array_append(warns, 'pg_cron is not installed: scheduled clean-up will not run');
+  end if;
+  if (select count(*) from pg_policies where schemaname = 'public' and policyname in ('messages_select', 'profiles_select') and qual like '%is_restricted(auth.uid())%') <> 2 then
+    fails := array_append(fails, 'suspended accounts can still read messages or profiles (apply 20261219)');
+  end if;
+  if (select count(*) from pg_trigger where tgname = 'feed_gate' and not tgisinternal and tgenabled <> 'D') <> 3 then
+    fails := array_append(fails, 'the anonymous feed switch is missing or disabled (apply 20261220)');
+  end if;
+  if exists (select 1 from private.config where key = 'feed_enabled' and value = 'true'::jsonb) then
+    warns := array_append(warns, 'the anonymous feed is ON (off is the pilot default, D-108)');
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'push_on_report' and not tgisinternal) then
+    fails := array_append(fails, 'moderators are not alerted to new reports (apply 20261221)');
+  end if;
+  if pg_get_functiondef('public.media_read(text)'::regprocedure) not like '%public.reports%' then
+    fails := array_append(fails, 'moderators can open chat photos without a report (apply 20261223)');
+  end if;
+  if pg_get_functiondef('private.export_extras(uuid)'::regprocedure) not like '%study_rooms%' then
+    fails := array_append(fails, 'the data download leaves out some personal data (apply 20261224)');
+  end if;
+  if not exists (select 1 from pg_trigger where tgname = 'year_limit' and not tgisinternal and tgenabled <> 'D') then
+    fails := array_append(fails, 'study year above 5 is accepted (apply 20261222)');
+  end if;
+  if to_regclass('private.report_photos') is null or to_regprocedure('public.admin_report_photos(uuid[])') is null
+     or not exists (select 1 from pg_policies where policyname = 'connections_select' and qual like '%is_restricted(auth.uid())%') then
+    fails := array_append(fails, 'review fixes are missing: reported photos and suspended reads (apply 20261225)');
+  end if;
+  if (select count(*) from pg_proc where pronamespace = 'private'::regnamespace and proname in ('map_rows', 'feed_view')
+        and (prosrc ~ 'who\.campus_id' or prosrc ~ 'same_campus')) < 2 then
+    fails := array_append(fails, 'the map or confessions cross campuses (apply 20261226)');
   end if;
   if exists (select 1 from public.profiles where is_demo) then fails := array_append(fails, 'demo profiles exist: never seed a launch database'); end if;
 

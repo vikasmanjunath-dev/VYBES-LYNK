@@ -22,9 +22,18 @@ select test.eq('home mod does not manage an eps event', private.group_manager('e
 select test.eq('eps mod does', private.group_manager('event', (select v from s33 where k = 'event'), test.uid(3303)), true);
 select test.eq('super does', private.group_manager('event', (select v from s33 where k = 'event'), test.uid(3301)), true);
 
+-- a chat photo opens to a moderator only with an open report from that chat (20261223)
+select test.mkuser(3307, 'k3307@eps.edu', '1MS33AD307', 'Eps Friend', 3);
+create temp table c33 (id uuid);
+grant all on c33 to public;
+with c as (insert into public.connections (requester_id, receiver_id, status) values (test.uid(3307), test.uid(3306), 'accepted')
+           on conflict do nothing returning id) insert into c33 select id from c;
+insert into public.reports (reporter_id, reported_id, reason, category) values (test.uid(3307), test.uid(3306), 'photo', 'other');
+insert into private.report_photos (report_id, path)
+  select r.id, 'dm/' || (select id from c33)::text || '/' || test.uid(3306)::text || '/abcdefgh.jpg' from public.reports r where r.reporter_id = test.uid(3307) and r.reported_id = test.uid(3306);
 select test.as_user(test.uid(3302));
 select test.expect_error($$ select * from public.event_stats((select v from s33 where k = 'event')) $$, 'not_found');
-select test.eq('home mod: no eps chat photo', public.media_read('dm/' || test.uid(1)::text || '/' || test.uid(3306)::text || '/abcdefgh.jpg'), false);
+select test.eq('home mod: no eps chat photo', public.media_read('dm/' || (select id from c33)::text || '/' || test.uid(3306)::text || '/abcdefgh.jpg'), false);
 select test.expect_error($$ select * from public.admin_client_errors(7) $$, 'forbidden');
 select test.expect_error($$ select public.admin_import_roster('[]'::jsonb) $$, 'forbidden');
 select test.eq('campus insights: no global errors', (public.admin_insights(7) -> 'totals' ->> 'errors_today')::int, 0);
@@ -32,7 +41,10 @@ reset role;
 
 select test.as_user(test.uid(3303));
 select test.eq('eps mod: event stats', (select count(*) from public.event_stats((select v from s33 where k = 'event'))), 1::bigint);
-select test.eq('eps mod: eps chat photo', public.media_read('dm/' || test.uid(1)::text || '/' || test.uid(3306)::text || '/abcdefgh.jpg'), true);
+select test.eq('eps mod: eps chat photo (reported)', public.media_read('dm/' || (select id from c33)::text || '/' || test.uid(3306)::text || '/abcdefgh.jpg'), true);
+reset role;
+delete from auth.users where id = test.uid(3307);   -- the extra student must not count in the insights below
+select test.as_user(test.uid(3303));
 select test.eq('eps insights count eps students only', (public.admin_insights(7) -> 'totals' ->> 'students')::int, 2);
 reset role;
 

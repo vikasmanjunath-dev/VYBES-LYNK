@@ -16,7 +16,8 @@ export async function runPurge(deps: PurgeDeps, limit = 50): Promise<PurgeResult
   const doneIds: number[] = [];
   let failed = 0;
   for (const [bucket, list] of byBucket) {
-    const { error } = await deps.remove(bucket, list.map((j) => j.path));
+    // a thrown request counts as a failure too, so the other buckets still run and finished jobs are still marked done
+    const { error } = await deps.remove(bucket, list.map((j) => j.path)).catch((e: unknown) => ({ error: { message: String(e) } }));
     if (error) failed += list.length; else doneIds.push(...list.map((j) => j.id)); // failed rows stay queued; attempts are capped server-side
   }
   if (doneIds.length) await deps.done(doneIds);

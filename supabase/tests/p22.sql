@@ -1,5 +1,6 @@
 -- Campus feed (migration 20261205000000)
 \set ON_ERROR_STOP 1
+update private.config set value = 'true'::jsonb where key = 'feed_enabled';
 create temp table ft (k text primary key, v uuid);
 grant all on ft to public;
 select test.mkuser(2201, 'k2201@college.edu', '1MS21CS221', 'Author A', 2);

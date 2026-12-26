@@ -1,5 +1,6 @@
 -- Per-campus admin scope C: content queues (migration 20261217000000)
 \set ON_ERROR_STOP 1
+update private.config set value = 'true'::jsonb where key = 'feed_enabled';
 create temp table s32 (k text primary key, v uuid);
 grant all on s32 to public;
 insert into public.campuses (slug, name, email_domains) values ('delta', 'Delta College', array['delta.edu']) on conflict (slug) do nothing;
