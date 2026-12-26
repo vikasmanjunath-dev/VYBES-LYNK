@@ -33,6 +33,8 @@ export interface CircleEnv<Db extends CircleStore> {
   isBlockedPair(db: Db, a: string, b: string): boolean;
   isRestricted(db: Db, id: string): boolean;
   isAdmin(db: Db, id: string): boolean;
+  /** Admin whose campus covers every target (see adminCan in demoApi). */
+  adminCan(db: Db, admin: string, ...targets: (string | null | undefined)[]): boolean;
 }
 
 export const CIRCLE_RULES = { maxOwned: 3, maxJoined: 20, maxMembers: 300, createPerDay: 3, actionsPerHour: 60, reportsPerHour: 10 } as const;
@@ -246,6 +248,7 @@ export function createCirclesApi<Db extends CircleStore>(env: CircleEnv<Db>): Pi
           if (status !== 'all' && r.status !== status) continue;
           const c = db.circles.find((x) => x.id === r.circle_id); if (!c) continue;
           const owner = ownerOf(db, c.id);
+          if (!env.adminCan(db, me, owner, r.reporter_id)) continue;
           rows.push({
             id: r.id, reason: r.reason, created_at: r.created_at, status: r.status, action: r.action, admin_note: r.admin_note,
             reporter_id: r.reporter_id, reporter_name: env.userName(db, r.reporter_id) ?? 'Unknown', circle_id: c.id, circle_name: c.name, circle_status: c.status,
@@ -262,7 +265,7 @@ export function createCirclesApi<Db extends CircleStore>(env: CircleEnv<Db>): Pi
         if (!['dismiss', 'hide', 'restore'].includes(action)) throw new ApiError('invalid_action');
         const r = db.circleReports.find((x) => x.id === reportId);
         const c = r && db.circles.find((x) => x.id === r.circle_id);
-        if (!r || !c) throw new ApiError('not_found');
+        if (!r || !c || !env.adminCan(db, me, ownerOf(db, c.id), r.reporter_id)) throw new ApiError('not_found');
         const n = note ? tidyMultiline(note).slice(0, 500) || null : null;
         const now = new Date().toISOString();
         if (action === 'dismiss') {

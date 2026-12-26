@@ -12,8 +12,12 @@ import {
 } from '../types';
 import { normalizeUsn } from '../validation';
 import { appOrigin, authParams, AUTH_CALLBACK, isNative } from '../native';
+import { within } from '../within';
 import type { Api } from './types';
 
+/** When this device last opened Google sign-in from the app; the return link is accepted only for a while after. */
+const OAUTH_STARTED = 'vl-oauth-started';
+const OAUTH_WINDOW_MS = 10 * 60_000;
 const PRIVATE_COLUMNS = 'usn, age, show_age, visibility, phone, share_email, share_phone, share_usn, location_consent_at';
 const CONNECTION_COLUMNS = 'id, requester_id, receiver_id, status, created_at, updated_at';
 
@@ -21,6 +25,17 @@ const CONNECTION_COLUMNS = 'id, requester_id, receiver_id, status, created_at, u
 function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw toApiError(res.error);
   return res.data as T;
+}
+
+/** A list from an RPC that an older database may not have yet: that means "none"; any other failure is thrown. */
+function unwrapOptional<T>(res: { data: unknown; error: { message: string; code?: string } | null }): T[] {
+  if (res.error && ['PGRST202', '42883'].includes(res.error.code ?? '')) return [];
+  return unwrap(res as { data: T[] | null; error: { message: string } | null }) ?? [];
+}
+
+/** A truncated or mistyped link carries an id Postgres cannot read (22P02): the thing is simply not there. */
+function found<T>(res: { data: unknown; error: { message: string; code?: string } | null }): T | null {
+  return res.error?.code === '22P02' ? null : unwrap(res as { data: T | null; error: { message: string } | null });
 }
 
 function cleanPatch<T extends { full_name?: string; bio?: string; interests?: string[] }>(p: T): T {
@@ -99,6 +114,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
             options: { redirectTo: AUTH_CALLBACK, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
           });
           if (error) throw toApiError(error);
+          localStorage.setItem(OAUTH_STARTED, String(Date.now()));   // before the browser opens: Android may restart the app meanwhile
           if (data?.url) { const { Browser } = await import('@capacitor/browser'); await Browser.open({ url: data.url }); }
           return;
         }
@@ -109,6 +125,11 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         if (error) throw toApiError(error);
       },
       async handleAuthUrl(url: string) {
+        // Any app or web page can open our link scheme. Only the answer to a sign-in started here is accepted,
+        // otherwise a link could sign someone into a stranger's account.
+        const started = Number(localStorage.getItem(OAUTH_STARTED) ?? 0);
+        if (!(Date.now() - started <= OAUTH_WINDOW_MS)) return false;
+        localStorage.removeItem(OAUTH_STARTED);
         const a = authParams(url);
         if (a.error) throw toApiError({ message: a.error });
         if (a.code) { const { error } = await sb.auth.exchangeCodeForSession(a.code); if (error) throw toApiError(error); return true; }
@@ -132,7 +153,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       },
       async signOut() {
         // Stop sharing before leaving; ignore failures (e.g. already signed out)
-        try { await sb.rpc('stop_live'); } catch { /* ignore */ }
+        try { await within(3000, sb.rpc('stop_live')); } catch { /* offline or slow: the server clears a silent position by itself */ }
         const { error } = await sb.auth.signOut();
         if (error) throw toApiError(error);
       },
@@ -169,7 +190,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       },
       async get(id) {
         const res = await sb.from('profiles').select(PROFILE_COLUMNS).eq('id', id).maybeSingle();
-        return unwrap<Profile | null>(res);
+        return found<Profile>(res);
       },
       async getMany(ids) {
         if (!ids.length) return [];
@@ -314,7 +335,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         unwrap(await sb.rpc('group_send_image', { p_scope: scope, p_id: id, p_path: path, p_caption: caption ? cleanText(caption, true) : null }));
       },
       async unread() {
-        return (unwrap<(Omit<GroupUnread, 'unread'> & { unread: number | string })[]>(await sb.rpc('group_unread')) ?? []).map((r) => ({ ...r, unread: Number(r.unread) }));
+        return unwrapOptional<Omit<GroupUnread, 'unread'> & { unread: number | string }>(await sb.rpc('group_unread')).map((r) => ({ ...r, unread: Number(r.unread) }));
       },
       async markRead(scope: GroupScope, id) { unwrap(await sb.rpc('group_mark_read', { p_scope: scope, p_id: id })); },
       async setNotify(scope: GroupScope, id, notify) { unwrap(await sb.rpc('group_set_notify', { p_scope: scope, p_id: id, p_notify: notify })); },
@@ -328,7 +349,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
 
     vibeResult: {
-      async mine() { return (unwrap<VibeResult[]>(await sb.rpc('vibe_result_get', { p_user: null })) ?? [])[0] ?? null; },
+      async mine() { return unwrapOptional<VibeResult>(await sb.rpc('vibe_result_get', { p_user: null }))[0] ?? null; },
       async of(userId) { return (unwrap<VibeResult[]>(await sb.rpc('vibe_result_get', { p_user: userId })) ?? [])[0] ?? null; },
       async save(top, runnerUp) { unwrap(await sb.rpc('vibe_result_save', { p_top: top, p_runner: runnerUp })); },
     },
@@ -406,7 +427,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         })) ?? [];
       },
       async get(id) {
-        const rows = unwrap<Circle[]>(await sb.rpc('circle_list', { p_id: id, p_limit: 1 })) ?? [];
+        const rows = found<Circle[]>(await sb.rpc('circle_list', { p_id: id, p_limit: 1 })) ?? [];
         return rows[0] ?? null;
       },
       async create(d) {
@@ -433,7 +454,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         })) ?? [];
       },
       async get(id) {
-        const rows = unwrap<Teamup[]>(await sb.rpc('teamup_list', { p_id: id, p_limit: 1 })) ?? [];
+        const rows = found<Teamup[]>(await sb.rpc('teamup_list', { p_id: id, p_limit: 1 })) ?? [];
         return rows[0] ?? null;
       },
       async create(d) {
@@ -459,7 +480,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         })) ?? [];
       },
       async get(id) {
-        const rows = unwrap<CampusEvent[]>(await sb.rpc('event_list', { p_id: id, p_limit: 1 })) ?? [];
+        const rows = found<CampusEvent[]>(await sb.rpc('event_list', { p_id: id, p_limit: 1 })) ?? [];
         return rows[0] ?? null;
       },
       async create(d) {
@@ -493,9 +514,9 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
 
     clubs: {
-      async official() { return unwrap<OfficialClub[]>(await sb.rpc('official_clubs')) ?? []; },
-      async events(circleId) { return unwrap<ClubEvent[]>(await sb.rpc('circle_events', { p_circle: circleId })) ?? []; },
-      async announcements(circleId) { return unwrap<ClubAnnouncement[]>(await sb.rpc('announce_list', { p_circle: circleId })) ?? []; },
+      async official() { return unwrapOptional<OfficialClub>(await sb.rpc('official_clubs')); },
+      async events(circleId) { return unwrapOptional<ClubEvent>(await sb.rpc('circle_events', { p_circle: circleId })); },
+      async announcements(circleId) { return unwrapOptional<ClubAnnouncement>(await sb.rpc('announce_list', { p_circle: circleId })); },
       async announce(circleId, body, pinned = false) { return unwrap<string>(await sb.rpc('announce_post', { p_circle: circleId, p_body: body, p_pinned: pinned })); },
       async noticeFeed() { return unwrap<ClubNotice[]>(await sb.rpc('announce_feed')) ?? []; },
       async deleteAnnouncement(id) { unwrap(await sb.rpc('announce_delete', { p_id: id })); },
@@ -510,7 +531,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         })) ?? [];
       },
       async get(id) {
-        const rows = unwrap<BoardPost[]>(await sb.rpc('board_list', { p_id: id, p_limit: 1 })) ?? [];
+        const rows = found<BoardPost[]>(await sb.rpc('board_list', { p_id: id, p_limit: 1 })) ?? [];
         return rows[0] ?? null;
       },
       async create(d) {
@@ -590,6 +611,13 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
 
     feed: {
+      async enabled() {
+        // Anything but a clear yes hides the feed, including a database that does not have the switch yet.
+        const { data, error } = await sb.rpc('feed_enabled');
+        // A database without the switch means off. A network failure is "unknown", not "off".
+        if (error && !['PGRST202', '42883'].includes(error.code ?? '')) throw toApiError(error);
+        return !error && data === true;
+      },
       async list(kind, page = { limit: 30, offset: 0 }) {
         const rows = unwrap<(Omit<FeedPost, 'hearts' | 'counts'> & { hearts: number | string; counts: (number | string)[] | null })[]>(
           await sb.rpc('feed_list', { p_kind: kind ?? null, p_limit: page.limit, p_offset: page.offset })) ?? [];
@@ -655,6 +683,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
 
     moderation: {
+      async reportPhotos(ids) { return unwrap<{ report_id: string; path: string | null; note: string | null }[]>(await sb.rpc('admin_report_photos', { p_ids: ids })) ?? []; },
       async boardReports(status) { return unwrap<AdminBoardReport[]>(await sb.rpc('admin_board_reports', { p_status: status, p_limit: 200 })) ?? []; },
       async actBoard(reportId: string, action: CircleAction, note?: string) {
         unwrap(await sb.rpc('admin_board_act', { p_report: reportId, p_action: action, p_note: note ?? null }));

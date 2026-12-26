@@ -46,3 +46,21 @@ describe('demo group chat, mute and push', () => {
     await expect(api.push.register('x'.repeat(40), 'android')).resolves.toBeUndefined();
   });
 });
+
+describe('demo group notification switch', () => {
+  it('is saved per person and shown by unread', async () => {
+    await as(A);
+    const id = await api.circles.create({ name: 'Quiet Circle', description: 'd', topic: 'tech' });
+    const mine = async () => (await api.groupChat.unread()).find((g) => g.scope_id === id);
+    expect((await mine())?.notify).toBe(true);
+    await api.groupChat.setNotify('circle', id, false);
+    expect((await mine())?.notify).toBe(false);
+    await as(B);
+    await api.circles.join(id);
+    expect((await mine())?.notify).toBe(true);
+    await as(A);
+    expect((await mine())?.notify).toBe(false);
+    await api.groupChat.setNotify('circle', id, true);
+    expect((await mine())?.notify).toBe(true);
+  });
+});

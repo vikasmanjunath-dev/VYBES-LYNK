@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../errors';
 
 // ---- a scriptable stand-in for the supabase-js client (no network) ----------------------------------------------
@@ -32,6 +32,10 @@ function builder(table: string) {
   return b;
 }
 
+const native = vi.hoisted(() => ({ on: false }));
+vi.mock('../native', async (actual) => ({ ...(await actual<typeof import('../native')>()), get isNative() { return native.on; } }));
+vi.mock('@capacitor/browser', () => ({ Browser: { open: async () => undefined } }));
+
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     auth: {
@@ -44,6 +48,9 @@ vi.mock('@supabase/supabase-js', () => ({
       signInWithPassword: async (arg: unknown) => { state.authCalls.push({ fn: 'signIn', arg }); return { error: state.authError }; },
       signOut: async (arg: unknown) => { state.authCalls.push({ fn: 'signOut', arg }); return { error: null }; },
       resetPasswordForEmail: async (email: string, opts: unknown) => { state.authCalls.push({ fn: 'reset', arg: { email, opts } }); return { error: state.authError }; },
+      signInWithOAuth: async (arg: unknown) => { state.authCalls.push({ fn: 'oauth', arg }); return { data: { url: 'https://accounts.example' }, error: state.authError }; },
+      setSession: async (arg: unknown) => { state.authCalls.push({ fn: 'setSession', arg }); return { error: state.authError }; },
+      exchangeCodeForSession: async (arg: unknown) => { state.authCalls.push({ fn: 'exchange', arg }); return { error: state.authError }; },
       updateUser: async (arg: unknown) => { state.authCalls.push({ fn: 'updateUser', arg }); return { error: state.authError }; },
     },
     rpc: async (name: string, args: unknown) => {
@@ -481,5 +488,65 @@ describe('trust (P6)', () => {
     expect(state.rpcCalls.at(-1)).toEqual({ name: 'my_report_outcomes', args: { p_limit: 10 } });
     state.rpcQueue.set('my_report_outcomes', { data: null, error: null });
     expect(await api().safety.myReports()).toEqual([]);
+  });
+});
+
+describe('the feed switch', () => {
+  it('is off when the database says so or has no switch, and unknown when the call fails', async () => {
+    state.rpcQueue.set('feed_enabled', { data: false, error: null });
+    await expect(api().feed.enabled()).resolves.toBe(false);
+    state.rpcQueue.set('feed_enabled', { data: null, error: { message: 'no function', code: 'PGRST202' } as never });
+    await expect(api().feed.enabled()).resolves.toBe(false);
+    rpcErr('feed_enabled', 'TypeError: Failed to fetch');
+    await expect(api().feed.enabled()).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('club lists: a database without the function has none, any other failure is thrown', async () => {
+    const lists = [['official_clubs', () => api().clubs.official()], ['circle_events', () => api().clubs.events('c1')], ['announce_list', () => api().clubs.announcements('c1')], ['group_unread', () => api().groupChat.unread()], ['vibe_result_get', () => api().vibeResult.mine().then((v) => (v ? [v] : []))]] as const;
+    for (const [rpc, call] of lists) {
+      for (const code of ['PGRST202', '42883']) {
+        state.rpcQueue.set(rpc, { data: null, error: { message: 'no function', code } as never });
+        await expect(call()).resolves.toEqual([]);
+      }
+      rpcErr(rpc, 'TypeError: Failed to fetch');
+      await expect(call()).rejects.toBeInstanceOf(ApiError);
+    }
+  });
+});
+
+describe('Google sign-in return link (Android app)', () => {
+  const link = 'com.vybeslynk.app://auth-callback#access_token=a&refresh_token=r';
+  const accepted = () => state.authCalls.filter((c) => c.fn === 'setSession' || c.fn === 'exchange').length;
+  beforeEach(() => { native.on = true; localStorage.clear(); });
+  afterEach(() => { native.on = false; vi.useRealTimers(); });
+
+  it('ignores a link nobody asked for, so a web page cannot sign a student into another account', async () => {
+    expect(await api().auth.handleAuthUrl(link)).toBe(false);
+    expect(await api().auth.handleAuthUrl('com.vybeslynk.app://auth-callback?code=abc')).toBe(false);
+    expect(accepted()).toBe(0);
+  });
+  it('accepts the answer to a sign-in this app started, once', async () => {
+    const a = api();
+    await a.auth.signInWithGoogle();
+    expect(await a.auth.handleAuthUrl(link)).toBe(true);
+    expect(await a.auth.handleAuthUrl(link)).toBe(false);
+    expect(accepted()).toBe(1);
+  });
+  it('stops waiting after ten minutes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const a = api();
+    await a.auth.signInWithGoogle();
+    vi.setSystemTime(Date.now() + 10 * 60_000 + 1);
+    expect(await a.auth.handleAuthUrl(link)).toBe(false);
+    expect(accepted()).toBe(0);
+  });
+});
+
+describe('a link with a broken id', () => {
+  const bad = { error: { message: 'invalid input syntax for type uuid: "abc"', code: '22P02' } };
+  it('reads as not found, not as a failure', async () => {
+    for (const rpc of ['circle_list', 'teamup_list', 'event_list', 'board_list']) state.rpcQueue.set(rpc, bad);
+    state.tableQueue.set('profiles', bad);
+    for (const part of [api().circles, api().teamups, api().events, api().boards, api().profiles]) expect(await part.get('abc')).toBeNull();
   });
 });

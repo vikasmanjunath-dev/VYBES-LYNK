@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDemoApi, DEMO_ADMIN_EMAIL, DEMO_PASSWORD, resetDemoData } from './demoApi';
 
 const api = createDemoApi();
@@ -143,5 +143,27 @@ describe('demo backend: right of access', () => {
     expect('password' in data.profile).toBe(false);
     expect(data.connections.map((c) => c.id)).toContain(connId);
     expect(typeof data.exported_at).toBe('string');
+  });
+});
+
+describe('demo backend: reported chat photos', () => {
+  it('shows the moderator the reported photo, even to a student who already reported that person', async () => {
+    const { a, b } = await connect(A, B);
+    await as(B);
+    await api.chat.sendImage(a, new Blob(['x'], { type: 'image/jpeg' }), '');
+    await as(A);
+    const msg = (await api.chat.list(b)).find((m) => m.image_path)!;
+    await api.safety.report(b, 'about the profile');
+    await api.chat.reportMessage(msg.id, 'this photo');
+    await as(DEMO_ADMIN_EMAIL);
+    const mine = (await api.moderation.reports('open')).filter((r) => r.reported_id === b);
+    expect(await api.moderation.reportPhotos(mine.map((r) => r.id))).toEqual([{ report_id: mine[0]!.id, path: msg.image_path, note: 'Photo: "📷 Photo" - this photo' }]);
+    // 91 days on, the row stays (so the moderator can be told why) but its path does not
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 91 * 86_400_000);
+    expect((await api.moderation.reportPhotos(mine.map((r) => r.id))).map((p) => p.path)).toEqual([null]);
+    vi.useRealTimers();
+    expect(mine[0]!.reason).toBe('about the profile');
+    await as(A);
+    expect(await codeOf(api.chat.reportMessage(msg.id, 'once more'))).toBe('already_reported');
   });
 });

@@ -15,7 +15,7 @@ export interface FeedState {
   reports: Report[]; reveals: { post_id: string; admin_id: string; note: string; at: string }[]; log: { user_id: string; kind: string; at: number }[]; seeded: boolean;
 }
 export interface FeedUser { id: string; full_name: string; avatar_url: string | null; branch: string; year: number; created_at: string }
-export interface FeedEnv { meId: string; users: FeedUser[]; isAdmin: boolean; blocked(a: string, b: string): boolean }
+export interface FeedEnv { meId: string; users: FeedUser[]; isAdmin: boolean; can(...targets: string[]): boolean; blocked(a: string, b: string): boolean }
 
 const KEY = 'vl-demo-feed';
 const H = 3_600_000, D = 24 * H;
@@ -24,7 +24,8 @@ export function loadFeed(): FeedState {
   try { const o = JSON.parse(localStorage.getItem(KEY) ?? '') as FeedState; if (Array.isArray(o.posts)) return o; } catch { /* empty */ }
   return emptyFeed();
 }
-export function saveFeed(s: FeedState): void { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* quota */ } }
+// the 'off' switch shares the key: a late write must not turn the feed back on
+export function saveFeed(s: FeedState): void { try { if (localStorage.getItem(KEY) === 'off') return; localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* quota */ } }
 export function resetFeed(): void { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
 
 const clean = (t: string | undefined, keepNl = false): string => cleanText(t ?? '', keepNl).replace(keepNl ? /[ \t]+/g : /\s+/g, ' ').trim();
@@ -155,13 +156,13 @@ function admin(env: FeedEnv) { if (!env.isAdmin) throw new ApiError('forbidden')
 
 export function adminPending(env: FeedEnv): AdminFeedPending[] {
   admin(env); const s = loadFeed();
-  return s.posts.filter((p) => p.kind === 'confession' && p.status === 'pending' && p.author_id !== env.meId)
+  return s.posts.filter((p) => p.kind === 'confession' && p.status === 'pending' && p.author_id !== env.meId && env.can(p.author_id))
     .sort((a, b) => a.created_at.localeCompare(b.created_at)).map((p) => ({ id: p.id, body: p.body, created_at: p.created_at }));
 }
 
 export function adminDecide(env: FeedEnv, id: string, approve: boolean, note?: string): void {
   admin(env); const s = loadFeed(); const p = s.posts.find((x) => x.id === id);
-  if (!p) throw new ApiError('not_found');
+  if (!p || !env.can(p.author_id)) throw new ApiError('not_found');
   if (p.kind !== 'confession' || p.status !== 'pending') throw new ApiError('invalid_transition');
   if (p.author_id === env.meId) throw new ApiError('forbidden');
   p.status = approve ? 'active' : 'rejected'; p.decision_note = clean(note, true).slice(0, 300) || null;
@@ -171,7 +172,7 @@ export function adminDecide(env: FeedEnv, id: string, approve: boolean, note?: s
 
 export function adminReports(env: FeedEnv, status: 'open' | 'dismissed' | 'actioned' | 'all'): AdminFeedReport[] {
   admin(env); const s = loadFeed();
-  return s.reports.filter((r) => status === 'all' || r.status === status).sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at))
+  return s.reports.filter((r) => (status === 'all' || r.status === status) && env.can(s.posts.find((x) => x.id === r.post_id)!.author_id, r.reporter_id)).sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at))
     .slice(0, 200).map((r) => {
       const p = s.posts.find((x) => x.id === r.post_id)!; const anon = p.kind === 'confession';
       return { id: r.id, reason: r.reason, created_at: r.created_at, status: r.status, action: r.action, admin_note: r.admin_note,
@@ -183,7 +184,7 @@ export function adminReports(env: FeedEnv, status: 'open' | 'dismissed' | 'actio
 
 export function adminAct(env: FeedEnv, reportId: string, action: 'dismiss' | 'hide' | 'restore', note?: string): void {
   admin(env); const s = loadFeed(); const r = s.reports.find((x) => x.id === reportId);
-  if (!r) throw new ApiError('not_found');
+  if (!r || !env.can(s.posts.find((x) => x.id === r.post_id)?.author_id ?? '', r.reporter_id)) throw new ApiError('not_found');
   const p = s.posts.find((x) => x.id === r.post_id); const n = clean(note, true).slice(0, 500) || null;
   if (action === 'dismiss') {
     if (r.status === 'open') { r.status = 'dismissed'; r.action = 'dismiss'; r.admin_note = n; }
@@ -202,7 +203,7 @@ export function adminReveal(env: FeedEnv, postId: string, note: string): { autho
   admin(env); const s = loadFeed(); const p = s.posts.find((x) => x.id === postId);
   const n = clean(note, true).slice(0, 300);
   if (n.length < 10) throw new ApiError('invalid_request');
-  if (!p || p.kind !== 'confession' || !s.reports.some((r) => r.post_id === postId)) throw new ApiError('not_found');
+  if (!p || !env.can(p.author_id) || p.kind !== 'confession' || !s.reports.some((r) => r.post_id === postId)) throw new ApiError('not_found');
   if (p.author_id === env.meId) throw new ApiError('forbidden');
   s.reveals.push({ post_id: postId, admin_id: env.meId, note: n, at: new Date().toISOString() }); saveFeed(s);
   return { author_id: p.author_id, author_name: env.users.find((u) => u.id === p.author_id)?.full_name ?? 'Unknown' };

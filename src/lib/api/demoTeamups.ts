@@ -253,7 +253,7 @@ export function createTeamupsApi<Db extends CircleStore & TeamupStore>(env: Team
         const db = env.load(); const me = env.meId(db);
         if (!env.isAdmin(db, me)) throw new ApiError('forbidden');
         return db.teamupReports
-          .filter((r) => status === 'all' || r.status === status)
+          .filter((r) => (status === 'all' || r.status === status) && env.adminCan(db, me, db.teamups.find((x) => x.id === r.teamup_id)?.author_id, r.reporter_id))
           .map((r) => {
             const t = db.teamups.find((x) => x.id === r.teamup_id);
             if (!t) return null;
@@ -273,7 +273,7 @@ export function createTeamupsApi<Db extends CircleStore & TeamupStore>(env: Team
         const db = env.load(); const me = env.meId(db);
         if (!env.isAdmin(db, me)) throw new ApiError('forbidden');
         const r = db.teamupReports.find((x) => x.id === reportId);
-        if (!r) throw new ApiError('not_found');
+        if (!r || !env.adminCan(db, me, db.teamups.find((x) => x.id === r.teamup_id)?.author_id, r.reporter_id)) throw new ApiError('not_found');
         const n = tidyMultiline(note ?? '').slice(0, 500) || null;
         const t = db.teamups.find((x) => x.id === r.teamup_id);
         const now = new Date().toISOString();

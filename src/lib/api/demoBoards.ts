@@ -216,7 +216,7 @@ export function createBoardsApi<Db extends CircleStore & BoardStore & { messages
         const db = env.load(); const me = env.meId(db);
         if (!env.isAdmin(db, me)) throw new ApiError('forbidden');
         return db.boardReports
-          .filter((r) => status === 'all' || r.status === status)
+          .filter((r) => (status === 'all' || r.status === status) && env.adminCan(db, me, db.boardPosts.find((x) => x.id === r.post_id)?.author_id, r.reporter_id))
           .map((r) => {
             const p = db.boardPosts.find((x) => x.id === r.post_id);
             if (!p) return null;
@@ -235,7 +235,7 @@ export function createBoardsApi<Db extends CircleStore & BoardStore & { messages
         const db = env.load(); const me = env.meId(db);
         if (!env.isAdmin(db, me)) throw new ApiError('forbidden');
         const r = db.boardReports.find((x) => x.id === reportId);
-        if (!r) throw new ApiError('not_found');
+        if (!r || !env.adminCan(db, me, db.boardPosts.find((x) => x.id === r.post_id)?.author_id, r.reporter_id)) throw new ApiError('not_found');
         const n = tidyMultiline(note ?? '').slice(0, 500) || null;
         const p = db.boardPosts.find((x) => x.id === r.post_id);
         const now = new Date().toISOString();

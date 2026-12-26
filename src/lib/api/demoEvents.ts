@@ -278,7 +278,7 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
         await env.delay();
         const db = env.load(); const me = env.meId(db);
         const e = db.events.find((x) => x.id === id);
-        if (!e || (e.host_id !== me && !env.isAdmin(db, me))) throw new ApiError('not_found');
+        if (!e || (e.host_id !== me && !env.adminCan(db, me, e.host_id))) throw new ApiError('not_found');
         const rs = db.eventRsvps.filter((r) => r.event_id === id);
         return {
           going: rs.filter((r) => r.status === 'going').length, interested: rs.filter((r) => r.status === 'interested').length,
@@ -374,7 +374,7 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
         const a = db.clubAnnouncements.find((x) => x.id === id);
         if (!a) throw new ApiError('not_found');
         const role = db.circleMembers.find((m) => m.circle_id === a.circle_id && m.user_id === me)?.role ?? null;
-        if (!(a.author_id === me || role === 'owner' || role === 'mod' || env.isAdmin(db, me))) throw new ApiError('forbidden');
+        if (!(a.author_id === me || role === 'owner' || role === 'mod' || env.adminCan(db, me, a.author_id))) throw new ApiError('forbidden');
         db.clubAnnouncements = db.clubAnnouncements.filter((x) => x.id !== id);
         env.save();
       },
@@ -383,7 +383,7 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
         const db = env.load(); const me = env.meId(db);
         if (!env.isAdmin(db, me)) throw new ApiError('forbidden');
         const c = db.circles.find((x) => x.id === circleId && x.status === 'active');
-        if (!c) throw new ApiError('not_found');
+        if (!c || !env.adminCan(db, me, db.circleMembers.find((m) => m.circle_id === c.id && m.role === 'owner')?.user_id)) throw new ApiError('not_found');
         c.official = on;
         env.save();
       },
@@ -395,7 +395,7 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
         const db = env.load(); const me = env.meId(db);
         if (!env.isAdmin(db, me)) throw new ApiError('forbidden');
         return db.eventReports
-          .filter((r) => status === 'all' || r.status === status)
+          .filter((r) => (status === 'all' || r.status === status) && env.adminCan(db, me, db.events.find((x) => x.id === r.event_id)?.host_id, r.reporter_id))
           .map((r) => {
             const e = db.events.find((x) => x.id === r.event_id);
             if (!e) return null;
@@ -414,7 +414,7 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
         const db = env.load(); const me = env.meId(db);
         if (!env.isAdmin(db, me)) throw new ApiError('forbidden');
         const r = db.eventReports.find((x) => x.id === reportId);
-        if (!r) throw new ApiError('not_found');
+        if (!r || !env.adminCan(db, me, db.events.find((x) => x.id === r.event_id)?.host_id, r.reporter_id)) throw new ApiError('not_found');
         const n = tidyMultiline(note ?? '').slice(0, 500) || null;
         const e = db.events.find((x) => x.id === r.event_id);
         const now = new Date().toISOString();

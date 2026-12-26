@@ -259,6 +259,8 @@ export interface Api {
 
   /** Campus feed: stories (24 h), anonymous moderated confessions, polls. */
   feed: {
+    /** False while the owner keeps the anonymous feed off (D-108). */
+    enabled(): Promise<boolean>;
     list(kind?: FeedKind, page?: { limit: number; offset: number }): Promise<FeedPost[]>;
     post(draft: FeedDraft): Promise<string>;
     vote(id: string, option: number): Promise<void>;
@@ -339,6 +341,9 @@ export interface Api {
     ackWarning(): Promise<void>;
     amIAdmin(): Promise<boolean>;
     reports(status: 'open' | 'dismissed' | 'actioned' | 'all'): Promise<AdminReport[]>;
+    /** Chat photos attached to open reports; a moderator may open exactly these. */
+    /** path is null once the 90-day hold has passed. */
+      reportPhotos(ids: string[]): Promise<{ report_id: string; path: string | null; note: string | null }[]>;
     act(reportId: string, action: AdminAction, opts?: { days?: number; note?: string }): Promise<void>;
   };
 }
