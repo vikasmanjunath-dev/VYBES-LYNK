@@ -163,3 +163,7 @@ Same status marks. No git, nothing applied to live.
 - [x] R01 Safe updates from the open Dependabot pull requests (jsdom held at 31.0: the newer one breaks the test runner)
 - [x] R02 CI actions off the deprecated Node 20
 - [-] R03 framer-motion 15 and jest-dom 8 (major versions: separate change)
+### S. Found by sweeping the running app
+- [x] S01 Every button on every screen, as student and moderator: no errors
+- [x] S02 Timetable days and times follow the language
+- [x] S03 English left on screen in Kannada (filters, result count, photo descriptions, card year, minutes)

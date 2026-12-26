@@ -1,3 +1,4 @@
+import { getLang, translate } from './i18n';
 import type { PeopleFilters, Profile } from './types';
 
 export const EMPTY_FILTERS: PeopleFilters = {
@@ -23,8 +24,8 @@ export function describeFilters(f: Partial<PeopleFilters>): string {
   if (f.query?.trim()) parts.push(f.query.trim());
   if (f.branch) parts.push(f.branch);
   if (f.course) parts.push(f.course);
-  if (f.year != null) parts.push(`Year ${f.year}`);
-  if (f.ageMin != null || f.ageMax != null) parts.push(`${f.ageMin ?? ''}-${f.ageMax ?? ''} yrs`);
+  if (f.year != null) parts.push(translate(getLang(), 'find.s.year').replace('{n}', String(f.year)));
+  if (f.ageMin != null || f.ageMax != null) parts.push(translate(getLang(), 'fi.yrs').replace('{a}', f.ageMax == null ? `${f.ageMin}+` : f.ageMin == null ? `≤${f.ageMax}` : `${f.ageMin}-${f.ageMax}`));
   if (f.interests?.length) parts.push(f.interests.slice(0, 2).join(', '));
   if (f.vibes?.length) parts.push(f.vibes.slice(0, 2).join(', '));
   return parts.join(' · ').slice(0, 30);

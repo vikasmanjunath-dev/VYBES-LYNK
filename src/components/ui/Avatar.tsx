@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { m } from '../../lib/motion';
+import { useT } from '../../hooks/useT';
 
 const PALETTE: ReadonlyArray<readonly [string, string]> = [
   ['#0a6ae0', '#0a4fb3'], ['#1f8f45', '#146b31'], ['#cf3a00', '#a32a00'], ['#c4223f', '#9c1a31'],
@@ -44,6 +45,7 @@ const sizes = { xs: 'h-7 w-7 text-[0.625rem]', sm: 'h-10 w-10 text-xs', md: 'h-1
 
 export function Avatar({ name, id, url, size = 'md', className, pulse }: { name: string; id: string; url?: string | null; size?: keyof typeof sizes; className?: string; pulse?: boolean }) {
   const src = safeImageUrl(url);
+  const { t } = useT();
   return (
     <m.span
       initial={false}
@@ -52,7 +54,7 @@ export function Avatar({ name, id, url, size = 'md', className, pulse }: { name:
       className={clsx('inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-bold text-white', sizes[size], className)}
       style={src ? undefined : { background: avatarGradient(id) }}
       role="img"
-      aria-label={`${name}'s photo`}
+      aria-label={t('av.photo').replace('{name}', () => name)}
     >
       {src ? <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" /> : initials(name)}
     </m.span>

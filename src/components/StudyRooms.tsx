@@ -96,7 +96,7 @@ function NewRoom({ onClose, onCreated }: { onClose: () => void; onCreated: () =>
         <TextField label={tr('st.subject')} maxLength={30} value={subject} onChange={(e) => setSubject(e.target.value)} hint={tr('st.noLinks')} />
         <div>
           <p className="mb-1 text-sm font-semibold">{tr('st.timer')}</p>
-          <Segmented<'25-5' | '50-10'> label={tr('st.timer')} value={mode} onChange={setMode} options={[{ value: '25-5', label: '25 + 5 min' }, { value: '50-10', label: '50 + 10 min' }]} />
+          <Segmented<'25-5' | '50-10'> label={tr('st.timer')} value={mode} onChange={setMode} options={[{ value: '25-5', label: `25 + 5 ${tr('st.minShort')}` }, { value: '50-10', label: `50 + 10 ${tr('st.minShort')}` }]} />
         </div>
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="ghost" onClick={onClose} disabled={busy}>{tr('bd.cancel')}</Button>
@@ -142,7 +142,7 @@ export function StudyRooms() {
                   <Avatar name={r.host_name} id={r.host_id} url={r.host_avatar} size="md" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{r.name}</p>
-                    <p className="truncate text-[0.8125rem] text-muted">{r.subject ? `${r.subject} · ` : ''}{r.focus_min}+{r.break_min} min · {tr(t.phase === 'focus' ? 'st.focusing' : 'st.onBreak')}</p>
+                    <p className="truncate text-[0.8125rem] text-muted">{r.subject ? `${r.subject} · ` : ''}{r.focus_min}+{r.break_min} {tr('st.minShort')} · {tr(t.phase === 'focus' ? 'st.focusing' : 'st.onBreak')}</p>
                     <p className="flex items-center gap-1 text-[0.8125rem] text-muted"><Users className="h-3.5 w-3.5" aria-hidden />{r.member_count} {tr(r.member_count === 1 ? 'st.person' : 'st.people')}{r.is_host ? tr('st.youHost') : ''}</p>
                   </div>
                   <Button size="sm" variant={r.is_member ? 'secondary' : 'primary'} loading={joining === r.id} onClick={() => void join(r)}>{tr(r.is_member ? 'st.open' : 'st.join')}</Button>

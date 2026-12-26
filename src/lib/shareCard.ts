@@ -1,3 +1,4 @@
+import { getLang, translate } from './i18n';
 import { initials } from '../components/ui/Avatar';
 import { ARCHETYPES } from './vibeQuiz';
 import type { Vibe } from '../config/options';
@@ -18,7 +19,7 @@ export function cardModel(p: Pick<Profile, 'id' | 'full_name' | 'branch' | 'year
   ctx: { origin: string; campus: string; verified: boolean }): CardModel {
   const a = vibe ? ARCHETYPES[vibe.top_vibe as Vibe] : undefined;
   return {
-    name: p.full_name.trim(), line: `${p.branch} · Year ${p.year} · ${ctx.campus}`,
+    name: p.full_name.trim(), line: `${p.branch} · ${translate(getLang(), 'find.s.year').replace('{n}', String(p.year))} · ${ctx.campus}`,
     archetype: opts.showVibe && a ? a.name : null,
     interests: opts.showInterests ? p.interests.slice(0, 5) : [],
     url: profileUrl(ctx.origin, p.id), verified: ctx.verified, campus: ctx.campus,

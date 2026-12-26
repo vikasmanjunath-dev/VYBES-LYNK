@@ -3,7 +3,8 @@ import { agoText } from './activity';
 import { rideTime } from './boards';
 import { dayHeading } from './calendar';
 import { dayMark } from './dayLabel';
-import { resetLangCache } from './i18n';
+import { loadDict, resetLangCache } from './i18n';
+import { describeFilters } from './filters';
 import { deviceLocale } from './badgeText';
 import { dayName, fmtRange } from './timetable';
 
@@ -38,5 +39,13 @@ describe('the timetable follows the app language', () => {
     expect(dayName(0)).toMatch(script);
     expect(fmtRange({ start: 540, end: 750 })).not.toContain(' to ');
     expect(fmtRange({ start: 540, end: 750 })).toContain('–');
+  });
+});
+
+describe('generated labels follow the app language', () => {
+  it.each([['en', 'CSE · Year 2 · 18+ yrs'], ['hi', 'CSE · वर्ष 2 · 18+ साल'], ['kn', 'CSE · ವರ್ಷ 2 · 18+ ವರ್ಷ']] as const)('names a saved search in %s', async (lang, want) => {
+    use(lang);
+    await loadDict(lang);
+    expect(describeFilters({ branch: 'CSE', year: 2, ageMin: 18 })).toBe(want);
   });
 });

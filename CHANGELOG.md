@@ -16,6 +16,8 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - A link opened while signed out survives moving between the log-in and sign-up screens.
 - A language, theme or text-size change in one tab applies in the others.
 - The timetable shows days and times in Hindi and Kannada.
+- Hindi and Kannada: the Find filter button and result count, photo descriptions, the profile card year, study room minutes and saved-search names.
+- A saved search with only a minimum age is named "18+ yrs", not "18- yrs".
 ### Added
 - The dashboard moderator card follows the chosen language (Hindi/Kannada words load only when needed).
 - Moderator screens in Hindi and Kannada (not yet checked by a native speaker). ID-photo consent lines stay English (D-105).

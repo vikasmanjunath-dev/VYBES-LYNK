@@ -70,7 +70,7 @@ export default function FindPage() {
         </div>
         <Button aria-expanded={showFilters} aria-controls="filters-panel" onClick={() => setShowFilters((s) => !s)}
           icon={<SlidersHorizontal className="h-4 w-4" aria-hidden />}>
-          Filters{active > 0 && <span className="ml-1 grid h-5 min-w-5 place-items-center rounded-full bg-grad px-1.5 text-[0.75rem] font-bold text-white">{active}</span>}
+          {t('fi.filters')}{active > 0 && <span className="ml-1 grid h-5 min-w-5 place-items-center rounded-full bg-grad px-1.5 text-[0.75rem] font-bold text-white">{active}</span>}
         </Button>
       </div>
 
@@ -130,7 +130,7 @@ export default function FindPage() {
           </EmptyState>
         ) : (
           <>
-            <p className="mb-3 px-1 text-[0.9375rem] text-muted" data-testid="result-count">{list.length}{rawList.length === limit ? '+' : ''} {list.length === 1 ? 'person' : 'people'}</p>
+            <p className="mb-3 px-1 text-[0.9375rem] text-muted" data-testid="result-count">{t(list.length === 1 ? 'fi.person1' : 'fi.people').replace('{n}', `${list.length}${rawList.length === limit ? '+' : ''}`)}</p>
             <ul className="space-y-3" data-testid="results">
               {list.map((p, i) => <li key={p.id}><PersonCard person={p} index={i} onBlocked={results.reload} /></li>)}
             </ul>
