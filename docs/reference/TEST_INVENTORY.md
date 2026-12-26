@@ -5,8 +5,8 @@
 | Layer | Files | Command |
 |---|---|---|
 | Unit and component (Vitest) | 161 | `npm test` |
-| End to end (Playwright, demo mode) | 77 | `npm run test:e2e` |
-| SQL (Postgres harness) | 42 | `npm run test:sql` |
+| End to end (Playwright, demo mode) | 78 | `npm run test:e2e` |
+| SQL (Postgres harness) | 43 | `npm run test:sql` |
 
 ## Unit and component
 
@@ -71,7 +71,7 @@
 | `src/lib/api/demoFeedback.test.ts` | 1 |
 | `src/lib/api/demoGroup.test.ts` | 5 |
 | `src/lib/api/demoMatch.test.ts` | 5 |
-| `src/lib/api/demoMonitor.test.ts` | 3 |
+| `src/lib/api/demoMonitor.test.ts` | 4 |
 | `src/lib/api/demoNoUsn.test.ts` | 3 |
 | `src/lib/api/demoReportMessage.test.ts` | 1 |
 | `src/lib/api/demoRestricted.test.ts` | 1 |
@@ -100,7 +100,7 @@
 | `src/lib/connectionList.test.ts` | 2 |
 | `src/lib/contrast.test.ts` | 3 |
 | `src/lib/dailyPrompt.test.ts` | 2 |
-| `src/lib/dateLang.test.ts` | 2 |
+| `src/lib/dateLang.test.ts` | 5 |
 | `src/lib/dayLabel.test.ts` | 1 |
 | `src/lib/deviceData.test.ts` | 1 |
 | `src/lib/digest.test.ts` | 8 |
@@ -118,7 +118,7 @@
 | `src/lib/i18nPlaceholders.test.ts` | 2 |
 | `src/lib/ics.test.ts` | 7 |
 | `src/lib/image.test.ts` | 3 |
-| `src/lib/invite.test.ts` | 2 |
+| `src/lib/invite.test.ts` | 3 |
 | `src/lib/labelsLang.test.ts` | 3 |
 | `src/lib/match.test.ts` | 9 |
 | `src/lib/meetup.test.ts` | 5 |
@@ -213,7 +213,7 @@
 | `e2e/freenow.spec.ts` | 1 |
 | `e2e/groupchat.spec.ts` | 3 |
 | `e2e/groupreportphoto.spec.ts` | 1 |
-| `e2e/inboxempty.spec.ts` | 1 |
+| `e2e/inboxempty.spec.ts` | 2 |
 | `e2e/language.spec.ts` | 2 |
 | `e2e/loaderrors.spec.ts` | 4 |
 | `e2e/longtext.spec.ts` | 2 |
@@ -232,7 +232,7 @@
 | `e2e/nudge.spec.ts` | 1 |
 | `e2e/overflow-lang.spec.ts` | 2 |
 | `e2e/perf.spec.ts` | 2 |
-| `e2e/polish.spec.ts` | 3 |
+| `e2e/polish.spec.ts` | 6 |
 | `e2e/popuplang.spec.ts` | 1 |
 | `e2e/profilecard.spec.ts` | 1 |
 | `e2e/profiledraft.spec.ts` | 1 |
@@ -245,6 +245,7 @@
 | `e2e/scrollback.spec.ts` | 1 |
 | `e2e/search.spec.ts` | 1 |
 | `e2e/searchenter.spec.ts` | 1 |
+| `e2e/storagefull.spec.ts` | 2 |
 | `e2e/study.spec.ts` | 3 |
 | `e2e/tabrows.spec.ts` | 2 |
 | `e2e/targets.spec.ts` | 1 |
@@ -299,6 +300,7 @@
 | `supabase/tests/p4.sql` | ======================================================================= |
 | `supabase/tests/p40.sql` | Campus scope of announcement deletion and board photos (20261218000000); the demo mirrors the first |
 | `supabase/tests/p41.sql` | Campus isolation of the map and of confessions (20261226000000) |
+| `supabase/tests/p42.sql` | Moderator day figures follow the campus clock (20261227000000) |
 | `supabase/tests/p6.sql` | ======================================================================= |
 | `supabase/tests/p8.sql` | ======================================================================= |
 | `supabase/tests/p9.sql` | ======================================================================= |

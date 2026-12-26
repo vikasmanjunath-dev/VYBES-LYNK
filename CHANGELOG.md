@@ -16,6 +16,7 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - A link opened while signed out survives moving between the log-in and sign-up screens.
 - A language, theme or text-size change in one tab applies in the others.
 - The timetable shows days and times in Hindi and Kannada.
+- Moderator day figures follow campus time (IST); before, anything between midnight and 5:30 am counted on the previous day (migration 20261227, not yet applied to live).
 - On a phone turned sideways, all map buttons stay on screen.
 - High-contrast (forced colours) mode: switches, the selected tab and filter, card edges, buttons, map legend and current tab are visible.
 - The main action on an event, circle and team-up page (Going, Join, I'm in) is a solid button.

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetReporterForTests, reportCrash, setCrashSink, type CrashReport } from '../errorReport';
 import { createDemoApi, DEMO_PASSWORD, resetDemoData } from './demoApi';
 
@@ -23,6 +23,16 @@ describe('demo backend: monitoring', () => {
     expect(i.days).toHaveLength(7);
     expect(i.totals.errors_today).toBe(2);
     expect(Object.keys(i.days[0]!).sort()).toEqual(['connections', 'day', 'errors', 'messages', 'posts', 'reports', 'signups']);
+  });
+  it('files things under the campus day, not the UTC day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-10T19:30:00Z'));   // 01:00 on 11 June on campus
+    try {
+      await as('aarav.joshi1@college.edu'); await api.monitor.report(base);
+      await as('admin@college.edu');
+      const i = await api.monitor.insights(3);
+      expect(i.days.at(-1)).toMatchObject({ day: '2026-06-11', errors: 1 });
+    } finally { vi.useRealTimers(); }
   });
   it('rejects unknown kinds and throttles a flood', async () => {
     await as('aarav.joshi1@college.edu');

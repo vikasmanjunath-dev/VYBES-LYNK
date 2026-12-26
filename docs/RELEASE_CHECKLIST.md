@@ -75,6 +75,7 @@ None of these is applied to the live database (32 files, checked 2026-12-26). Ap
 31. `20261224000000_export_complete.sql`
 32. `20261225000000_review_fixes.sql`
 33. `20261226000000_campus_isolation.sql` (map and confessions stay inside the campus)
+34. `20261227000000_campus_time.sql` (moderator day figures follow campus time)
 
 ## Added by Group 3 (owner items)
 - [ ] Choose the **chat retention period** with counsel (`chat_retention_days`; 365 is a proposal).

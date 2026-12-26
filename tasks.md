@@ -188,24 +188,24 @@ Same status marks. No git, nothing applied to live.
 Each round: find a real gap (evidence first), test, fix, run checks, push, watch CI.
 
 ### V. Things that break in real use
-- [ ] V01 App left open across a deploy (old chunk fails to load)
+- [x] V01 App left open across a deploy (old chunk fails to load)
 - [ ] V02 Slow or failing network: every button shows progress and recovers
 - [ ] V03 Double taps and repeated submits create one thing only
 - [ ] V04 Unhandled promise rejections and swallowed errors
 - [ ] V05 Session expiry while the app is open
 - [ ] V06 Two tabs, or account switched in another tab
-- [ ] V07 Date edges: midnight, month and year end, other time zones
+- [x] V07 Date edges: midnight, month and year end, other time zones
 
 ### W. Parity and safety
 - [ ] W01 Every input limit matches between SQL, real client, demo and form
-- [ ] W02 Every error code raised in SQL has a friendly message in three languages
+- [x] W02 Every error code raised in SQL has a friendly message in three languages
 - [ ] W03 Every RPC: throttled where it writes, blocked users filtered where it reads people
-- [ ] W04 Data export and account deletion cover every table
+- [x] W04 Data export and account deletion cover every table
 
 ### X. Code quality
 - [ ] X01 Review the largest files for bugs
 - [ ] X02 Unit coverage gaps in pure logic
-- [ ] X03 Re-render and memory: timers, subscriptions and listeners all cleaned up
+- [x] X03 Re-render and memory: timers, subscriptions and listeners all cleaned up
 
 ### Y. Experience
 - [ ] Y01 Keyboard only pass

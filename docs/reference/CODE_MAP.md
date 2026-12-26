@@ -23,7 +23,7 @@ One line per module, from its leading comment where it has one.
 | `FeedPage.tsx` | 81 |  |
 | `FindPage.tsx` | 147 |  |
 | `ForgotPasswordPage.tsx` | 41 |  |
-| `InboxPage.tsx` | 95 | One place for everything waiting on you, built live from requests, chats, events you are going to, and your own verification. |
+| `InboxPage.tsx` | 104 | One place for everything waiting on you, built live from requests, chats, events you are going to, and your own verification. |
 | `JoinPage.tsx` | 41 | Public poster page: scan to open sign-up. Print it for orientation day. The code holds the app address only, no tracking id. |
 | `LegalPage.tsx` | 169 |  |
 | `LoginPage.tsx` | 61 | AuthProvider picks up the new session and the route guard redirects. |
@@ -117,7 +117,7 @@ One line per module, from its leading comment where it has one.
 
 | File | Lines | Note |
 |---|---|---|
-| `Avatar.tsx` | 61 | The first character as a reader sees it: a whole emoji, or a letter with its vowel sign. |
+| `Avatar.tsx` | 63 | The first character as a reader sees it: a whole emoji, or a letter with its vowel sign. |
 | `Button.tsx` | 68 | iOS button styles: filled, tinted, plain, plus tinted destructive. |
 | `Chip.tsx` | 94 | iOS segmented control. Options are mutually exclusive; the active segment is a raised white pill. |
 | `Feedback.tsx` | 56 |  |
@@ -198,17 +198,17 @@ One line per module, from its leading comment where it has one.
 | `eventWeek.ts` | 11 | True when an event starts (or is already running) within the next 7 days. |
 | `events.ts` | 111 | <input type="datetime-local"> uses local wall-clock text with no zone: convert both ways. |
 | `feed.ts` | 34 | White text must stay readable: every gradient is dark enough for 4.5:1. |
-| `filters.ts` | 79 | Make any stored/untrusted object a valid PeopleFilters (unknown keys dropped, bad values reset). |
+| `filters.ts` | 80 | Make any stored/untrusted object a valid PeopleFilters (unknown keys dropped, bad values reset). |
 | `followTabs.ts` | 17 | A setting changed in another tab or window of the app applies here too, without a reload. |
 | `freeNow.ts` | 23 | Less than this left is not enough to meet. |
 | `geo.ts` | 51 | ~10 m at campus latitudes. Mirrors round(x, 4) in the SQL. |
-| `i18n.hi.ts` | 65 |  |
-| `i18n.kn.ts` | 65 |  |
-| `i18n.ts` | 111 |  |
+| `i18n.hi.ts` | 67 |  |
+| `i18n.kn.ts` | 67 |  |
+| `i18n.ts` | 113 |  |
 | `i18nMod.ts` | 240 |  |
 | `ics.ts` | 42 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
 | `image.ts` | 50 | A photo problem the student can act on, in their language. |
-| `invite.ts` | 5 | The address people scan or share: the sign-up page of this deployment. No tracking parameters. |
+| `invite.ts` | 6 | The address people scan or share: the sign-up page of this deployment. No tracking parameters. |
 | `match.ts` | 81 | function replacements keep user text containing "$&" literal |
 | `meetup.ts` | 56 |  |
 | `motion.tsx` | 57 | Motion tokens (spec). Only transform + opacity are animated. |
@@ -232,7 +232,7 @@ One line per module, from its leading comment where it has one.
 | `scrollMemory.ts` | 18 | Where each history entry was scrolled to, so Back returns you to the same spot. In memory only. |
 | `sessionState.ts` | 40 | Per-tab state that survives navigating away and back (drafts, Find filters). Cleared when the tab closes or the person logs out. |
 | `share.ts` | 12 | System share sheet, else (absent or refused) the clipboard. Closing the sheet is not a failure. |
-| `shareCard.ts` | 92 | Link a scanner opens: the person's profile (needs a college login, and follows their privacy settings). |
+| `shareCard.ts` | 93 | Link a scanner opens: the person's profile (needs a college login, and follows their privacy settings). |
 | `shortcuts.ts` | 7 | "/" opens search, unless the person is typing, holding a modifier, or a dialog is open. |
 | `staleChunk.ts` | 17 | After a deploy, a tab opened earlier asks for page files that no longer exist. One reload fetches the new app. |
 | `startsIn.ts` | 10 | The dashboard card's countdown wording, for event cards and pages: only for something starting within two days. |
@@ -242,7 +242,7 @@ One line per module, from its leading comment where it has one.
 | `textSize.ts` | 25 | Device-local text size. Every size in the app is in rem, so scaling the root size scales the whole interface. |
 | `theme.ts` | 45 | Inside the app, the clock and battery icons follow the theme chosen here, not the phone's. |
 | `throttle.ts` | 61 | Leading + trailing throttle: runs at once, then at most once per `ms`. Unlike a trailing debounce it cannot starve under a steady stream of  |
-| `timetable.ts` | 39 | Free-time windows are looked for Mon-Sat, 08:00-19:00, 30 minutes or longer (same as the SQL). |
+| `timetable.ts` | 47 | Free-time windows are looked for Mon-Sat, 08:00-19:00, 30 minutes or longer (same as the SQL). |
 | `toastTime.ts` | 7 | How long a toast stays: reading time for its text (about 15 characters a second) on top of a floor; errors stay longer. |
 | `trust.ts` | 111 | Facts the profile already shows, nothing more: when they joined and whether the profile is filled in. |
 | `types.ts` | 457 | null when the person hides their age. |
@@ -265,7 +265,7 @@ One line per module, from its leading comment where it has one.
 | `demoFeed.ts` | 211 | The campus feed in demo mode: same rules as the SQL (see supabase/migrations/20261205000000_campus_feed.sql). State lives in localStorage so |
 | `demoLogin.ts` | 4 | The sample sign-in shown on the demo login screen. Kept apart so that screen never pulls the demo backend into a real build. |
 | `demoMatch.ts` | 69 |  |
-| `demoMonitor.ts` | 58 | Error monitoring and insights in demo mode (rules mirror supabase/migrations/20261209000000_monitoring.sql). No user id is ever stored. |
+| `demoMonitor.ts` | 59 | Error monitoring and insights in demo mode (rules mirror supabase/migrations/20261209000000_monitoring.sql). No user id is ever stored. |
 | `demoStudy.ts` | 126 | Study rooms and timetables in demo mode (rules mirror supabase/migrations/20261206000000_study_timetable_mentor.sql). localStorage so two ta |
 | `demoTeamups.ts` | 294 |  |
 | `demoTrust.ts` | 51 |  |

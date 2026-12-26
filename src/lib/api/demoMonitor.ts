@@ -10,7 +10,8 @@ const H = 3_600_000, D = 24 * H;
 const load = (): State => { try { const o = JSON.parse(localStorage.getItem(KEY) ?? '') as State; if (Array.isArray(o.rows)) return o; } catch { /* empty */ } return { rows: [], log: [] }; };
 const save = (s: State) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* quota */ } };
 export function resetMonitor(): void { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
-const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
+/** The campus calendar day (IST, no daylight saving), whatever zone the device is in. */
+const dayOf = (t: number) => new Date(t + 5.5 * H).toISOString().slice(0, 10);
 
 export function report(meId: string, r: Omit<ClientErrorRow, 'fingerprint' | 'total' | 'days_seen' | 'first_seen' | 'last_seen'>): void {
   if (!['render', 'error', 'unhandledrejection'].includes(r.kind)) throw new ApiError('invalid_request');
@@ -26,7 +27,7 @@ export function report(meId: string, r: Omit<ClientErrorRow, 'fingerprint' | 'to
   else if (s.rows.filter((x) => x.day === day).length < 300) {
     s.rows.push({ day, fingerprint, kind: r.kind, name, message, route, release, components: (r.components ?? []).slice(0, 8).map((c) => scrubText(c).slice(0, 40)), total: 1, days_seen: 1, first_seen: new Date(now).toISOString(), last_seen: new Date(now).toISOString() });
   }
-  s.rows = s.rows.filter((x) => Date.parse(x.day) > now - 30 * D);
+  s.rows = s.rows.filter((x) => x.day > dayOf(now - 30 * D));
   save(s);
 }
 
@@ -48,7 +49,7 @@ export function insights(src: InsightSource, days = 14): Insights {
   const list: InsightsDay[] = [];
   for (let i = n - 1; i >= 0; i--) {
     const day = dayOf(Date.now() - i * D);
-    const c = (xs: string[]) => xs.filter((t) => t.slice(0, 10) === day).length;
+    const c = (xs: string[]) => xs.filter((t) => dayOf(Date.parse(t)) === day).length;
     list.push({ day, signups: c(src.signups), connections: c(src.connections), messages: c(src.messages), posts: c(src.posts), reports: c(src.reports),
       errors: s.rows.filter((x) => x.day === day).reduce((k, x) => k + x.total, 0) });
   }
