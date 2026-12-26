@@ -76,7 +76,7 @@ export default function DashboardPage() {
           <Link to="/find" className="block"><span className="flex h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-grad px-4 text-[1.0625rem] font-semibold text-white transition active:scale-[.97]"><Search className="h-[18px] w-[18px]" aria-hidden />{t('dh.find')}</span></Link>
           <Link to="/map" className="block"><span className="flex h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-accent/12 px-4 text-[1.0625rem] font-semibold text-accent transition active:scale-[.97]"><MapPin className="h-[18px] w-[18px]" aria-hidden />{t('dh.map')}</span></Link>
         </div>
-        <Link to="/search" className="mt-2 flex min-h-[44px] items-center justify-center gap-2 text-[0.9375rem] font-semibold text-accent"><Search className="h-4 w-4" aria-hidden />{t('dash.search')}</Link>
+        <Link to="/search" className="mt-2 flex min-h-[44px] items-center justify-center gap-2 text-center text-[0.9375rem] font-semibold text-accent"><Search className="h-4 w-4 shrink-0" aria-hidden />{t('dash.search')}</Link>
         <Link to="/activity" className="flex min-h-[44px] items-center justify-center gap-2 text-[0.9375rem] font-semibold text-accent"><Bell className="h-4 w-4" aria-hidden />{t('act.title')}{unseen > 0 && <span className="rounded-full bg-grad px-2 py-0.5 text-[0.75rem] text-white" data-testid="activity-unseen">{unseen > 9 ? '9+' : unseen}</span>}</Link>
       </section>
       <ProfileNudge />
