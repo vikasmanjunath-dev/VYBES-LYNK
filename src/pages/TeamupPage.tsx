@@ -85,7 +85,7 @@ export default function TeamupPage() {
         )}
 
         <div className="flex flex-wrap items-center gap-2" data-testid="teamup-actions">
-          {state === 'can_apply' && <Button onClick={() => openDialog('apply')}>{tr('tp.imIn')}</Button>}
+          {state === 'can_apply' && <Button variant="primary" onClick={() => openDialog('apply')}>{tr('tp.imIn')}</Button>}
           {state === 'pending' && (<><Chip tone="accent">{tr('tp.waitReply')}</Chip><Button variant="ghost" loading={busy === 'w'} onClick={() => run('w', () => api.teamups.withdraw(t.id), tr('tp.withdrawn'))}>{tr('tp.withdraw')}</Button></>)}
           {state === 'accepted' && (<><Chip tone="accent">{tr('bg.in')}</Chip><Button variant="ghost" loading={busy === 'w'} onClick={() => run('w', () => api.teamups.withdraw(t.id), tr('tp.leftTeam'))}>{tr('tp.leave')}</Button></>)}
           {state === 'declined' && <p className="text-[0.9375rem] text-muted">{tr('tp.declinedS')}</p>}

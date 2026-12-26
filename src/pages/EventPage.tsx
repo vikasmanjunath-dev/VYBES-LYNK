@@ -106,7 +106,7 @@ export default function EventPage() {
                 ? <Chip tone="accent">{t('bg.going')}</Chip>
                 : e.my_rsvp === 'waitlist'
                   ? <Chip tone="accent">{t('ep.waitlist')}{waitPos.data ? ` (#${waitPos.data})` : ''}</Chip>
-                  : <Button loading={busy === 'r'} onClick={() => rsvp('going', t(full ? 'ep.onWait' : 'bg.going'))}>{t(full ? 'ep.joinWait' : 'ep.going')}</Button>}
+                  : <Button variant="primary" loading={busy === 'r'} onClick={() => rsvp('going', t(full ? 'ep.onWait' : 'bg.going'))}>{t(full ? 'ep.joinWait' : 'ep.going')}</Button>}
               {e.my_rsvp === 'interested'
                 ? <Chip tone="accent">{t('bg.interested')}</Chip>
                 : e.my_rsvp !== 'going' && <Button variant="secondary" loading={busy === 'r'} onClick={() => rsvp('interested', t('ep.marked'))}>{t('bg.interested')}</Button>}

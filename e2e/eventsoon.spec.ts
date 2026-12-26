@@ -32,8 +32,7 @@ for (const scheme of SCHEMES) {
       await b.getByLabel('Search events').fill(t);
       await b.getByRole('link', { name: new RegExp(t) }).first().click();
       await b.getByRole('button', { name: 'Going', exact: true }).click();
-      await expect(b.getByRole('button', { name: /Going/ }).first()).toBeVisible();
-      await b.waitForTimeout(800);   // let the RSVP be saved before leaving the page
+      await expect(b.getByText("You're going").first()).toBeVisible();   // saved before leaving the page
       await b.goto('/events');
     }
     await b.goto('/dashboard');

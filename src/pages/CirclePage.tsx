@@ -103,7 +103,7 @@ export default function CirclePage() {
           {isMember ? (
             <Button variant="danger" icon={<LogOut className="h-4 w-4" aria-hidden />} loading={busy} onClick={() => (c.my_role === 'owner' && c.member_count > 1 ? setDialog('leave') : run(async () => { await api.circles.leave(c.id); nav('/circles'); }, t('cp.leftT')))}>{t('cp.leave')}</Button>
           ) : (
-            <Button loading={busy} disabled={c.is_full} onClick={() => run(() => api.circles.join(c.id), t('cp.welcome').replace('{name}', c.name))}>{c.is_full ? t('cp.full') : t('circles.join')}</Button>
+            <Button variant="primary" loading={busy} disabled={c.is_full} onClick={() => run(() => api.circles.join(c.id), t('cp.welcome').replace('{name}', c.name))}>{c.is_full ? t('cp.full') : t('circles.join')}</Button>
           )}
         </div>
       </section>

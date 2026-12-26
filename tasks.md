@@ -178,3 +178,5 @@ Same status marks. No git, nothing applied to live.
 - [-] T06 Very large lists: Find, inbox, chat history stay responsive
 - [x] T07 Invite and profile card captions follow the language (the meet-up safety note stays English: its translation needs review first)
 (T04, T06: already covered by the offline banner, kept drafts, paging and the perf spec.)
+### U. Visual pass
+- [x] U01 Desktop and dark mode screens reviewed; event, circle and team-up pages now have one clear main action
