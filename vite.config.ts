@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config';
 import { loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { checkCspCoversHosts, isRealMode, validateRelease } from './src/config/releaseCheck.ts';
+import { checkCspCoversHosts, checkE2eSwitch, isRealMode, validateRelease } from './src/config/releaseCheck.ts';
 
 /**
  * B-01 / L-01 / L-02: a production build that talks to a real backend must carry real configuration.
@@ -11,12 +11,16 @@ import { checkCspCoversHosts, isRealMode, validateRelease } from './src/config/r
  * the fake backend would be worse than failing. Escape hatch for CI type-check builds: VITE_RELEASE_CHECK=skip.
  */
 function releaseGuard(mode: string): Plugin {
+  let outDir = '';
   return {
     name: 'vl-release-guard',
     apply: 'build',
+    configResolved(c) { outDir = c.build.outDir; },
     buildStart() {
-      if (mode !== 'production') return;
       const env = { ...loadEnv(mode, process.cwd(), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('VITE_'))) } as Record<string, string | undefined>;
+      const faults = checkE2eSwitch(env, outDir);   // every mode, demo and VITE_RELEASE_CHECK=skip included
+      if (faults) this.error(faults);
+      if (mode !== 'production') return;
       if (env.VITE_RELEASE_CHECK === 'skip') { this.warn('release check SKIPPED (VITE_RELEASE_CHECK=skip): never use this for a deployment'); return; }
       if (!isRealMode(env)) {
         if (process.env.VERCEL_ENV === 'production' && env.VITE_ALLOW_DEMO_IN_PROD !== 'true') {
@@ -36,7 +40,15 @@ function releaseGuard(mode: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
+/** True for a build that talks to a real backend (same rule as the release guard). */
+function realBuild(mode: string): boolean {
+  const env = { ...loadEnv(mode, process.cwd(), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('VITE_'))) } as Record<string, string | undefined>;
+  return mode === 'production' && isRealMode(env);
+}
+
+const DEMO_MODULE = /[\\/]src[\\/](?:lib[\\/]api[\\/](?:demo|e2eFaults)|demo[\\/])/;
+
+export default defineConfig(({ mode }) => { const real = realBuild(mode); return ({
   plugins: [
     releaseGuard(mode),
     react(),
@@ -61,17 +73,20 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         // Map tiles and API calls are always fetched from the network (never precached).
         navigateFallback: '/index.html',
+        importScripts: ['sw-notify.js'],   // tapping a notification brings the app to the front
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       },
     }),
   ],
   build: {
     rollupOptions: {
+      // A real build must not carry the demo backend: its modules only count if something uses them.
+      treeshake: real ? { moduleSideEffects: (id: string) => !DEMO_MODULE.test(id) } : true,
       output: {
         manualChunks(id: string) {
           if (id.includes('@supabase')) return 'supabase';
           // The in-browser demo backend only ships in demo builds (production tree-shakes it), so it gets its own chunk and the size budget skips it.
-          if (id.includes('/src/lib/api/demo') && !id.endsWith('.test.ts')) return 'demo';
+          if (!real && id.includes('/src/lib/api/demo') && !id.endsWith('.test.ts')) return 'demo';
           if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('react-router')) return 'react';
         },
       },
@@ -79,6 +94,7 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: 'jsdom',
+    testTimeout: 15_000,   // above asyncUtilTimeout (src/test/setup.ts), so a missing element is reported as such
     env: { TZ: 'Asia/Kolkata' },   // time-of-day assertions are written in campus time
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'supabase/functions/**/*.test.ts', 'scripts/**/*.test.mjs'],
@@ -97,4 +113,4 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-}));
+}); });
