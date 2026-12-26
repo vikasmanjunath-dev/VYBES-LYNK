@@ -1,23 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isNative } from './native';
 
 export type ThemePref = 'light' | 'dark' | 'system';
 const KEY = 'vl-theme';
 
-function read(): ThemePref {
+export function loadTheme(): ThemePref {
   try {
     const v = localStorage.getItem(KEY);
     return v === 'light' || v === 'dark' || v === 'system' ? v : 'system';
   } catch { return 'system'; }
 }
 
+/** Inside the app, the clock and battery icons follow the theme chosen here, not the phone's. */
+async function syncStatusBar(dark: boolean): Promise<void> {
+  if (!isNative) return;
+  const { StatusBar, Style } = await import('@capacitor/status-bar');
+  await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);   // not on every device
+}
+
 export function applyTheme(pref: ThemePref) {
   const dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+  void syncStatusBar(dark);
 }
 
 export function useTheme() {
-  const [pref, setPref] = useState<ThemePref>(read);
+  const [pref, setPref] = useState<ThemePref>(loadTheme);
   useEffect(() => {
     applyTheme(pref);
     if (pref !== 'system') return;

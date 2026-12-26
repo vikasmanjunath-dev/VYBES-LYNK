@@ -39,7 +39,10 @@ export function Modal({ open, onClose, title, children, variant = 'dialog', hide
       ?? node?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onCloseRef.current(); return; }
+      // with two dialogs stacked, the keys belong to the one on top
+      const stack = document.querySelectorAll('[aria-modal="true"]');
+      if (stack[stack.length - 1] !== node) return;
+      if (e.key === 'Escape') { e.stopImmediatePropagation(); onCloseRef.current(); return; }
       if (e.key !== 'Tab' || !node) return;
       const items = [...node.querySelectorAll<HTMLElement>(FOCUSABLE)];
       if (!items.length) return;

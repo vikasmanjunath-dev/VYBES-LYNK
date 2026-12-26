@@ -69,6 +69,13 @@ export default defineConfig(({ mode }) => { const real = realBuild(mode); return
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        id: '/',
+        lang: 'en',
+        shortcuts: [   // long-press on the installed app's icon
+          { name: 'Find people', url: '/find', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Campus map', url: '/map', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Events', url: '/events', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
       },
       workbox: {
         // Map tiles and API calls are always fetched from the network (never precached).

@@ -10,7 +10,7 @@ export function ShareLink({ title, url: given, label }: { title: string; url?: s
   const { toast } = useToast();
   async function share() {
     const url = given ?? window.location.origin + window.location.pathname;   // never the query: it can carry a check-in code
-    const r = await shareOrCopy({ title, url }, url);
+    const r = await shareOrCopy({ title, text: title, url }, url)   // some chat apps drop the title and keep the text;
     if (r === 'copied') toast({ title: t('share.copied'), tone: 'success' });
     else if (r === 'failed') toast({ title: t('sc.noCopy'), tone: 'error' });
   }

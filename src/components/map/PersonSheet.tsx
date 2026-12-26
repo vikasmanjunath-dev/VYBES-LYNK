@@ -80,7 +80,7 @@ export function PersonSheet({ person, isMe, onClose, onDetent }: Props) {
   const desktop = useDesktop();
   if (desktop) {
     return (
-      <section role="region" aria-label={`${person.full_name} on the map`} data-testid="person-sheet"
+      <section data-overlay="" role="region" aria-label={`${person.full_name} on the map`} data-testid="person-sheet"
         className="card pointer-events-auto absolute left-5 top-5 z-20 max-h-[calc(100%-40px)] w-[380px] animate-pop overflow-y-auto p-5 shadow-floating">
         <button type="button" onClick={onClose} aria-label={t('ps.close')} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[rgb(var(--fill)/0.16)] text-muted"><X className="h-4 w-4" aria-hidden /></button>
         <Body person={person} isMe={isMe} onClose={onClose} />
@@ -123,7 +123,7 @@ function MobileSheet({ person, isMe, onClose, onDetent }: Props) {
   }
 
   return (
-    <div ref={host} className="pointer-events-none absolute inset-0 z-20">
+    <div ref={host} data-overlay="" className="pointer-events-none absolute inset-0 z-20">
       {detent >= 0.6 && (
         <m.button type="button" aria-label={t('ps.collapse')} tabIndex={-1} onClick={() => setDetent(0.3)} className="pointer-events-auto absolute inset-0 bg-black/25"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} />

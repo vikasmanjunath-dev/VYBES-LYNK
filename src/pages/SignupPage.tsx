@@ -1,6 +1,6 @@
 import { UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { SelectField, TextField } from '../components/ui/Field';
 import { CAMPUS } from '../config/campus';
@@ -15,6 +15,7 @@ import { AuthLayout } from './AuthLayout';
 
 export default function SignupPage() {
   const { t } = useT();
+  const loc = useLocation();   // the page asked for while signed out, carried between these two screens
   const [f, setF] = useState({ fullName: '', email: '', usn: '', branch: '', course: '', year: '', age: '', password: '' });
   const [terms, setTerms] = useState(false);
   const [noUsn, setNoUsn] = useState(false);
@@ -48,7 +49,7 @@ export default function SignupPage() {
 
   if (confirmEmail) {
     return (
-      <AuthLayout title={t('su.inbox')} footer={<Link to="/login" className="font-bold text-accent hover:underline">{t('au.back')}</Link>}>
+      <AuthLayout title={t('su.inbox')} footer={<Link to="/login" state={loc.state} className="font-bold text-accent hover:underline">{t('au.back')}</Link>}>
         <p className="text-sm text-muted" role="status">
           {t('su.sentA')} <strong className="text-ink">{confirmEmail}</strong>{t('su.sentB')}
         </p>
@@ -60,7 +61,7 @@ export default function SignupPage() {
     <AuthLayout
       title={t('su.title')}
       subtitle={t('su.use').replace('{d}', CAMPUS.allowedEmailDomains.length ? '@' + CAMPUS.allowedEmailDomains.join(' / @') : t('su.college'))}
-      footer={<>{t('su.have')} <Link to="/login" className="font-bold text-accent hover:underline">{t('au.login')}</Link></>}
+      footer={<>{t('su.have')} <Link to="/login" state={loc.state} className="font-bold text-accent hover:underline">{t('au.login')}</Link></>}
     >
       <GoogleButton label={t('su.google')} onError={setFormError} />
       <form onSubmit={submit} className="space-y-4" noValidate>

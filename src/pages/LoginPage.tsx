@@ -1,6 +1,6 @@
 import { LogIn } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { TextField } from '../components/ui/Field';
 import { useT } from '../hooks/useT';
@@ -12,6 +12,7 @@ import { AuthLayout } from './AuthLayout';
 
 export default function LoginPage() {
   const { t } = useT();
+  const loc = useLocation();   // the page asked for while signed out, carried between these two screens
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,7 +36,7 @@ export default function LoginPage() {
     <AuthLayout
       title={t('au.welcome')}
       subtitle={t('au.sub')}
-      footer={<>{t('au.new')} <Link to="/signup" className="font-bold text-accent hover:underline">{t('au.create')}</Link></>}
+      footer={<>{t('au.new')} <Link to="/signup" state={loc.state} className="font-bold text-accent hover:underline">{t('au.create')}</Link></>}
     >
       {isDemo && (
         <div className="mb-4 rounded-[14px] bg-accent/10 p-3 text-[0.8125rem] text-ink" data-testid="demo-banner">

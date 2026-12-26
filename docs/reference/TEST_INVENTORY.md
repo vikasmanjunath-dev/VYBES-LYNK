@@ -4,8 +4,8 @@
 
 | Layer | Files | Command |
 |---|---|---|
-| Unit and component (Vitest) | 153 | `npm test` |
-| End to end (Playwright, demo mode) | 74 | `npm run test:e2e` |
+| Unit and component (Vitest) | 161 | `npm test` |
+| End to end (Playwright, demo mode) | 77 | `npm run test:e2e` |
 | SQL (Postgres harness) | 42 | `npm run test:sql` |
 
 ## Unit and component
@@ -36,17 +36,19 @@
 | `src/components/VerificationQueue.test.tsx` | 2 |
 | `src/components/VerificationSection.test.tsx` | 6 |
 | `src/components/VerifyMark.test.tsx` | 2 |
-| `src/components/dialogSending.test.tsx` | 4 |
+| `src/components/dialogSending.test.tsx` | 5 |
 | `src/components/draftMarker.test.tsx` | 2 |
 | `src/components/hiddenErrors.test.tsx` | 3 |
 | `src/components/loadErrors.test.tsx` | 2 |
 | `src/components/map/PersonSheet.test.tsx` | 6 |
 | `src/components/map/pins.test.ts` | 9 |
 | `src/components/map/sheet.test.ts` | 4 |
+| `src/components/ui/Avatar.test.tsx` | 2 |
 | `src/components/ui/ui.test.tsx` | 16 |
 | `src/config/campus.test.ts` | 2 |
 | `src/config/releaseCheck.test.ts` | 15 |
 | `src/config/zones.test.ts` | 4 |
+| `src/context/presenceLang.test.tsx` | 1 |
 | `src/context/toast.test.tsx` | 1 |
 | `src/hooks/useAsync.test.tsx` | 4 |
 | `src/hooks/useEarlier.test.ts` | 2 |
@@ -56,6 +58,7 @@
 | `src/hooks/useSessionState.test.tsx` | 2 |
 | `src/hooks/useSignOut.test.tsx` | 1 |
 | `src/hooks/useSingleFlight.test.tsx` | 1 |
+| `src/hooks/useVerifiedOnly.test.ts` | 2 |
 | `src/lib/activity.test.ts` | 6 |
 | `src/lib/api/demoAnnounce.test.ts` | 4 |
 | `src/lib/api/demoApi.test.ts` | 9 |
@@ -79,12 +82,13 @@
 | `src/lib/api/demoTeamups.test.ts` | 7 |
 | `src/lib/api/demoTrust.test.ts` | 4 |
 | `src/lib/api/demoVerification.test.ts` | 3 |
-| `src/lib/api/supabaseApi.test.ts` | 52 |
+| `src/lib/api/supabaseApi.test.ts` | 56 |
 | `src/lib/badgeText.test.ts` | 3 |
 | `src/lib/badges.test.ts` | 4 |
 | `src/lib/boardNotes.test.ts` | 1 |
 | `src/lib/boards.test.ts` | 6 |
 | `src/lib/boardsExpiry.test.ts` | 1 |
+| `src/lib/browserNotify.test.ts` | 3 |
 | `src/lib/calendar.test.ts` | 2 |
 | `src/lib/career.test.ts` | 4 |
 | `src/lib/chatSearch.test.ts` | 4 |
@@ -100,7 +104,7 @@
 | `src/lib/dayLabel.test.ts` | 1 |
 | `src/lib/deviceData.test.ts` | 1 |
 | `src/lib/digest.test.ts` | 8 |
-| `src/lib/docTitle.test.ts` | 1 |
+| `src/lib/docTitle.test.ts` | 2 |
 | `src/lib/errorReport.test.ts` | 10 |
 | `src/lib/errors.test.ts` | 4 |
 | `src/lib/errorsLang.test.ts` | 2 |
@@ -115,15 +119,18 @@
 | `src/lib/ics.test.ts` | 7 |
 | `src/lib/image.test.ts` | 3 |
 | `src/lib/invite.test.ts` | 2 |
+| `src/lib/labelsLang.test.ts` | 3 |
 | `src/lib/match.test.ts` | 9 |
 | `src/lib/meetup.test.ts` | 5 |
 | `src/lib/motionPref.test.ts` | 1 |
 | `src/lib/native.test.ts` | 4 |
 | `src/lib/newConnection.test.ts` | 5 |
+| `src/lib/overlays.test.tsx` | 3 |
 | `src/lib/pinStore.test.ts` | 5 |
 | `src/lib/presence.test.ts` | 3 |
 | `src/lib/push.test.ts` | 2 |
 | `src/lib/pushDevice.test.ts` | 3 |
+| `src/lib/pushRegister.test.ts` | 3 |
 | `src/lib/pushSignOut.test.ts` | 4 |
 | `src/lib/recent.test.ts` | 3 |
 | `src/lib/reportReasons.test.ts` | 1 |
@@ -134,10 +141,11 @@
 | `src/lib/route.test.ts` | 1 |
 | `src/lib/sayHi.test.ts` | 3 |
 | `src/lib/scrollMemory.test.ts` | 2 |
+| `src/lib/sendLoss.test.tsx` | 13 |
 | `src/lib/sessionOwner.test.ts` | 2 |
 | `src/lib/sessionState.test.ts` | 2 |
 | `src/lib/share.test.ts` | 4 |
-| `src/lib/shareCard.test.ts` | 4 |
+| `src/lib/shareCard.test.ts` | 5 |
 | `src/lib/shortcuts.test.ts` | 1 |
 | `src/lib/staleChunk.test.ts` | 2 |
 | `src/lib/startsIn.test.ts` | 2 |
@@ -174,6 +182,7 @@
 | `e2e/a11y-new.spec.ts` | 5 |
 | `e2e/a11y.spec.ts` | 3 |
 | `e2e/activity.spec.ts` | 1 |
+| `e2e/allscreens.spec.ts` | 2 |
 | `e2e/announce.spec.ts` | 1 |
 | `e2e/appeals.spec.ts` | 1 |
 | `e2e/badids.spec.ts` | 1 |
@@ -207,6 +216,7 @@
 | `e2e/inboxempty.spec.ts` | 1 |
 | `e2e/language.spec.ts` | 2 |
 | `e2e/loaderrors.spec.ts` | 4 |
+| `e2e/longtext.spec.ts` | 2 |
 | `e2e/match.spec.ts` | 1 |
 | `e2e/matrix.spec.ts` | 1 |
 | `e2e/meetup.spec.ts` | 1 |
@@ -222,6 +232,7 @@
 | `e2e/nudge.spec.ts` | 1 |
 | `e2e/overflow-lang.spec.ts` | 2 |
 | `e2e/perf.spec.ts` | 2 |
+| `e2e/polish.spec.ts` | 3 |
 | `e2e/popuplang.spec.ts` | 1 |
 | `e2e/profilecard.spec.ts` | 1 |
 | `e2e/profiledraft.spec.ts` | 1 |

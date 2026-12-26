@@ -13,7 +13,7 @@ One line per module, from its leading comment where it has one.
 | `AuthLayout.tsx` | 25 |  |
 | `BoardsPage.tsx` | 133 | upvote counts for notes and photo paths for lost / found, fetched together once the list is known |
 | `CalendarPage.tsx` | 50 | My calendar: the events I am going to, by day, with one-tap export to the phone calendar. |
-| `ChatPage.tsx` | 290 | The divider is fixed when the chat is opened and stays put although the messages are marked read straight away. |
+| `ChatPage.tsx` | 298 | The divider is fixed when the chat is opened and stays put although the messages are marked read straight away. |
 | `CirclePage.tsx` | 202 |  |
 | `CirclesPage.tsx` | 98 | Silent on purpose: this list only adds the "official" badge to cards. |
 | `DashboardPage.tsx` | 178 |  |
@@ -23,18 +23,18 @@ One line per module, from its leading comment where it has one.
 | `FeedPage.tsx` | 81 |  |
 | `FindPage.tsx` | 147 |  |
 | `ForgotPasswordPage.tsx` | 41 |  |
-| `InboxPage.tsx` | 91 | One place for everything waiting on you, built live from requests, chats, events you are going to, and your own verification. |
+| `InboxPage.tsx` | 95 | One place for everything waiting on you, built live from requests, chats, events you are going to, and your own verification. |
 | `JoinPage.tsx` | 41 | Public poster page: scan to open sign-up. Print it for orientation day. The code holds the app address only, no tracking id. |
 | `LegalPage.tsx` | 169 |  |
-| `LoginPage.tsx` | 60 | AuthProvider picks up the new session and the route guard redirects. |
+| `LoginPage.tsx` | 61 | AuthProvider picks up the new session and the route guard redirects. |
 | `MapPage.tsx` | 321 | refetch right after my own live state changes so my pin appears/disappears promptly |
 | `OnboardingPage.tsx` | 93 | Second step for accounts created with Google: the details the database needs before the account becomes visible. |
-| `PersonPage.tsx` | 93 |  |
-| `ProfilePage.tsx` | 364 | Unsaved edits survive moving to another screen (this tab only, per account, cleared at log out). |
+| `PersonPage.tsx` | 94 |  |
+| `ProfilePage.tsx` | 366 | Unsaved edits survive moving to another screen (this tab only, per account, cleared at log out). |
 | `ResetPasswordPage.tsx` | 49 | Landing page of the emailed reset link (Supabase signs the user in with a recovery session). |
 | `SafetyPage.tsx` | 62 | Public page: who moderates, how fast they answer, and who to call when something cannot wait. |
 | `SearchPage.tsx` | 95 | One box over people, circles, events and teamups. Each area is its own request; one failing does not hide the rest. |
-| `SignupPage.tsx` | 107 |  |
+| `SignupPage.tsx` | 108 |  |
 | `StudyPage.tsx` | 20 |  |
 | `TeamupPage.tsx` | 192 |  |
 | `TeamupsPage.tsx` | 87 |  |
@@ -44,45 +44,45 @@ One line per module, from its leading comment where it has one.
 | File | Lines | Note |
 |---|---|---|
 | `AccountData.tsx` | 61 | Download and delete: on the profile, and on the restricted screen, because a suspension does not take these rights away. |
-| `AppealForm.tsx` | 41 | Shown on the "restricted" screen: ask a moderator to look again. |
+| `AppealForm.tsx` | 42 | Shown on the "restricted" screen: ask a moderator to look again. |
 | `AppealsQueue.tsx` | 75 | Moderation > Appeals: people asking for a suspension or ban to be reviewed. Oldest first. |
-| `BoardCard.tsx` | 77 | A board post. Others contact the author through their profile (Connect); the author can close or reopen their own post. |
-| `BoardEditor.tsx` | 69 | New board post. Contact happens through Connect, so there is no phone or email field. |
+| `BoardCard.tsx` | 78 | A board post. Others contact the author through their profile (Connect); the author can close or reopen their own post. |
+| `BoardEditor.tsx` | 71 | New board post. Contact happens through Connect, so there is no phone or email field. |
 | `CharsLeft.tsx` | 7 | Shown only in the last 100 characters of a limit, so the box stays clean the rest of the time. |
 | `ChatPhoto.tsx` | 122 | eslint-disable-next-line react-hooks/exhaustive-deps |
 | `CircleCard.tsx` | 39 | Browse-list card. The whole card is one link to the circle; joining happens on the circle page (one clear place for the rules). |
-| `CircleEditor.tsx` | 66 | Create a circle (no `circle`) or edit one (owner: all fields; moderator: everything except the topic). |
+| `CircleEditor.tsx` | 68 | Create a circle (no `circle`) or edit one (owner: all fields; moderator: everything except the topic). |
 | `ClearFilters.tsx` | 11 | Filters are remembered between visits, so say when one is on and offer one tap to drop them. |
-| `ClubAnnouncements.tsx` | 69 | Short club notices for members (14 days). Owners and moderators of official clubs can post and pin. |
+| `ClubAnnouncements.tsx` | 70 | Short club notices for members (14 days). Owners and moderators of official clubs can post and pin. |
 | `ClubNotices.tsx` | 36 | Dashboard card: the latest notices from the official clubs I am in. Hidden when there are none. |
 | `ConfigError.tsx` | 13 | Shown instead of the app when a REAL production build is missing required configuration (see src/config/releaseCheck.ts). |
 | `ConsentDialog.tsx` | 47 | Shown before the first-ever location share. Nothing is read until the person agrees. |
 | `CountdownChip.tsx` | 12 |  |
-| `DailyPrompt.tsx` | 47 | One light question a day. Answering adds that interest to your profile, which improves your suggestions. |
+| `DailyPrompt.tsx` | 50 | One light question a day. Answering adds that interest to your profile, which improves your suggestions. |
 | `DayMark.tsx` | 9 |  |
 | `DeviceDataSection.tsx` | 22 | Shows how much the app remembers on this device (drafts, filters, recent searches) and wipes it in one tap. |
 | `EarlierButton.tsx` | 21 | Loads the previous page and keeps the messages you were looking at where they are. |
 | `ErrorBoundary.tsx` | 33 | Last-resort screen: an uncaught render error must never leave a blank page. |
 | `EventCard.tsx` | 39 | Browse-list card; the whole card is one link to the event. |
 | `EventCheckIn.tsx` | 90 | Check-in opens an hour before the start and closes an hour after the end (same window as the server). |
-| `EventEditor.tsx` | 79 | Create an event (no `event`) or edit one: the host can change everything except the title and category. |
+| `EventEditor.tsx` | 81 | Create an event (no `event`) or edit one: the host can change everything except the title and category. |
 | `EventsSoon.tsx` | 40 | Dashboard card for events I am going to that start within 3 hours or are on now. In-app only, nothing is sent; hidden when empty. |
 | `FeedAdmin.tsx` | 86 | Moderation > Feed: confessions are checked here before anyone sees them. Text only: no author is shown. |
 | `FeedCards.tsx` | 129 | The library's "5h left" in the chosen language. |
 | `FeedComposer.tsx` | 77 | One dialog for the three kinds of feed post. |
 | `FeedbackInbox.tsx` | 52 | Moderation > Feedback: notes people sent from their profile. Newest first; "Done" closes one. |
-| `FeedbackSection.tsx` | 43 | Profile > Send feedback. The screen the person came from is attached so a bug report says where it happened. |
+| `FeedbackSection.tsx` | 44 | Profile > Send feedback. The screen the person came from is attached so a bug report says where it happened. |
 | `ForYou.tsx` | 45 | Ranked suggestions with reasons. `max` caps how many are shown (Dashboard shows 3). |
 | `FreeNow.tsx` | 73 | The answer is asked again this often, so someone who stops sharing drops off an open screen. |
 | `GoogleButton.tsx` | 24 | "Continue with Google" (hidden in demo mode, where there is no auth server). |
-| `GroupChat.tsx` | 213 | Chat for the people in a circle, an event or an accepted team-up. Render it only for members. |
+| `GroupChat.tsx` | 220 | Chat for the people in a circle, an event or an accepted team-up. Render it only for members. |
 | `GroupsSwitch.tsx` | 20 | Circles, Team-ups, Events, Boards, Feed and Study share one tab: this switches between them. |
 | `Highlight.tsx` | 18 | The text with the searched words marked. Plain text when nothing is being searched. |
 | `InsightsPanel.tsx` | 82 | Bars for one metric. The numbers are also in the accessible name, so the chart is never the only way to read them. |
 | `InviteButton.tsx` | 11 | Invite a classmate: shares the public sign-up address only. No tracking id, no reward, nothing recorded. |
 | `JumpButton.tsx` | 24 | Floating "Jump to latest" button of a chat, with a count of the messages that arrived while you were scrolled up. |
 | `MatchSheet.tsx` | 31 | Itemised "why this match?": every row is something both people can already see on each other's profile. No USN, email or phone. |
-| `MeetupShare.tsx` | 56 | Composes a safety note for the student to send themselves. Nothing is stored or sent from here. |
+| `MeetupShare.tsx` | 57 | Composes a safety note for the student to send themselves. Nothing is stored or sent from here. |
 | `MentorMatches.tsx` | 34 | Shown on Boards when one of my open mentor posts has a match on the same subject. Same branch and more senior people come first. |
 | `MessageBubble.tsx` | 23 |  |
 | `ModeratorCard.tsx` | 66 | KR3.1: a moderator should learn about a waiting report on opening the app, not only on opening the queue. |
@@ -95,7 +95,7 @@ One line per module, from its leading comment where it has one.
 | `ReportWait.tsx` | 17 | `m` is passed in by the moderator screens; without it (dashboard card) the chip is English. |
 | `RequestAge.tsx` | 13 | "Waiting Nd for your answer" from one day on; re-checks every minute so a page left open stays true. |
 | `SafetyActions.tsx` | 164 | Block + Report, available on every profile and card, behind one "More" button (each opens its own confirmation). |
-| `SavedSearches.tsx` | 60 | Saved people searches: tap to re-run, x to delete. Synced across devices, max 10. |
+| `SavedSearches.tsx` | 62 | Saved people searches: tap to re-run, x to delete. Synced across devices, max 10. |
 | `SayHi.tsx` | 51 | "me:person" pairs already seen with messages in this page session. |
 | `ShareCard.tsx` | 76 | Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. |
 | `ShareLink.tsx` | 19 | Share this page: the phone's share sheet, or copy the link. The link only opens for signed-in students of the campus. |
@@ -103,7 +103,7 @@ One line per module, from its leading comment where it has one.
 | `SuggestionCard.tsx` | 50 | A suggested person with the reasons, so "why am I seeing this?" is always answered. Never shows USN, email or phone. |
 | `TagInput.tsx` | 56 | Free-text tag input with tappable suggestions. Tags are lower-cased and de-duplicated. |
 | `TeamupCard.tsx` | 39 | Browse-list card; the whole card is one link to the post. |
-| `TeamupEditor.tsx` | 77 | Create a post (no `post`) or edit one: the author can change the details and the number of places only. |
+| `TeamupEditor.tsx` | 79 | Create a post (no `post`) or edit one: the author can change the details and the number of places only. |
 | `TimetablePanel.tsx` | 132 |  |
 | `TrustSections.tsx` | 109 | Daily window with no pop-ups. Stored on this device only; unread counts and badges still update. |
 | `VerificationQueue.tsx` | 118 | Moderation > Verify: students who asked a moderator to verify them. Oldest first; overdue ones are flagged. |
@@ -117,19 +117,19 @@ One line per module, from its leading comment where it has one.
 
 | File | Lines | Note |
 |---|---|---|
-| `Avatar.tsx` | 56 | Curated, AA-contrast iOS-style system-colour gradients (white initials on top), picked deterministically from the id. |
+| `Avatar.tsx` | 61 | The first character as a reader sees it: a whole emoji, or a letter with its vowel sign. |
 | `Button.tsx` | 68 | iOS button styles: filled, tinted, plain, plus tinted destructive. |
 | `Chip.tsx` | 94 | iOS segmented control. Options are mutually exclusive; the active segment is a raised white pill. |
 | `Feedback.tsx` | 56 |  |
 | `Field.tsx` | 52 |  |
-| `Modal.tsx` | 86 | "sheet" slides up from the bottom on phones. |
+| `Modal.tsx` | 89 | "sheet" slides up from the bottom on phones. |
 | `Toggle.tsx` | 28 | iOS switch: 51 x 31 pt, green when on, white knob with a soft shadow. |
 
 ## `src/components/layout`
 
 | File | Lines | Note |
 |---|---|---|
-| `AppShell.tsx` | 244 | Team-ups, events and boards live under the Circles tab ("groups") |
+| `AppShell.tsx` | 246 | tapping the tab you are already on goes back to the top, as phone apps do |
 | `Logo.tsx` | 9 |  |
 | `Page.tsx` | 55 |  |
 
@@ -145,8 +145,8 @@ One line per module, from its leading comment where it has one.
 
 | File | Lines | Note |
 |---|---|---|
-| `AuthContext.tsx` | 102 | null while unknown; true for a Google account that has not finished the onboarding form. |
-| `PresenceContext.tsx` | 187 | When going live ends on its own (ms), or null. |
+| `AuthContext.tsx` | 103 | null while unknown; true for a Google account that has not finished the onboarding form. |
+| `PresenceContext.tsx` | 192 | When going live ends on its own (ms), or null. |
 | `SocialContext.tsx` | 171 | Read at the moment the pop-up is shown, so a language change applies to the next one. |
 | `ToastContext.tsx` | 83 | one timer per toast, so a finger or pointer resting on one can hold it (WCAG 2.2.1) |
 
@@ -176,10 +176,10 @@ One line per module, from its leading comment where it has one.
 | File | Lines | Note |
 |---|---|---|
 | `activity.ts` | 75 | Device-local activity log: pop-ups, club notices and event reminders, kept so a missed or switched-off pop-up can still be found. Last 30, t |
-| `badgeText.ts` | 38 | Translation key for a card badge written by phaseBadge / statusBadge. |
+| `badgeText.ts` | 46 | Translation key for a card badge written by phaseBadge / statusBadge. |
 | `badges.ts` | 33 | For badges earned by count: how far along. |
-| `boards.ts` | 84 | Early feedback only: the server applies the same limits and is the authority. `year` = the author's study year (mentor offers need year 3+). |
-| `browserNotify.ts` | 13 | Optional device alerts while the app is open in a background tab. No server push: nothing leaves the device. |
+| `boards.ts` | 85 | Early feedback only: the server applies the same limits and is the authority. `year` = the author's study year (mentor offers need year 3+). |
+| `browserNotify.ts` | 17 | Optional device alerts while the app is open in a background tab. No server push: nothing leaves the device. |
 | `calendar.ts` | 22 | Events whose times overlap another one. No end time counts as one hour, the same as the calendar export. |
 | `career.ts` | 14 | Pay-to-apply and chat-app wording that real placement offices never use. Same pattern as private.career_scam in the database. |
 | `chatSearch.ts` | 51 | The body of a photo sent without a caption. It is never shown, so it is never searched. |
@@ -189,33 +189,35 @@ One line per module, from its leading comment where it has one.
 | `completeness.ts` | 21 | What a profile still lacks, in the order we suggest doing it. Pure so the rules are testable. |
 | `connectionList.ts` | 7 | The dashboard list: people with unread messages first (order otherwise unchanged), filtered by name once the list is long. |
 | `dailyPrompt.ts` | 18 | Same question for everyone on the same calendar day (local time). |
-| `dayLabel.ts` | 11 | Day heading for a chat message, or null when it is on the same local day as the one before it. |
+| `dayLabel.ts` | 14 | Day heading for a chat message, or null when it is on the same local day as the one before it. |
 | `deviceData.ts` | 21 | Activity traces this app keeps on the device (not settings, and not safety rate limits). Listed so people can see and wipe them. |
 | `digest.ts` | 60 | ISO-8601 week key ("2026-W46"): the digest shows once per week until dismissed. Weeks start on Monday. |
-| `docTitle.ts` | 19 | The browser tab title: "(3) Events · VYBES LYNK". The page sets its name, the shell sets how much is waiting. |
+| `docTitle.ts` | 24 | The browser tab title: "(3) Events · VYBES LYNK". The page sets its name, the shell sets how much is waiting. |
 | `errorReport.ts` | 98 |  |
-| `errors.ts` | 128 | Turns anything thrown (ApiError, Supabase error, fetch failure) into an ApiError. |
+| `errors.ts` | 129 | Turns anything thrown (ApiError, Supabase error, fetch failure) into an ApiError. |
 | `eventWeek.ts` | 11 | True when an event starts (or is already running) within the next 7 days. |
 | `events.ts` | 111 | <input type="datetime-local"> uses local wall-clock text with no zone: convert both ways. |
 | `feed.ts` | 34 | White text must stay readable: every gradient is dark enough for 4.5:1. |
 | `filters.ts` | 79 | Make any stored/untrusted object a valid PeopleFilters (unknown keys dropped, bad values reset). |
+| `followTabs.ts` | 17 | A setting changed in another tab or window of the app applies here too, without a reload. |
 | `freeNow.ts` | 23 | Less than this left is not enough to meet. |
 | `geo.ts` | 51 | ~10 m at campus latitudes. Mirrors round(x, 4) in the SQL. |
-| `i18n.hi.ts` | 61 |  |
-| `i18n.kn.ts` | 61 |  |
-| `i18n.ts` | 107 |  |
+| `i18n.hi.ts` | 65 |  |
+| `i18n.kn.ts` | 65 |  |
+| `i18n.ts` | 111 |  |
 | `i18nMod.ts` | 240 |  |
 | `ics.ts` | 42 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
 | `image.ts` | 50 | A photo problem the student can act on, in their language. |
 | `invite.ts` | 5 | The address people scan or share: the sign-up page of this deployment. No tracking parameters. |
 | `match.ts` | 81 | function replacements keep user text containing "$&" literal |
-| `meetup.ts` | 59 |  |
+| `meetup.ts` | 56 |  |
 | `motion.tsx` | 57 | Motion tokens (spec). Only transform + opacity are animated. |
 | `motionFeatures.ts` | 3 |  |
 | `motionPref.ts` | 21 | In-app "Reduce motion" override. Off means follow the device setting (prefers-reduced-motion); on forces calm motion everywhere. |
 | `native.ts` | 24 | True inside the Android / iOS app (Capacitor shell), false in a normal browser. |
-| `nativeInit.ts` | 21 | One-time setup inside the mobile app: status bar, splash, Android back button, and the Google sign-in return link. No-op in a browser. |
+| `nativeInit.ts` | 25 | One-time setup inside the mobile app: status bar, splash, Android back button, and the Google sign-in return link. No-op in a browser. |
 | `newConnection.ts` | 21 | True for a connection made in the last 48 hours (by `updated_at`, the accept time); false for older, future or unreadable times. |
+| `overlays.ts` | 10 | Closes whatever lies on top (dialog, menu, map card), the way Escape does. False when nothing is open. |
 | `pinStore.ts` | 36 | Client copy of the map: applies snapshots and deltas from `active_pins`. Pure, so it can be unit-tested. |
 | `push.ts` | 64 | A notification may only open a screen of this app. "//host" and "/\\host" both leave it, so they are refused. |
 | `qr.ts` | 11 | QR modules (true = dark) for a text, medium error correction. Built on the device. |
@@ -228,17 +230,17 @@ One line per module, from its leading comment where it has one.
 | `route.ts` | 10 | The last screen the person was on before the current one (tab switches included), so "Send feedback" can say where it happened. |
 | `sayHi.ts` | 15 | Who I connected with in the last week, newest first, as the other person's id. Only these are worth a "say hi" check. |
 | `scrollMemory.ts` | 18 | Where each history entry was scrolled to, so Back returns you to the same spot. In memory only. |
-| `sessionState.ts` | 37 | Per-tab state that survives navigating away and back (drafts, Find filters). Cleared when the tab closes or the person logs out. |
+| `sessionState.ts` | 40 | Per-tab state that survives navigating away and back (drafts, Find filters). Cleared when the tab closes or the person logs out. |
 | `share.ts` | 12 | System share sheet, else (absent or refused) the clipboard. Closing the sheet is not a failure. |
-| `shareCard.ts` | 91 | Link a scanner opens: the person's profile (needs a college login, and follows their privacy settings). |
+| `shareCard.ts` | 92 | Link a scanner opens: the person's profile (needs a college login, and follows their privacy settings). |
 | `shortcuts.ts` | 7 | "/" opens search, unless the person is typing, holding a modifier, or a dialog is open. |
 | `staleChunk.ts` | 17 | After a deploy, a tab opened earlier asks for page files that no longer exist. One reload fetches the new app. |
 | `startsIn.ts` | 10 | The dashboard card's countdown wording, for event cards and pages: only for something starting within two days. |
 | `studyTimer.ts` | 20 | Shared study timer. Nothing is stored per tick: every phone works the phase out from the room's start time, so everyone sees the same thing. |
-| `teamups.ts` | 52 | Early feedback only: the server applies the same limits and is the authority. |
+| `teamups.ts` | 53 | Early feedback only: the server applies the same limits and is the authority. |
 | `text.ts` | 35 |  |
 | `textSize.ts` | 25 | Device-local text size. Every size in the app is in rem, so scaling the root size scales the whole interface. |
-| `theme.ts` | 36 |  |
+| `theme.ts` | 45 | Inside the app, the clock and battery icons follow the theme chosen here, not the phone's. |
 | `throttle.ts` | 61 | Leading + trailing throttle: runs at once, then at most once per `ms`. Unlike a trailing debounce it cannot starve under a steady stream of  |
 | `timetable.ts` | 39 | Free-time windows are looked for Mon-Sat, 08:00-19:00, 30 minutes or longer (same as the SQL). |
 | `toastTime.ts` | 7 | How long a toast stays: reading time for its text (about 15 characters a second) on top of a floor; errors stay longer. |
@@ -269,5 +271,5 @@ One line per module, from its leading comment where it has one.
 | `demoTrust.ts` | 51 |  |
 | `e2eFaults.ts` | 17 |  |
 | `index.ts` | 19 | Plain comparisons only: the bundler must be able to work out isDemo at build time, or the demo backend (seeded students |
-| `supabaseApi.ts` | 702 | Unwraps a Supabase response, converting errors to ApiError. |
+| `supabaseApi.ts` | 716 | When this device last opened Google sign-in from the app; the return link is accepted only for a while after. |
 | `types.ts` | 350 | Starts the Google OAuth redirect (supabase mode only). |

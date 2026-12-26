@@ -133,3 +133,33 @@ Same status marks. No git, nothing applied to live.
 - [x] K04 Forms cannot be submitted twice (no gap found)
 - [x] K05 Clipboard, share and location failures are handled (no gap found)
 - [x] K06 verify, size, docs:audit, full browser suite (176; one test-only flake fixed)
+
+## Run 2026-12-26 (fourth): polish to app quality
+### M. Feels like an app
+- [x] M01 Android back closes the open dialog or menu before leaving the screen
+- [x] M02 Escape closes only the top dialog when two are stacked
+- [x] M03 Android status bar follows the theme chosen in the app
+- [x] M04 Tapping the current tab scrolls that screen to the top
+- [x] M05 Installed app icon shows the waiting count
+- [x] M06 Install manifest: stable id, shortcuts to Find, Map, Events
+- [-] M07 Load screens ahead (skipped: the service worker and the app package already hold every file)
+### N. Sharing
+- [x] N01 Shared links show a title, text and picture in chat apps
+- [x] N02 A shared event, team-up or circle says what it is, not just an address
+- [x] N03 A link opened while signed out returns there after sign-up too
+### O. Chat
+- [x] O01 A message that fails to send is kept and can be retried
+- [-] O02 Tappable links (owner decision: makes phishing easier)
+- [x] O03 Time and day separators are correct across midnight
+### P. Robustness
+- [x] P01 Full keyboard pass on every screen (focus visible, order, no traps)
+- [x] P02 200% text size and 320 px width on every screen
+- [x] P03 Slow network: every screen shows loading, not empty
+- [x] P04 Second tab: sign-out and language stay in step
+### Q. Publish
+- [ ] Q01 verify, SQL suite, full browser suite
+- [ ] Q02 Records, commit, push, CI green
+### R. Dependencies
+- [x] R01 Safe updates from the open Dependabot pull requests (jsdom held at 31.0: the newer one breaks the test runner)
+- [x] R02 CI actions off the deprecated Node 20
+- [-] R03 framer-motion 15 and jest-dom 8 (major versions: separate change)

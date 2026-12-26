@@ -9,6 +9,12 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - Initials no longer cut an emoji or a Kannada or Hindi letter in half; very long names fit on the share card.
 - A cut-off or mistyped link says "not found" instead of "something went wrong".
 - A long pasted link wraps instead of widening cards and pages on a phone.
+- Android back closes the open dialog, menu or map card before leaving the screen; two stacked dialogs close one at a time.
+- The Android clock and battery icons follow the theme chosen in the app.
+- Tapping the current tab scrolls to the top. The installed app icon shows the waiting count.
+- Long-press the installed app icon for Find, Map and Events. Shared links show a title, text and picture.
+- A link opened while signed out survives moving between the log-in and sign-up screens.
+- A language, theme or text-size change in one tab applies in the others.
 ### Added
 - The dashboard moderator card follows the chosen language (Hindi/Kannada words load only when needed).
 - Moderator screens in Hindi and Kannada (not yet checked by a native speaker). ID-photo consent lines stay English (D-105).

@@ -213,7 +213,7 @@ export default function MapPage() {
         style={{ bottom: selected && detent ? `calc(${detent * 100}% + 12px)` : '12px' }}
       >
         {layersOpen && (
-          <div className="glass pointer-events-auto w-64 space-y-3 rounded-card p-4 shadow-floating animate-pop" role="group" aria-label={t('mp.layers')}>
+          <div data-overlay="" className="glass pointer-events-auto w-64 space-y-3 rounded-card p-4 shadow-floating animate-pop" role="group" aria-label={t('mp.layers')}>
             <div className="flex items-center justify-between gap-3"><span className="text-subhead font-semibold">{t('mp.boundary')}</span><Toggle label={t('mp.boundary')} checked={boundary} onChange={setBoundary} /></div>
             <div className="flex items-center justify-between gap-3"><span className="text-subhead font-semibold">{t('mp.counts')}</span><Toggle label={t('mp.counts')} checked={areaLabels} onChange={setAreaLabels} /></div>
             <button type="button" onClick={() => { setAreasOpen(true); setLayersOpen(false); setListOpen(false); }} className="hit44 flex w-full items-center justify-between rounded-control bg-[rgb(var(--fill)/var(--fill-a))] px-3 py-2.5 text-subhead font-semibold">{t('mp.busy')} <Flame className="h-4 w-4 text-muted" aria-hidden /></button>
@@ -237,7 +237,7 @@ export default function MapPage() {
         ))}
       </ul>
       {areasOpen && (
-        <section role="region" aria-label={t('mp.busy')} className="glass pointer-events-auto absolute inset-x-3 bottom-3 z-30 max-h-[60%] overflow-y-auto rounded-sheet p-3 shadow-sheet md:inset-x-auto md:left-5 md:w-[380px]" data-testid="busy-areas">
+        <section data-overlay="" role="region" aria-label={t('mp.busy')} className="glass pointer-events-auto absolute inset-x-3 bottom-3 z-30 max-h-[60%] overflow-y-auto rounded-sheet p-3 shadow-sheet md:inset-x-auto md:left-5 md:w-[380px]" data-testid="busy-areas">
           <div className="mb-1 flex items-center justify-between px-2"><h2 className="text-headline">{t('mp.busy')}</h2><button type="button" aria-label={t('mp.closeBusy')} onClick={() => setAreasOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(var(--fill)/0.16)] text-muted"><X className="h-4 w-4" aria-hidden /></button></div>
           <p className="px-2 pb-2 text-footnote text-muted" data-testid="busy-total">{areas.total === 0 ? t('mp.nobody') : t(areas.total === 1 ? 'mp.total1' : 'mp.totalN').replace('{n}', String(areas.total)).replace('{f}', filtersOn ? t('mp.withF') : '')}</p>
           <ul className="rows">
@@ -257,7 +257,7 @@ export default function MapPage() {
         </section>
       )}
       {listOpen && (
-        <section role="region" aria-label={t('mp.people')} className="glass pointer-events-auto absolute inset-x-3 bottom-3 z-30 max-h-[60%] overflow-y-auto rounded-sheet p-3 shadow-sheet md:inset-x-auto md:left-5 md:w-[380px]" data-testid="people-list">
+        <section data-overlay="" role="region" aria-label={t('mp.people')} className="glass pointer-events-auto absolute inset-x-3 bottom-3 z-30 max-h-[60%] overflow-y-auto rounded-sheet p-3 shadow-sheet md:inset-x-auto md:left-5 md:w-[380px]" data-testid="people-list">
           <div className="mb-1 flex items-center justify-between px-2"><h2 className="text-headline">{t('mp.people')}</h2><button type="button" aria-label={t('mp.closeList')} onClick={() => setListOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(var(--fill)/0.16)] text-muted"><X className="h-4 w-4" aria-hidden /></button></div>
           {visible.filter((p) => p.id !== me).length === 0 ? <p className="px-2 py-4 text-subhead text-muted">{t('mp.nobody')}</p> : (
             <ul className="rows">

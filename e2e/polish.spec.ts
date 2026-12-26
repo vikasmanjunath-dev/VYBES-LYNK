@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+import { DEMO_PASSWORD, login, newCtx } from './helpers';
+
+test('tapping the tab you are on goes back to the top', async ({ browser }) => {
+  const ctx = await newCtx(browser, { width: 390, height: 600, reducedMotion: true });
+  const page = await ctx.newPage();
+  await login(page);
+  const main = page.locator('#main');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect.poll(() => main.evaluate((m) => { m.scrollTo(0, 600); return m.scrollTop; })).toBeGreaterThan(200);
+  await page.getByRole('link', { name: 'Dashboard' }).first().click();
+  await expect.poll(() => main.evaluate((m) => m.scrollTop)).toBe(0);
+  await ctx.close();
+});
+
+test('a shared link survives the trip through sign-up and log-in screens', async ({ browser }) => {
+  const ctx = await newCtx(browser, { width: 390, height: 844 });
+  const page = await ctx.newPage();
+  await page.goto('/events');
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await expect(page).toHaveURL(/\/signup/);
+  await page.getByRole('link', { name: 'Log in' }).click();
+  await page.getByLabel('College email').fill('aarav.joshi1@college.edu');
+  await page.getByLabel('Password').fill(DEMO_PASSWORD);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page).toHaveURL(/\/events$/);
+  await ctx.close();
+});
+
+test('a change of language or theme in one tab reaches the other', async ({ browser }) => {
+  const ctx = await newCtx(browser, { width: 390, height: 844 });
+  const one = await ctx.newPage();
+  await login(one);
+  const two = await ctx.newPage();
+  await two.goto('/login');
+  await one.evaluate(() => { localStorage.setItem('vl-lang', 'kn'); localStorage.setItem('vl-theme', 'dark'); localStorage.setItem('vl-textsize', 'large'); });
+  await expect(two.locator('html')).toHaveAttribute('lang', 'kn');
+  await expect(two.locator('html')).toHaveClass(/dark/);
+  await expect.poll(() => two.evaluate(() => document.documentElement.style.fontSize)).toBe('112.5%');
+  await ctx.close();
+});

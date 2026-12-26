@@ -23,7 +23,7 @@ for (const [lang, size] of [['kn', ''], ['hi', ''], ['en', 'xlarge'], ['kn', 'xl
       await expect(page).toHaveURL(new RegExp(prefix));
       await fits(page, `${prefix} ${lang}`);
     }
-    for (const path of ['/dashboard', '/find', '/find?tab=foryou', '/inbox', '/calendar', '/safety', '/profile', '/boards', '/feed', '/study', '/map']) {
+    for (const path of ['/circles', '/events', '/teamups', '/activity', '/search?q=a', '/dashboard', '/find', '/find?tab=foryou', '/inbox', '/calendar', '/safety', '/profile', '/boards', '/feed', '/study', '/map']) {
       await page.goto(path);
       await expect(page.locator('main')).toBeVisible();
       await fits(page, `${path} ${lang}`);

@@ -1,7 +1,14 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setPageTitle, setWaiting } from './docTitle';
 
 describe('document title', () => {
+  it('puts the count on the app icon and takes it off again', () => {
+    const set = vi.fn(async () => undefined), clear = vi.fn(async () => { throw new Error('not allowed'); });
+    Object.assign(navigator, { setAppBadge: set, clearAppBadge: clear });
+    setWaiting(4); expect(set).toHaveBeenCalledWith(4);
+    setWaiting(0); expect(clear).toHaveBeenCalled();
+    Object.assign(navigator, { setAppBadge: undefined, clearAppBadge: undefined });
+  });
   afterEach(() => { setPageTitle(''); setWaiting(0); });
   it('names the page and counts what is waiting', () => {
     setPageTitle('Events'); expect(document.title).toBe('Events · VYBES LYNK');

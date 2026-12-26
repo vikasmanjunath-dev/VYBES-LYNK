@@ -43,6 +43,8 @@ function Nav() {
   const waiting = count + Object.values(unread).reduce((a, b) => a + b, 0);
   useEffect(() => { setWaiting(waiting); return () => setWaiting(0); }, [waiting]);
   const { pathname } = useLocation();
+  // tapping the tab you are already on goes back to the top, as phone apps do
+  const toTop = (to: string) => { if (pathname === to) document.getElementById('main')?.scrollTo({ top: 0, behavior: document.documentElement.classList.contains('reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   // Team-ups, events and boards live under the Circles tab ("groups")
   const on = (to: string, active: boolean) => active || (to === '/circles' && (pathname.startsWith('/teamups') || pathname.startsWith('/events') || pathname.startsWith('/boards') || pathname.startsWith('/feed') || pathname.startsWith('/study')));
   return (
@@ -52,7 +54,7 @@ function Nav() {
         <div className="mb-5 px-3 pt-3"><Logo /></div>
         <nav aria-label={t('as.main')} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
           {TABS.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => clsx(
+            <NavLink key={to} to={to} onClick={() => toTop(to)} className={({ isActive }) => clsx(
               'relative flex min-h-11 shrink-0 items-center gap-3 rounded-[10px] px-3 py-2 text-[0.9375rem] font-medium transition-colors',
               on(to, isActive) ? 'bg-accent/12 text-accent' : 'text-ink/80 hover:bg-[rgb(var(--fill)/0.12)]')}>
               <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden /> {t(label)}
@@ -72,7 +74,7 @@ function Nav() {
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {TABS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
-              <NavLink to={to} className={({ isActive }) => clsx('relative flex h-[49px] flex-col items-center justify-center gap-[2px] text-tab transition-colors', on(to, isActive) ? 'text-accent' : 'text-muted')}>
+              <NavLink to={to} onClick={() => toTop(to)} className={({ isActive }) => clsx('relative flex h-[49px] flex-col items-center justify-center gap-[2px] text-tab transition-colors', on(to, isActive) ? 'text-accent' : 'text-muted')}>
                 {({ isActive: active }) => { const isActive = on(to, active); return (
                   <>
                     <span className="relative grid h-7 w-12 place-items-center">

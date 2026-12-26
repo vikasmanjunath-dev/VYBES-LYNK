@@ -12,6 +12,7 @@ import { ConfigError } from './components/ConfigError';
 import { api, isDemo } from './lib/api';
 import { validateRelease } from './config/releaseCheck';
 import { initNative } from './lib/nativeInit';
+import { followOtherTabs } from './lib/followTabs';
 import { installGlobalReporters, reportCrash, setCrashSink } from './lib/errorReport';
 import '@fontsource-variable/inter';
 import './index.css';
@@ -28,6 +29,7 @@ const problems = import.meta.env.PROD && !isDemo && import.meta.env.VITE_RELEASE
 document.documentElement.lang = getLang();
 applyTextSize(loadTextSize());
 applyReduceMotion(loadReduceMotion());
+followOtherTabs();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary onError={(e, info) => { if (!isChunkError(e)) reportCrash('render', e, { componentStack: info.componentStack }); }}>
