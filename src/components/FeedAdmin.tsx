@@ -75,7 +75,7 @@ export function RevealAuthor({ postId }: { postId: string }) {
             <TextAreaField label={m('whyKnow')} rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
           </>
         )}
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" disabled={busy} onClick={close}>{who ? m('close') : m('cancel')}</Button>
           {!who && <Button variant="danger" loading={busy} disabled={note.trim().length < 10} onClick={() => void go()}>{m('lookUp')}</Button>}
         </div>

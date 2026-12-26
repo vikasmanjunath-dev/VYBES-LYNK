@@ -98,7 +98,7 @@ function NewRoom({ onClose, onCreated }: { onClose: () => void; onCreated: () =>
           <p className="mb-1 text-sm font-semibold">{tr('st.timer')}</p>
           <Segmented<'25-5' | '50-10'> label={tr('st.timer')} value={mode} onChange={setMode} options={[{ value: '25-5', label: `25 + 5 ${tr('st.minShort')}` }, { value: '50-10', label: `50 + 10 ${tr('st.minShort')}` }]} />
         </div>
-        <div className="flex justify-end gap-2 pt-1">
+        <div className="flex flex-wrap justify-end gap-2 pt-1">
           <Button variant="ghost" onClick={onClose} disabled={busy}>{tr('bd.cancel')}</Button>
           <Button loading={busy} disabled={name.trim().length < 3} onClick={() => void create()}>{tr('st.openRoom')}</Button>
         </div>

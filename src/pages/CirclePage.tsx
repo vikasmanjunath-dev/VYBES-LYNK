@@ -184,14 +184,14 @@ export default function CirclePage() {
       )}
       <Modal open={dialog === 'leave'} onClose={() => setDialog(null)} title={t('cp.leaveQ')}>
         <p className="text-sm text-muted">{t('cp.leaveH')}</p>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={() => setDialog(null)}>{t('cp.stay')}</Button>
           <Button variant="danger" loading={busy} onClick={() => run(async () => { await api.circles.leave(c.id); setDialog(null); nav('/circles'); }, t('cp.leftT'))}>{t('circles.leave')}</Button>
         </div>
       </Modal>
       <Modal open={dialog === 'report'} onClose={() => setDialog(null)} title={t('cp.report')}>
         <TextAreaField label={t('bd.repQ')} rows={3} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} hint={t('cp.repH')} />
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={() => setDialog(null)}>{t('bd.cancel')}</Button>
           <Button loading={busy} disabled={reason.trim().length < 3} onClick={() => run(async () => { await api.circles.report(c.id, reason); setDialog(null); setReason(''); }, t('bd.sent'))}>{t('bd.send')}</Button>
         </div>

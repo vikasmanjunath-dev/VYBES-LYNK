@@ -25,12 +25,12 @@ const variants: Record<Variant, string> = {
   success: 'bg-ok/12 text-ok',
 };
 const sizes: Record<Size, string> = {
-  sm: 'hit44 h-8 px-3.5 text-[0.9375rem] gap-1.5 rounded-full',
-  md: 'h-[50px] px-5 text-[1.0625rem] gap-2 rounded-button',
-  lg: 'h-[50px] px-6 text-[1.0625rem] gap-2 rounded-button',
+  sm: 'hit44 h-8 whitespace-nowrap px-3.5 text-[0.9375rem] gap-1.5 rounded-full',
+  md: 'min-h-[50px] max-w-full px-5 py-2 text-center text-[1.0625rem] gap-2 rounded-button',
+  lg: 'min-h-[50px] max-w-full px-6 py-2 text-center text-[1.0625rem] gap-2 rounded-button',
 };
 
-const BASE = 'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-semibold transition-[background-color,box-shadow,filter] duration-200 ease-out hover:shadow-card';
+const BASE = 'inline-flex shrink-0 select-none items-center justify-center font-semibold transition-[background-color,box-shadow,filter] duration-200 ease-out hover:shadow-card';
 
 /** A link that looks like a button: one tab stop, never a button nested inside a link. */
 export function ButtonLink({ variant = 'secondary', size = 'md', icon, full, className, children, ...rest }: LinkProps & Pick<Props, 'variant' | 'size' | 'icon' | 'full'>) {

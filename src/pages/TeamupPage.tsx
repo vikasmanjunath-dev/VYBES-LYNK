@@ -167,21 +167,21 @@ export default function TeamupPage() {
       <Modal open={dialog === 'apply'} onClose={() => { if (!busy) setDialog(null); }} title={tr('tp.joinT')}>
         <TextAreaField label={tr('tp.note')} rows={3} value={text} maxLength={TEAMUP_LIMITS.note} onChange={(e) => setText(e.target.value)}
           hint={tr('tp.noteH')} />
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" disabled={!!busy} onClick={() => setDialog(null)}>{tr('bd.cancel')}</Button>
           <Button loading={busy === 'r'} onClick={() => run('r', async () => { await api.teamups.respond(t.id, text); setDialog(null); setText(''); }, tr('tp.sent'))}>{tr('tp.send')}</Button>
         </div>
       </Modal>
       <Modal open={dialog === 'close'} onClose={() => setDialog(null)} title={tr('tp.closeQ')}>
         <p className="text-sm text-muted">{tr('tp.closeH')}</p>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={() => setDialog(null)}>{tr('tp.keep')}</Button>
           <Button variant="danger" loading={busy === 'c'} onClick={() => run('c', async () => { await api.teamups.close(t.id, true); setDialog(null); }, tr('bd.closed'))}>{tr('bd.close')}</Button>
         </div>
       </Modal>
       <Modal open={dialog === 'report'} onClose={() => { if (!busy) setDialog(null); }} title={tr('bd.repT')}>
         <TextAreaField label={tr('bd.repQ')} rows={3} value={text} maxLength={500} onChange={(e) => setText(e.target.value)} hint={tr('bd.repH')} />
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" disabled={!!busy} onClick={() => setDialog(null)}>{tr('bd.cancel')}</Button>
           <Button loading={busy === 'p'} disabled={text.trim().length < 3} onClick={() => run('p', async () => { await api.teamups.report(t.id, text); setDialog(null); setText(''); }, tr('bd.sent'))}>{tr('bd.send')}</Button>
         </div>

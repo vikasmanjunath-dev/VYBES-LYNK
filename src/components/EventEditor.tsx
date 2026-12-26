@@ -69,7 +69,7 @@ export function EventEditor({ open, onClose, event, onCreate, onSave }: {
           hint={editing && event.going_count ? t('ee.already').replace('{n}', String(event.going_count)) : t('ee.noLimit')} />
         <p className="px-1 text-[0.8125rem] text-muted">{t('ee.visible')}</p>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="ghost" disabled={busy} onClick={close}>{t('bd.cancel')}</Button>
           <Button type="submit" loading={busy} disabled={bad}>{t(editing ? 'ed.save' : 'ee.post')}</Button>
         </div>

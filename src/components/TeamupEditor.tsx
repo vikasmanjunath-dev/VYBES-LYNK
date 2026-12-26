@@ -67,7 +67,7 @@ export function TeamupEditor({ open, onClose, post, onCreate, onSave }: {
           )}
         </div>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="ghost" disabled={busy} onClick={close}>{t('bd.cancel')}</Button>
           <Button type="submit" loading={busy} disabled={bad}>{t(editing ? 'ed.save' : 'bd.ePost')}</Button>
         </div>

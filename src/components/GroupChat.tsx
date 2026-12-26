@@ -207,7 +207,7 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
       </div>
       <Modal open={!!reporting} onClose={() => setReporting(null)} title={t('dm.report')}>
         <TextAreaField label={t('bd.repQ')} rows={3} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} hint={t('gc.repH')} />
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={() => setReporting(null)}>{t('safe.cancel')}</Button>
           <Button disabled={reason.trim().length < 3} onClick={() => { const m = reporting;
             // closes only on success: after a failure the typed reason stays for another try

@@ -112,7 +112,7 @@ function Showcase({ scheme }: { scheme: 'light' | 'dark' }) {
       </Group>
       <Modal open={modal} onClose={() => setModal(false)} title="Share your location?">
         <p className="text-subhead text-muted">Only people on campus see your pin. USN, email and phone are never on the map.</p>
-        <div className="mt-4 flex justify-end gap-2"><Button onClick={() => setModal(false)}>Not now</Button><Button variant="primary" onClick={() => setModal(false)}>I agree</Button></div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button onClick={() => setModal(false)}>Not now</Button><Button variant="primary" onClick={() => setModal(false)}>I agree</Button></div>
       </Modal>
     </div>
   );

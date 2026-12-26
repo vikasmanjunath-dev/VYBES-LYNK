@@ -41,3 +41,22 @@ test('a change of language or theme in one tab reaches the other', async ({ brow
   await expect.poll(() => two.evaluate(() => document.documentElement.style.fontSize)).toBe('112.5%');
   await ctx.close();
 });
+
+test('dialog buttons stay inside at 320 px with the longest words and largest text', async ({ browser }) => {
+  const ctx = await newCtx(browser, { width: 320, height: 640, reducedMotion: true });
+  const page = await ctx.newPage();
+  await login(page);
+  await page.evaluate(() => { localStorage.setItem('vl-lang', 'kn'); localStorage.setItem('vl-textsize', 'xlarge'); });
+  for (const path of ['/circles', '/events', '/teamups', '/boards']) {
+    await page.goto(path);
+    await page.locator('main button:visible').first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => dialog.evaluate((d) => {
+      const r = d.getBoundingClientRect(), pad = 16;   // the dialog's own margin is 20 px
+      return [...d.querySelectorAll('button')].filter((b) => { const x = b.getBoundingClientRect(); return x.left < r.left + pad || x.right > r.right - pad; }).map((b) => b.textContent);
+    }), { message: path }).toEqual([]);
+    await page.keyboard.press('Escape');
+  }
+  await ctx.close();
+});

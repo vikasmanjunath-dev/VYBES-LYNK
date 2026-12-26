@@ -150,14 +150,14 @@ export default function EventPage() {
       )}
       <Modal open={dialog === 'cancel'} onClose={() => setDialog(null)} title={t('ep.cancelQ')}>
         <p className="text-sm text-muted">{t('ep.cancelH')}</p>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={() => setDialog(null)}>{t('ep.keep')}</Button>
           <Button variant="danger" loading={busy === 'c'} onClick={() => run('c', async () => { await api.events.cancel(e.id, true); setDialog(null); }, t('ep.cancelledT'))}>{t('ep.cancelBtn')}</Button>
         </div>
       </Modal>
       <Modal open={dialog === 'report'} onClose={() => { if (!busy) setDialog(null); }} title={t('ep.report')}>
         <TextAreaField label={t('bd.repQ')} rows={3} value={text} maxLength={500} onChange={(x) => setText(x.target.value)} hint={t('ep.repH')} />
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" disabled={!!busy} onClick={() => setDialog(null)}>{t('bd.cancel')}</Button>
           <Button loading={busy === 'p'} disabled={text.trim().length < 3} onClick={() => run('p', async () => { await api.events.report(e.id, text); setDialog(null); setText(''); }, t('bd.sent'))}>{t('bd.send')}</Button>
         </div>

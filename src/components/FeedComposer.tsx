@@ -67,7 +67,7 @@ export function FeedComposer({ kind, onClose, onPosted }: { kind: FeedKind; onCl
         )}
         {kind === 'confession' && <p className="rounded-xl bg-[rgb(var(--fill)/0.12)] p-3 text-[0.8125rem]" data-testid="confession-note">{CONFESSION_NOTE}</p>}
       </fieldset>
-      <div className="mt-4 flex justify-end gap-2">
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
         <Button variant="ghost" onClick={onClose} disabled={busy}>{t('bd.cancel')}</Button>
         <Button loading={busy} disabled={!ready} onClick={() => void send()}>{kind === 'confession' ? t('fd.check') : t('bd.ePost')}</Button>
       </div>

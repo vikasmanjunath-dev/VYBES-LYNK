@@ -70,7 +70,7 @@ export default function FeedPage() {
       <Modal open={!!reporting} onClose={() => { if (!busy) setReporting(null); }} title={t('bd.repT')}>
         <TextAreaField label={t('bd.repQ')} rows={3} value={reason} maxLength={300} onChange={(x) => setReason(x.target.value)}
           hint={t('fd.repH')} />
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" disabled={busy} onClick={() => setReporting(null)}>{t('bd.cancel')}</Button>
           <Button loading={busy} disabled={reason.trim().length < 3} onClick={() => void sendReport()}>{t('bd.send')}</Button>
         </div>

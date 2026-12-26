@@ -50,7 +50,7 @@ export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
       <Modal open={open} onClose={() => setOpen(false)} title={t('pr.deleteQ')}>
         <p className="text-sm text-muted">{t('pr.deleteP')}</p>
         <div className="mt-3"><TextField label={t('pr.typeDelete')} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" data-autofocus /></div>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button onClick={() => setOpen(false)}>{t('bd.cancel')}</Button>
           <Button variant="danger" disabled={text.trim() !== 'DELETE'} loading={busy} onClick={go}>{t('pr.deleteAll')}</Button>
         </div>

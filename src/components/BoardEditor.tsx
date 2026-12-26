@@ -59,7 +59,7 @@ export function BoardEditor({ open, onClose, onCreate, initialKind = 'lost' }: {
         {meta?.group === 'rides' && <p role="note" className="rounded-xl bg-accent/10 p-3 text-[0.8125rem] text-ink" data-testid="ride-safety">{t('bh.rideSafe')}</p>}
         <p className="px-1 text-[0.8125rem] text-muted">{t('bd.eRead')}</p>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="ghost" disabled={busy} onClick={close}>{t('bd.cancel')}</Button>
           <Button type="submit" loading={busy} disabled={bad}>{t('bd.ePost')}</Button>
         </div>

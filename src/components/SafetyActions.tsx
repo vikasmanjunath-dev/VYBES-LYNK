@@ -60,7 +60,7 @@ export function SafetyActions({ person, onBlocked }: { person: Pick<Profile, 'id
         <p className="text-sm text-muted">
           {t('safe.blockText')}
         </p>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button onClick={() => setDialog(null)}>{t('safe.cancel')}</Button>
           <Button variant="danger" loading={busy} onClick={doBlock} data-autofocus>{t('safe.blockBtn')}</Button>
         </div>
@@ -75,7 +75,7 @@ export function SafetyActions({ person, onBlocked }: { person: Pick<Profile, 'id
           <TextAreaField disabled={busy} label={t('safe.details')} maxLength={400} value={details} onChange={(e) => setDetails(e.target.value)} placeholder={t('safe.detailsPh')} />
           <p className="text-[0.8125rem] text-muted">{t('safe.private')}</p>
         </div>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button onClick={() => setDialog(null)}>{t('safe.cancel')}</Button>
           <Button variant="primary" loading={busy} onClick={doReport}>{t('safe.send')}</Button>
         </div>

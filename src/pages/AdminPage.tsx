@@ -142,7 +142,7 @@ function ActModal({ target, onClose, onDone }: { target: { report: AdminReport; 
       {action === 'suspend' && <TextField label={m('days')} type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />}
       <div className="mt-3"><TextField label={action === 'warn' ? m('warnMsg') : m('note')} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} data-autofocus /></div>
       {action === 'remove_photo' && <p className="mt-2 text-[0.8125rem] text-muted">{m('photoRemoved')}</p>}
-      <div className="mt-4 flex justify-end gap-2">
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
         <Button disabled={busy} onClick={close}>{m('cancel')}</Button>
         <Button variant={action === 'ban' || action === 'suspend' ? 'danger' : 'primary'} loading={busy} onClick={() => void go()}>{m(action)}</Button>
       </div>
@@ -278,7 +278,7 @@ function ContentModeration({ toggle, kind, before }: { toggle: ReactNode; kind: 
         <Modal open onClose={close} title={`${label[target.action]}: ${target.report.name}?`}>
           {target.action === 'hide' && <p className="mb-3 text-sm text-muted">{m(noun === 'circle' ? 'hiddenMembers' : 'hiddenAll')}</p>}
           <TextField label={m('note')} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
             <Button disabled={busy} onClick={close}>{m('cancel')}</Button>
             <Button variant={target.action === 'hide' ? 'danger' : 'primary'} loading={busy} onClick={() => void go()}>{label[target.action]}</Button>
           </div>

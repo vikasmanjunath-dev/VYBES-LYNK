@@ -270,7 +270,7 @@ export default function ChatPage() {
           {REPORT_REASONS.map((r, i) => <option key={r.label} value={r.label}>{t(`rr.${i as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)}</option>)}
         </SelectField>
         <p className="mt-2 text-[0.8125rem] text-muted">{t('dm.reportT')}</p>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={() => setReportMsg(null)}>{t('safe.cancel')}</Button>
           <Button loading={reportBusy} onClick={async () => {
             if (!reportMsg) return;

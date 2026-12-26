@@ -122,7 +122,7 @@ export default function BoardsPage() {
       )}
       <Modal open={!!reporting} onClose={() => { if (!(busy === 'report')) setReporting(null); }} title={t('bd.repT')}>
         <TextAreaField label={t('bd.repQ')} rows={3} value={reason} maxLength={500} onChange={(x) => setReason(x.target.value)} hint={t('bd.repH')} />
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" disabled={busy === 'report'} onClick={() => setReporting(null)}>{t('bd.cancel')}</Button>
           <Button loading={busy === 'report'} disabled={reason.trim().length < 3} onClick={() => void sendReport()}>{t('bd.send')}</Button>
         </div>

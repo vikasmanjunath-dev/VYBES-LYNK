@@ -111,7 +111,7 @@ export function PhotoSender({ onSend, label: givenLabel, title: givenTitle, note
         {preview && <img src={preview} alt={t('ph.preview')} className="mx-auto max-h-[45vh] w-auto max-w-full rounded-xl" />}
         <p className="mt-2 text-[0.8125rem] text-muted">{note}</p>
         {withCaption && <TextAreaField label={t('ph.caption')} rows={2} maxLength={300} value={caption} onChange={(e) => setCaption(e.target.value)} />}
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" disabled={busy} onClick={() => setPhoto(null)}>{t('safe.cancel')}</Button>
           <Button loading={busy} onClick={() => void send()}>{confirmLabel}</Button>
         </div>

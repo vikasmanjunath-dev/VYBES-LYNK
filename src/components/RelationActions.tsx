@@ -106,7 +106,7 @@ export function RelationActions({ person, sendLabel = 'Connect', size = 'md', al
         </div>
         <Modal open={confirmUnconnect} onClose={() => setConfirmUnconnect(false)} title={named('ra.unQ')}>
           <p className="text-sm text-muted">{t('ra.unText')}</p>
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
             <Button onClick={() => setConfirmUnconnect(false)}>{t('ra.keep')}</Button>
             <Button variant="danger" loading={busy === 'unconnect'}
               onClick={() => run('unconnect', async () => { await social.unconnect(rel.connection.id); setConfirmUnconnect(false); }, { title: t('ra.unDone') })}>
