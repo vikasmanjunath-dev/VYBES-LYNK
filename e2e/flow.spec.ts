@@ -115,6 +115,7 @@ test('sign up, go live, send a request, accept it', async ({ browser }) => {
   await b.getByLabel('Message', { exact: true }).fill('Yes! 5pm?');
   await b.getByRole('button', { name: 'Send' }).click();
   await expect(a.getByTestId('messages')).toContainText('Yes! 5pm?', { timeout: 15_000 });
+  await a.waitForTimeout(800);   // contrast is meaningless while the new bubble is still fading in
   const axe = await new AxeBuilder({ page: a }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id), 'chat page a11y').toEqual([]);
 
