@@ -7,6 +7,7 @@ import { ApiError } from '../lib/errors';
 import { MotionProvider } from '../lib/motion';
 import type { Circle } from '../lib/types';
 import CirclePage from './CirclePage';
+import SearchPage from './SearchPage';
 import { PrivacySection } from './ProfilePage';
 
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ userId: 'me', refreshProfile: vi.fn() }) }));
@@ -60,5 +61,21 @@ describe('profile phone and age', () => {
     await screen.findByText(/something went wrong/i);
     expect(save).toHaveBeenCalledTimes(1);
     expect(input().value).toBe(typed);
+  });
+});
+
+describe('search', () => {
+  it('a failed search says so and can be retried, instead of claiming nothing matched', async () => {
+    const people = vi.spyOn(api.profiles, 'search').mockRejectedValue(down());
+    const circles = vi.spyOn(api.circles, 'list').mockRejectedValue(down());
+    vi.spyOn(api.events, 'list').mockRejectedValue(down());
+    vi.spyOn(api.teamups, 'list').mockRejectedValue(down());
+    render(<MotionProvider><MemoryRouter initialEntries={['/search?q=chess']}><SearchPage /></MemoryRouter></MotionProvider>);
+    await screen.findByRole('alert');
+    expect(screen.queryByText(/nothing/i)).toBeNull();
+    people.mockResolvedValue([]); circles.mockResolvedValue([circle]);
+    retry();
+    await screen.findByText('Chess');   // what did answer is shown even while another area still fails
+    expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 });

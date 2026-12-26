@@ -4,16 +4,17 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Page } from '../components/layout/Page';
 import { Avatar } from '../components/ui/Avatar';
-import { EmptyState, Spinner } from '../components/ui/Feedback';
+import { EmptyState, ErrorState, Spinner } from '../components/ui/Feedback';
 import { TextField } from '../components/ui/Field';
 import { useT } from '../hooks/useT';
 import { useDebounced } from '../hooks/useAsync';
 import { api } from '../lib/api';
+import { friendlyMessage } from '../lib/errors';
 import type { CampusEvent, Circle, Profile, Teamup } from '../lib/types';
 
 export const SEARCH_MIN = 2;
 const PER = 5;
-interface Results { people: Profile[]; circles: Circle[]; events: CampusEvent[]; teamups: Teamup[] }
+interface Results { people: Profile[]; circles: Circle[]; events: CampusEvent[]; teamups: Teamup[]; error: string | null }
 
 /** One box over people, circles, events and teamups. Each area is its own request; one failing does not hide the rest. */
 export default function SearchPage() {
@@ -22,6 +23,7 @@ export default function SearchPage() {
   const term = useDebounced(q.trim(), 350);
   const [res, setRes] = useState<Results | null>(null);
   const ready = term.length >= SEARCH_MIN;
+  const [attempt, setAttempt] = useState(0);
   const go = useNavigate();
   const { t: tr } = useT();
   const n = (k: 'find.s.min' | 'find.s.members' | 'find.s.year', v: number) => tr(k).replace('{n}', String(v));
@@ -39,13 +41,15 @@ export default function SearchPage() {
     void Promise.allSettled([
       api.profiles.search({ query: term }, page), api.circles.list({ query: term }, page), api.events.list({ query: term }, page), api.teamups.list({ query: term }, page),
     ]).then(([p, c, e, t]) => {
+      const bad = [p, c, e, t].find((r): r is PromiseRejectedResult => r.status === 'rejected');
       if (live) setRes({
+        error: bad ? friendlyMessage(bad.reason) : null,
         people: p.status === 'fulfilled' ? p.value : [], circles: c.status === 'fulfilled' ? c.value.slice(0, PER) : [],
         events: e.status === 'fulfilled' ? e.value.slice(0, PER) : [], teamups: t.status === 'fulfilled' ? t.value.slice(0, PER) : [],
       });
     });
     return () => { live = false; };
-  }, [term, ready]);
+  }, [term, ready, attempt]);
 
   const total = res ? res.people.length + res.circles.length + res.events.length + res.teamups.length : 0;
   return (
@@ -54,7 +58,7 @@ export default function SearchPage() {
       <div className="mt-4" aria-live="polite">
         {!ready ? <p className="text-[0.9375rem] text-muted">{n('find.s.min', SEARCH_MIN)}</p> :
           res === null ? <Spinner label={tr('find.s.loading')} /> :
-          total === 0 ? <EmptyState title={tr('find.s.none')}>{tr('find.s.noneHint')}</EmptyState> : (
+          total === 0 && !res.error ? <EmptyState title={tr('find.s.none')}>{tr('find.s.noneHint')}</EmptyState> : (
             <div className="space-y-5" data-testid="search-results">
               <Group title={tr('find.s.people')} icon={<Users className="h-4 w-4" aria-hidden />} show={res.people.length > 0}>
                 {res.people.map((p) => (
@@ -70,6 +74,7 @@ export default function SearchPage() {
               <Group title={tr('find.s.teamups')} icon={<Handshake className="h-4 w-4" aria-hidden />} show={res.teamups.length > 0}>
                 {res.teamups.map((t) => <Row key={t.id} to={`/teamups/${t.id}`} title={t.title} meta={t.subject || t.details.slice(0, 50)} />)}
               </Group>
+              {res.error && <ErrorState message={res.error} onRetry={() => { setRes(null); setAttempt((a) => a + 1); }} />}
             </div>
           )}
       </div>

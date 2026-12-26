@@ -189,9 +189,9 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 
 ### V. Things that break in real use
 - [x] V01 App left open across a deploy (old chunk fails to load)
-- [ ] V02 Slow or failing network: every button shows progress and recovers
+- [x] V02 Slow or failing network: every button shows progress and recovers
 - [x] V03 Double taps and repeated submits create one thing only
-- [ ] V04 Unhandled promise rejections and swallowed errors
+- [x] V04 Unhandled promise rejections and swallowed errors
 - [x] V05 Session expiry while the app is open
 - [x] V06 Two tabs, or account switched in another tab
 - [x] V07 Date edges: midnight, month and year end, other time zones
