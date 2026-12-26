@@ -1,4 +1,4 @@
-import { CalendarClock, Plus, Trash2 } from 'lucide-react';
+import { CalendarClock, CalendarPlus, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSocial } from '../context/SocialContext';
@@ -6,6 +6,7 @@ import { useT } from '../hooks/useT';
 import { useToast } from '../context/ToastContext';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
+import { downloadIcs, TIMETABLE_WEEKS, timetableToIcs } from '../lib/ics';
 import { friendlyMessage } from '../lib/errors';
 import { dayName, DAYS, fmtRange, fromInput, MAX_SLOTS, sortSlots, validSlot } from '../lib/timetable';
 import type { FreeWindow, TimetableSlot } from '../lib/types';
@@ -122,7 +123,11 @@ export function TimetablePanel() {
           <Button size="sm" variant="secondary" disabled={!draftOk || slots.length >= MAX_SLOTS} icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setSlots(sortSlots([...slots, draft]))}>{tr('tt.add')}</Button>
         </div>
         <p className="text-[0.75rem] text-muted">{tr('tt.range')}</p>
-        <div className="flex justify-end"><Button loading={saving} disabled={!dirty} onClick={() => void save()}>{tr('tt.save')}</Button></div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {slots.length > 0 && <Button variant="ghost" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => downloadIcs('timetable', timetableToIcs(slots, tr('tt.class')))}>{tr('tt.ics')}</Button>}
+          <Button loading={saving} disabled={!dirty} onClick={() => void save()}>{tr('tt.save')}</Button>
+        </div>
+        {slots.length > 0 && <p className="text-right text-[0.75rem] text-muted">{tr('tt.icsHint').replace('{n}', String(TIMETABLE_WEEKS))}</p>}
       </div>
 
       <div className="card p-4"><Overlap connections={accepted} /></div>

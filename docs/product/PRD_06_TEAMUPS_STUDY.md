@@ -40,6 +40,7 @@ Four tools for working together: "looking for N people" posts, shared-timer stud
 | TTB-2 | Sharing is opt-in (`Let connections find free time with me`). Free-time overlap works only between two connected people who both share. |
 | TTB-3 | Overlap returns free windows only (never the classes themselves), grouped by day, with duration. |
 | TTB-4 | Timetable included in the data export (`timetable` key). |
+| TTB-5 | Saved classes can be exported to the phone calendar as weekly entries (18 weeks, floating local time). Made on the device; nothing is sent. |
 
 ## 5. Mentor matches
 

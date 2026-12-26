@@ -199,7 +199,7 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 ### W. Parity and safety
 - [x] W01 Every input limit matches between SQL, real client, demo and form
 - [x] W02 Every error code raised in SQL has a friendly message in three languages
-- [ ] W03 Every RPC: throttled where it writes, blocked users filtered where it reads people
+- [x] W03 Every RPC: throttled where it writes, blocked users filtered where it reads people
 - [x] W04 Data export and account deletion cover every table
 
 ### X. Code quality
@@ -208,6 +208,11 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 - [x] X03 Re-render and memory: timers, subscriptions and listeners all cleaned up
 
 ### Y. Experience
-- [ ] Y01 Keyboard only pass
+- [x] Y01 Keyboard only pass
 - [x] Y02 Focus returns to where it was after every dialog
 - [x] Y03 Back button keeps list filters and scroll place
+
+### F. Small features (no new server data)
+- [x] F01 Timetable to phone calendar (.ics, weekly)
+- [ ] F02 "Draft" marker on a connection with an unsent message
+- [ ] F03 Study room: keep the screen on during focus (opt-in)

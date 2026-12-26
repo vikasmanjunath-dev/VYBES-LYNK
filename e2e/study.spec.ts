@@ -56,6 +56,9 @@ test('study: rooms with a shared timer, timetable free-time finder, no horizonta
   await expect(a.getByTestId('slot-list')).toContainText('9:00 AM to 11:00 AM');
   await a.getByRole('button', { name: 'Save timetable' }).click();
   await expect(a.getByText('Timetable saved')).toBeVisible();
+  const file = a.waitForEvent('download');
+  await a.getByRole('button', { name: 'Add to phone calendar' }).click();
+  expect((await file).suggestedFilename()).toBe('timetable.ics');
   await a.mouse.move(0, 0); await a.waitForTimeout(700);
   expect((await new AxeBuilder({ page: a }).analyze()).violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   await ctx.close();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventsToIcs } from './ics';
+import { eventsToIcs, timetableToIcs, TIMETABLE_WEEKS } from './ics';
 
 describe('eventsToIcs', () => {
   const e = { id: 'e1', title: 'Hack; night, 2026', description: 'Line1\nLine2', venue: 'Block A', starts_at: '2026-12-01T10:00:00.000Z', ends_at: null };
@@ -43,5 +43,25 @@ describe('eventsToIcs edges', () => {
   });
   it('uses the given reminder text, escaped', () => {
     expect(eventsToIcs([{ ...base, ends_at: null }], new Date(), 'Starts, soon')).toContain('DESCRIPTION:Starts\\, soon');
+  });
+});
+
+describe('timetable export', () => {
+  const wed = new Date(2026, 5, 10, 14, 0);   // Wednesday 10 June 2026, local
+  it('writes one weekly entry per class at the same wall-clock time, starting from the next such day', () => {
+    const ics = timetableToIcs([{ day: 0, start: 540, end: 600 }, { day: 2, start: 870, end: 960 }], 'Class', wed);
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
+    expect(ics).toContain('DTSTART:20260615T090000');   // next Monday
+    expect(ics).toContain('DTEND:20260615T100000');
+    expect(ics).toContain('DTSTART:20260610T143000');   // today, a class still to come
+    expect(ics).toContain(`RRULE:FREQ=WEEKLY;COUNT=${TIMETABLE_WEEKS}`);
+    expect(ics).not.toMatch(/DTSTART:\d{8}T\d{6}Z/);    // floating time: no time-zone shift
+  });
+  it('a class that already ended today starts next week', () => {
+    expect(timetableToIcs([{ day: 2, start: 540, end: 600 }], 'Class', wed)).toContain('DTSTART:20260617T090000');
+  });
+  it('gives the same class the same id, so importing again updates instead of doubling', () => {
+    const id = (s: string) => /UID:.*/.exec(s)![0];
+    expect(id(timetableToIcs([{ day: 4, start: 600, end: 660 }], 'Class', wed))).toBe(id(timetableToIcs([{ day: 4, start: 600, end: 660 }], 'ತರಗತಿ', new Date(2026, 7, 1))));
   });
 });
