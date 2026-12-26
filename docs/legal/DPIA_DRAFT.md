@@ -1,5 +1,11 @@
 # Data Protection Impact Assessment - DRAFT for counsel (Doc-01)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, counsel   Answers: What privacy impact does the app have?\
+Classification: confidential\
+Source of truth: the data handling in the code, pending counsel advice; not legal advice; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Not legal advice and not a finished assessment.** It organises what the software does so counsel and the college can assess it. The DPDP Act, 2023 does not require a DPIA for every fiduciary (it does for "significant data fiduciaries"); whether VYBES LYNK is one is counsel's call. Done anyway because the product handles location of young adults. Facts are from the code and `DATA_MAP.md`; judgements are marked [COUNSEL].
 
 ## 1. Purpose and parties
@@ -24,3 +30,8 @@ In-app: access / export, correction (profile edit), erasure (delete account), wi
 
 ## 5. Conclusion
 [COUNSEL / OWNER: accept, mitigate further, or do not launch until X.]
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

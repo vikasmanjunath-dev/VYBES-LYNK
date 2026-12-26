@@ -1,5 +1,11 @@
 # Where the data lives, and cross-border transfer wording (B-04)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, counsel   Answers: Where is data stored?\
+Classification: confidential\
+Source of truth: the data handling in the code, pending counsel advice; not legal advice; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Status: DRAFT for the owner and counsel. No region has been chosen in this repository; `VITE_DATA_REGION` is a required release setting.**
 
 ## What Supabase offers
@@ -22,3 +28,8 @@ Not everything is "in region": the **static app files** are served by Vercel's C
 2. Set `VITE_DATA_REGION` in Vercel and make sure PITR / backups are in the same region.
 3. Record the tile provider and e-mail sender and add them to `DATA_MAP.md`.
 4. Counsel: approve or change the wording above.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

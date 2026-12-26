@@ -1,5 +1,11 @@
 # Demo mode guide
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: In-browser backend and fidelity rules\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 ## What it is
 When `VITE_SUPABASE_URL` and key are empty (or `VITE_DEMO_MODE=true`), `lib/api/index.ts` exports `demoApi`. All data is in the browser: 30 seeded students (`src/demo/students.json`), localStorage persistence, and cross-tab sharing so two tabs behave like two phones.
 
@@ -22,3 +28,8 @@ Playwright builds the app in demo mode and uses helpers `login`, `newCtx`, `SCHE
 
 ## Group chat
 Messages and read marks persist in `vl-demo-group`, so two tabs share them and unread counts work. Photos, mutes and push tokens stay in memory.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

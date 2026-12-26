@@ -1,5 +1,11 @@
 # Go-to-market and campus launch plan
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: Positioning, phases, channels, checklist\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Companion to `docs/ops/CAMPUS_LAUNCH.md` (operations) and the project's `campus-launch-guide.md`.
 
 ## 1. Positioning
@@ -39,3 +45,8 @@ Empty-room effect (mitigate with batch seeding), moderation backlog (cap daily i
 
 ## 8. Success review at day 30
 Compare KPIs in `METRICS_AND_ANALYTICS.md`; list top 5 reports by category; collect 10 student interviews; decide on opening to the next batch.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

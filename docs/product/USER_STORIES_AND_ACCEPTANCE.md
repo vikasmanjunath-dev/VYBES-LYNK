@@ -1,5 +1,11 @@
 # User stories and acceptance criteria (Given / When / Then)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: Given/When/Then stories across modules\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 IDs link to module PRDs. "Given" always assumes a verified, logged-in student unless stated.
 
 ## Accounts
@@ -61,3 +67,8 @@ IDs link to module PRDs. "Given" always assumes a verified, logged-in student un
 - Given I scrolled up, when messages arrive, then the jump button shows how many.
 - Given I am a campus moderator, when another campus has a report, then I cannot see or act on it.
 - Given I half-wrote a story, when I close and reopen the composer, then the text is there; a confession is not.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

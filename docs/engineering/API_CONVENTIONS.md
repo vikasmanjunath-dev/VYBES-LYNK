@@ -1,5 +1,11 @@
 # API and RPC conventions
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: RPC template and rules\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Complete lists: `docs/reference/RPC_REFERENCE.md`, `ERROR_CODES.md`.
 
 ## 1. Naming
@@ -57,3 +63,8 @@ Subscribe only to tables listed in the allow-list (connections, messages, group_
 
 ## 8. Idempotency
 Migrations use `if not exists`, `create or replace`, and guarded `do $$` blocks so re-running is safe.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

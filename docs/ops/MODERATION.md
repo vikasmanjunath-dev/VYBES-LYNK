@@ -1,5 +1,11 @@
 # Moderation: staffing, response times, escalation (B-02)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, operator, moderator   Answers: How are reports handled day to day?\
+Classification: internal\
+Source of truth: `scripts/ops/` and the service dashboards; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Template to agree with the college. The software gives a queue and the actions below; **it does not provide people**. Every `[OWNER]` cell must be filled before launch. Targets are proposals, not facts about what you can staff.
 
 ## What the tool does (built and tested)
@@ -50,7 +56,7 @@ Case notes live in the report (`note`); do not copy evidence into chat, e-mail o
 
 ## Photo messages
 - Photos are sent only between connected people (1:1) or inside a group chat, only from accounts older than 24 hours, JPEG only, 1.5 MB, 10 per hour. The phone re-encodes them (rotation fixed, camera/location data removed).
-- They live in the private `chat-media` bucket and open through short-lived links. Moderators can open any photo: Supabase > Storage > chat-media > `<dm|circle|event|teamup>/<id>/<sender id>/…`, or via a report that quotes the message.
+- They live in the private `chat-media` bucket and open through short-lived links. When a student reports a photo message, the report card in the app gets **Show reported photo**: only that photo, only while the report is open, and the file is kept until then even after a block, for at most 90 days after the report (20261225). Close reports promptly. If the reported student deletes their account, the report and the photo go with it. The owner, with Supabase dashboard access, can open any file (Storage > chat-media): do that only for a report.
 - A deleted group photo and photos of deleted accounts are removed by the purge job (`purge-storage` function). Uploads that never became a message are swept after 1 hour by `private.prune_media()`.
 
 ## ID-card photo checks (verification)
@@ -83,3 +89,8 @@ Case notes live in the report (`note`); do not copy evidence into chat, e-mail o
 ## Campus moderators
 `private.admins.campus_id` null = super admin (everything). A campus moderator sees and acts only on their own campus; roster import and app errors are super admin only; items with no campus subject (ownerless circle, deleted account) are super admin only. Grant with SQL, after the pending migrations are applied:
 `insert into private.admins (user_id, campus_id) select '<user uuid>', id from public.campuses where slug = '<slug>';`
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

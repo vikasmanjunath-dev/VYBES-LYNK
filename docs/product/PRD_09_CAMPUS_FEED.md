@@ -1,5 +1,11 @@
 # PRD 09: Campus feed (stories, confessions, polls)
 
+Version: 1.1   Date: 2026-12-25   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must the campus feed do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Route:** `/feed` | **Migration:** `campus_feed` | **Tests:** feed SQL, `feed.test.ts`, e2e `feed`
 
 ## 1. Summary
@@ -19,6 +25,7 @@ A light feed for campus voice: 24-hour text stories, anonymous but pre-moderated
 | FED-8 | Authors see their own pending/rejected posts for 2 days with status; others see only active posts. |
 | FED-9 | Feed data is part of the data export (`feed_posts`, `feed_votes`). |
 | FED-10 | Retention: posts deleted 3 days after expiry unless reported; reported posts kept up to 30 days. |
+| FED-11 | The feed is off unless `private.config` `feed_enabled` is true. When off: no tab, its address returns to Circles, nothing is listed and new posts, votes and hearts are refused (migration 20261220). |
 
 ## 3. Safety
 Pre-moderation for confessions, throttles on every action (`feed_act` 120/hour), scrubbed text, block pairs hide posts. Counsel review required for the look-up feature.
@@ -42,3 +49,9 @@ Comments, reposts, follower graphs, algorithmic ranking.
 
 ## Drafts
 Story text and poll questions survive closing the composer (this tab only). Confessions are never stored on the device.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+| 1.1 | 2026-12-25 | documentation engineer | Added FED-11 |

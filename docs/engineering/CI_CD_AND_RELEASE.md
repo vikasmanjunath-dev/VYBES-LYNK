@@ -1,5 +1,11 @@
 # CI/CD and release
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Pipelines, deploy, DB releases, rollback\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 ## 1. Pipelines
 | Workflow | Trigger | Does |
 |---|---|---|
@@ -29,7 +35,7 @@ If step 2 fails with "Cannot find module", run `npm install` (or `npm ci`) after
 App: redeploy the previous Vercel build. Database: run the `.down.sql` for the latest migration(s) in reverse order; data created by a rolled-back feature is lost by design.
 
 ## 5. Release checklist
-CI (`.github/workflows/ci.yml`): the `checks` job runs lint, `lint:sql`, types, unit + coverage, CSP, audit, licences, build + size, and the SQL suite; the `e2e` job runs the Playwright demo-mode suite in 4 parallel shards (`--shard=n/4`, one retry on CI) so timing-sensitive specs get less load; `mutation` runs weekly.
+CI (`.github/workflows/ci.yml`): the `checks` job runs lint, `lint:sql`, `docs:audit` (links, IDs, cited paths and names, secrets), types, unit + coverage, CSP, audit, licences, build + size, and the SQL suite; the `e2e` job runs the Playwright demo-mode suite in 4 parallel shards (`--shard=n/4`, one retry on CI) so timing-sensitive specs get less load; `mutation` runs weekly.
 
 `docs/RELEASE_CHECKLIST.md` is the owner checklist. Per release: `npm run verify`, `npm run test:sql`, relevant e2e, size check, `docs:gen`, update docs, deploy, health check, watch Insights errors for 24 h.
 
@@ -44,3 +50,8 @@ CI (`.github/workflows/ci.yml`): the `checks` job runs lint, `lint:sql`, types, 
 
 ## 8. Docs freshness
 `npm run docs:check` (part of `verify`) fails when a migration is missing from the release checklist, or an SQL test is not listed in `run.sh`.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

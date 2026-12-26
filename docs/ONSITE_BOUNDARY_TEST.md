@@ -1,5 +1,11 @@
 # On-site campus boundary test (owner action, B-01)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: How is the campus boundary checked on foot?\
+Classification: internal\
+Source of truth: this document for its topic; the code wins on behaviour; counts in [STATE](STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 The campus box is the only thing that decides who can appear on the map. The centre/radius in this repository are **unverified**
 (`12.825089, 77.515091`, 300 m). Do this walk once per campus before launch, then set `VITE_CAMPUS_VERIFIED=true`.
 
@@ -24,3 +30,8 @@ Equipment: an Android phone and an iPhone, the staging app, a printed copy of th
 | Neighbouring road | outside | | |
 
 Sign-off: `VITE_CAMPUS_VERIFIED=true` is set only by the person who walked it.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

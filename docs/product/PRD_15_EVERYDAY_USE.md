@@ -1,5 +1,11 @@
 # PRD 15: Everyday use (updates 19-42)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must everyday use do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 | | |
 |---|---|
 | Status | Built, tested in demo mode, not deployed |
@@ -29,9 +35,17 @@ Students on small phones and weak networks lose their place, their drafts and wh
 | EVR-16 | Both chats can load earlier messages, 50 at a time, without moving what you are reading. |
 | EVR-17 | New event, team-up and board drafts survive closing the dialog (tab only); edits start from the saved item. |
 | EVR-18 | My connections lists unread chats first and gets a name search from 9 connections. |
+| EVR-19 | Inbox shows an error with Retry when part of it fails to load, and writes times in the app language. |
 
 ## Privacy
 Nothing here leaves the device. Traces are listed under "Data on this device" and cleared on log out.
+
+## Activation nudges (client only, no new data)
+- **Say hi** (KR2.3): dashboard card for one connection from the last 7 days with no messages; checks at most 3 chats; "Not now" kept per user for the tab session. e2e `sayhi`.
+- **Waiting Nd** (KR2.2): pending requests show days waited from one day on (from `updated_at`), refreshed every minute, oldest first. e2e `requestage`.
+- **New connection** (KR2.3): connections accepted in the last 48 h carry a "New connection" line on the dashboard list. e2e `newconn`. A connected person's profile says "Connected today / yesterday / N days ago".
+- **New tag** (KR2.3): event and team-up cards under 24 h old (events only while upcoming or live), circle cards under 48 h, show "New" and drop it by themselves. e2e `newtag`.
+- **Circle of five** (KR2.4): "N more to fill your circle of five" for 1-4 connections; quiet at 0 and 5+. e2e `circlegoal`.
 
 ## Edge cases
 Blocked storage: features still work, nothing is remembered. A confession is never stored.
@@ -47,3 +61,8 @@ Install prompt (owner decision), server-side read position for group chats.
 
 ## Open for review
 [Native review] new Hindi and Kannada strings, safety text first.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

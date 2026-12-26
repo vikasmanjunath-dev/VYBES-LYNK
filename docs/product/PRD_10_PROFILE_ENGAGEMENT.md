@@ -1,5 +1,11 @@
 # PRD 10: Profile, badges, share card, digest and growth surfaces
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must profile and engagement do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Routes:** `/profile` `/join` `/dashboard` | **Migrations:** `milestones`, `vibe_results`, `p6_trust` | **Tests:** `badges.test.ts`, `shareCard.test.ts`, `digest.test.ts`, e2e `profilecard`, `digest`
 
 ## 1. Summary
@@ -41,3 +47,8 @@ Export excludes the USN hash and messages you received (they are the sender's da
 
 ## 5. Metrics
 Profile completion rate, share-card shares per 100 users, invite link opens (not tracked; use sign-up volume), digest dismiss rate, export/delete counts.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

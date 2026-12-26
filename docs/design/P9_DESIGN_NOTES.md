@@ -1,5 +1,11 @@
 # P9 design notes: meet-up safety share, chat photo sharing, multi-campus
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: What was designed for phase 9, and why?\
+Classification: internal\
+Source of truth: a proposal; not a statement of what is built; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Status: **design only, not built.** Each item needs an owner or counsel decision first (listed under "Decisions needed"). Nothing here changes the running app. All three would follow the same rules as P1-P8: RPC-only tables, RLS on, `search_path = ''`, ordered idempotent migration plus down script, SQL tests, demo mirror, full gate.
 
 ---
@@ -75,3 +81,8 @@ Status: **design only, not built.** Each item needs an owner or counsel decision
 **Recommendation.** If a second campus comes, deploy a **second project with its own config** first. That needs no code change and keeps the privacy promise intact. Build true multi-tenancy only if there are three or more campuses.
 
 **Test plan (if built).** A cross-campus matrix test: for every list/get RPC, a user from campus B must see zero rows from campus A and get `unavailable` for ids from campus A.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

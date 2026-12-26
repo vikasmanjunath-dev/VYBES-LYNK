@@ -1,5 +1,11 @@
 # Student FAQ (for champions and the Safety page)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: Student-facing answers\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Who can join?** Students of the campus with a college e-mail (and a USN). 18+ only.
 
 **Can strangers see where I am?** Only if you choose Live and set visibility to everyone. Default is connections only. Strangers see a rough 100 m area, never your exact spot. Ghost mode hides you from everyone.
@@ -25,3 +31,8 @@
 **How do I delete my data?** Profile -> Download my data, then Delete account. Everything is removed.
 
 **Who runs this?** The VYBES LYNK team led by Vikas Manjunath, a DSATM student. Contact details are on the Privacy page.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

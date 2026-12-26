@@ -1,5 +1,11 @@
 # Architecture
 
+Version: 1.1   Date: 2026-12-25   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Diagrams, layers, patterns, environments\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 ## 1. System context
 
 ```mermaid
@@ -68,7 +74,7 @@ The client state machine gives instant feedback; the server is authoritative and
 |---|---|
 | Schema | `public.*` tables with RLS on; `private.*` tables not exposed through the API |
 | Access | Mostly **no policies, no grants**: tables are reachable only via SECURITY DEFINER RPCs. Direct SELECT is allowed on a short allow-list (profiles, connections, blocks, messages, reports, presence, group_signals) with strict policies. Enforced by `supabase/verify/remote_audit.sql` |
-| RPCs | 167 public functions; each does `set search_path = ''`, `private.assert_active()`, input cleaning, throttle, then the work; `revoke ... from public, anon; grant execute ... to authenticated` |
+| RPCs | Public functions (count in STATE); each sets `search_path = ''`, and checks the caller as listed in [ACCESS_CATALOG](../reference/ACCESS_CATALOG.md), usually with `private.assert_active()`, input cleaning, throttle, then the work; `revoke ... from public, anon; grant execute ... to authenticated` |
 | Helpers | `private.*`: `is_admin`, `is_restricted`, `is_blocked_pair`, `same_campus`, `circle_throttle`, `circle_text`, `cfg`, `board_view`, `feed_unsafe`, `career_scam`, `clean_text`, `scrub` |
 | Jobs | `pg_cron`: clear stale presence (2 min), `prune_expired` (daily), `vl-prune-feed`, `vl-prune-study`, `vl-prune-monitor`; Edge Function `purge-storage` removes files from the purge queue |
 | Realtime | Only connections, messages and `group_signals`; never presence |
@@ -114,3 +120,9 @@ Single Supabase project; no service-role key in the repo or client; the sandbox 
 - Query cost: set-based `map_rows`, indexes on foreign keys, delta polling cut payloads.
 - Limits: connection pooling of Supabase free tier; chat and feed throttled; `api_log` and `request_log` pruned after 2 days.
 - Growth path: read replicas, partitioning of `messages`, per-campus sharding are not needed until tens of thousands of users (`docs/ops/COST_MODEL.md`).
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+| 1.1 | 2026-12-25 | documentation engineer | Corrected the claim that every function calls assert_active |

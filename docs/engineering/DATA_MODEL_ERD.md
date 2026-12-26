@@ -1,5 +1,11 @@
 # Data model (entity relationships)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Entity diagrams, buckets, conventions\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Full column lists: `docs/reference/DATABASE.md`. Diagrams are grouped by domain for readability.
 
 ## Identity and social graph
@@ -82,3 +88,8 @@ erDiagram
 
 ## Admin scope
 `private.admins.campus_id` references `public.campuses` (null = super admin; no cascade, so deleting a campus cannot promote its moderator).
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

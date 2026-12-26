@@ -1,5 +1,11 @@
 # Brief for counsel (everything the software cannot decide)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, counsel   Answers: What should counsel review?\
+Classification: confidential\
+Source of truth: the data handling in the code, pending counsel advice; not legal advice; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 The Privacy Policy and Terms in the app are a **lawyer-ready draft**. Items below are marked `[Counsel]` in the text. Nothing here is legal advice.
 
 1. **Roles.** Confirm who the data fiduciary is (the college, a society, an individual) and whether any processor agreements are needed (Supabase, Vercel, tile provider).
@@ -12,3 +18,8 @@ The Privacy Policy and Terms in the app are a **lawyer-ready draft**. Items belo
 8. **Terms.** Content licence, limitation of liability, governing law and jurisdiction, college involvement.
 9. **Safety vs. privacy.** Whether retaining the minimal evidence after deletion is acceptable, and for how long.
 10. **Sign-off.** When satisfied, set `VITE_LEGAL_REVIEWED=true` to drop the banner.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

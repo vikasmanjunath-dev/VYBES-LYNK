@@ -14,7 +14,7 @@ Owner roles: **Backend** (database/Supabase), **DevOps** (hosting, CI), **Modera
 
 **Backup (scripted).** `SOURCE_DB_URL=<read-only connection string> BACKUP_PASSPHRASE=<from the password manager> scripts/backup/backup.sh backups/`
 - `pg_dump -Fc` of the `public`, `private` and `auth` schemas, encrypted with AES-256 (PBKDF2, 600k rounds) as it is written; the plain dump never touches disk; a `.sha256` file is written next to it.
-- It contains personal data and the USN pepper. Store it in a **private** bucket readable by two named people; keep the passphrase somewhere else; delete after 30 days.
+- It contains personal data. It does **not** contain the USN pepper (kept in Vault): store that separately, or hashes will not match after a restore. Store it in a **private** bucket readable by two named people; keep the passphrase somewhere else; delete after 30 days.
 - Photos live in Storage, not in the dump: enable bucket versioning or copy the bucket on the same schedule (**not verified on Supabase**).
 - Supabase **PITR** (paid plans) is the better primary; use the script as the second, portable copy. **Not verified: enabling PITR and restoring from it needs the real project.**
 
@@ -36,6 +36,8 @@ It verifies the checksum, restores with `--clean --if-exists --exit-on-error`, t
 - Anything else: restore from backup into a scratch project and copy the affected rows.
 
 ## 3a. Data-retention jobs (pg_cron)
+Switch `pg_cron` on **before** applying migrations. If it was switched on later, run `supabase/verify/schedule_jobs.sql`; the live audit fails and names any missing job.
+
 `vl-stale-presence` (every 2 minutes) nulls coordinates of people whose heartbeat stopped; `vl-prune-expired` (daily 03:17) removes expired report evidence, expired suspension fingerprints and processed purge-queue rows. Check `select jobname, schedule, active from cron.job;`. If a job is missing, stale coordinates remain stored (reads still hide them): treat as an incident (see 4).
 Photos: the Edge Function `purge-storage` is deployed and runs every 10 minutes via pg_cron job `vl-purge-storage` (secret in Vault `vl_purge_secret`, must equal the function's `PURGE_SECRET`; check `net._http_response` for HTTP 200); check `select count(*) from private.storage_purge where processed_at is null;` stays near zero.
 `prune_expired()` (daily) also deletes chat messages older than `chat_retention_days` (365 is a **proposal**; `private.config` key, set to `null` to keep until account deletion). Decide the period with counsel before launch. Check: `select max(now()-created_at) from public.messages;`.
@@ -73,7 +75,9 @@ Back up, apply in the order listed in `docs/RELEASE_CHECKLIST.md`, run `supabase
 ### Apply sheet (rehearsed locally by `npm run test:sql`; not yet on live)
 1. Rotate the DB password; take a dump and prove it restores (section 2).
 Success of `remote_smoke.sql` looks like an error message containing `SMOKE_OK`; any other text names the failing step. It rolls everything back.
-2. Apply in this order, one at a time; stop at the first error. `bash scripts/ops/connect.sh` does this (each file in one transaction; rehearsed on a copy shaped like today's live database, 2026-12-08). If it stops, fix the cause and continue with the `--from=` it prints; do not rerun the whole list on a database that already has the new files:
+2. Apply in this order, one at a time; stop at the first error. `bash scripts/ops/connect.sh --from=20261124000000` does this (without `--from` it refuses on a database that already has the app; if it stops part way, use the `--from` it prints) (each file in one transaction; rehearsed on a copy shaped like today's live database, 2026-12-08). If it stops, fix the cause and continue with the `--from=` it prints; do not rerun the whole list on a database that already has the new files:
+
+Rehearse first, on your laptop, with no connection to live: `PGBIN=/opt/homebrew/opt/postgresql@16/bin npm run test:rehearse` must end with `REHEARSAL PASSED`.
 
 | # | File in `supabase/migrations/` |
 |---|---|
@@ -102,6 +106,15 @@ Success of `remote_smoke.sql` looks like an error message containing `SMOKE_OK`;
 | 23 | `20261216000000_admin_scope_people` |
 | 24 | `20261217000000_admin_scope_content` |
 | 25 | `20261218000000_admin_scope_overrides` |
+| 26 | `20261219000000_restricted_guards` |
+| 27 | `20261220000000_feed_switch` |
+| 28 | `20261221000000_report_alert` |
+| 29 | `20261222000000_year_limit` |
+| 30 | `20261223000000_photo_report_only` |
+| 31 | `20261224000000_export_complete` |
+| 32 | `20261225000000_review_fixes` |
+
+The anonymous feed stays off after 27. To open it later: `update private.config set value = 'true'::jsonb where key = 'feed_enabled';` (set `'false'` to close it).
 
 3. Check: `supabase/verify/remote_audit.sql` passes; `remote_smoke.sql` ends with the error `SMOKE_OK` (it rolls itself back).
 4. Deploy the app, then `npm run verify:headers` and the health check.

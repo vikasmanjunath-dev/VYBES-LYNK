@@ -1,5 +1,11 @@
 # Accepted security risks (S-10)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: Which security risks are accepted, and why?\
+Classification: internal\
+Source of truth: this document for its topic; the code wins on behaviour; counts in [STATE](STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Last reviewed: 2026-11-10 (re-check on every dependency update and at least quarterly). Owner: [OWNER: engineering lead].
 
 ## Shipped code: nothing open
@@ -22,3 +28,8 @@ Conditions under which this is **no longer acceptable**: a patched version exist
 - **Insider scraping with several accounts.** Search limits (`private.config`) slow one account to about a third of the campus per hour; they do not stop many accounts. Each account needs a verified USN.
 
 - **Push can send a notification twice** (2026-12-07): `push_claim` takes no lease, so two overlapping runs of the push function could both send a queued row (3 attempts max). Accepted for the pilot (about 180 students, short runs). Revisit if duplicates are reported: add a claimed-at column and skip rows claimed in the last 2 minutes.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

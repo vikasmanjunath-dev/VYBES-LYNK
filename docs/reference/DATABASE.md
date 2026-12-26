@@ -2,7 +2,7 @@
 
 > Generated from supabase/migrations/*.sql by `npm run docs:gen`. Do not edit by hand; change the source and regenerate.
 
-54 tables. RLS is enabled on every table in `public`; tables with no policy are reachable only through SECURITY DEFINER functions.
+55 tables. RLS is enabled on every table in `public`; tables with no policy are reachable only through SECURITY DEFINER functions.
 
 ## `private.admins`
 
@@ -128,6 +128,17 @@ Created in `20261111000000_g1_sanctions_signup.sql`. RLS: enabled. Policies: non
 | `reason      text not null` |
 | `reported_at timestamptz not null` |
 | `retain_until timestamptz not null` |
+
+## `private.report_photos`
+
+Created in `20261225000000_review_fixes.sql`. RLS: enabled. Policies: none (RPC-only).
+
+| Column definition |
+|---|
+| `report_id uuid not null references public.reports (id) on delete cascade` |
+| `path      text not null` |
+| `held_at   timestamptz not null default now()` |
+| `note      text check (note is null or char_length(note) <= 500),   -- what was said when this photo joined an open report` |
 
 ## `private.request_log`
 

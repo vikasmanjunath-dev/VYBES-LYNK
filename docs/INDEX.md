@@ -1,5 +1,11 @@
 # VYBES LYNK documentation index
 
+Version: 1.1   Date: 2026-12-25   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: Where is each document?\
+Classification: internal\
+Source of truth: this document for its topic; the code wins on behaviour; counts in [STATE](STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Start here. Everything is Markdown in this folder; generated references are rebuilt with `npm run docs:gen`.
 
 ## Product (what and why) - `docs/product/`
@@ -43,6 +49,30 @@ Start here. Everything is Markdown in this folder; generated references are rebu
 - `docs/OWNER_ACTIONS.md`, `docs/RELEASE_CHECKLIST.md`, `docs/STAGING.md`, `docs/SECURITY_ACCEPTED_RISKS.md`, `docs/design/P9_DESIGN_NOTES.md`, `docs/audit-evidence/`, `docs/testing/`.
 - Root: `README.md`, `DECISIONS.md`, `RUNBOOK.md`, `THIRD_PARTY_NOTICES.md`.
 
+## Truth and evidence (added 2026-12-20)
+`STATE.md` (counts, environments), `NOT_MEASURED.md` (claims register), `TRACEABILITY.md` (module to tests), `reports/RUN_2026-12-20.md` (latest doc audit). Check links and secrets with `python3 tools/docs_check.py`.
+
+## Added 2026-12-25
+| Question | Document |
+|---|---|
+| Why the product exists | `product/BUSINESS_REQUIREMENTS.md`, `product/PITCH.md` |
+| Every numbered requirement | `reference/REQUIREMENTS.md` (generated) |
+| Every screen and its calls | `reference/SCREENS.md` (generated), `product/UX_GUIDE.md` |
+| Every tunable number | `reference/PARAMETERS.md` (generated) |
+| Who can call or read what | `reference/ACCESS_CATALOG.md` (generated), `engineering/THREAT_MODEL.md` |
+| Quality targets | `engineering/NFR.md` |
+| Is it ready | `SHIP_READINESS.md`, `STORY_STATUS.md`, `DOD_EVIDENCE.md`, `TASK_QUEUE.md` |
+| Running it | `ops/OBSERVABILITY.md`, `ops/BACKUP_AND_DR.md`, `REVIEW_CHECKLIST.md` |
+| Data protection | `legal/DPDP_CONTROL_MAP.md` (not legal advice) |
+| Joining the work | `ONBOARDING.md`, `DELIVERY.md` |
+| Using the app | `product/USER_GUIDE.md` |
+| Release history | `../CHANGELOG.md` |
+| Rate limits, refresh timings, API file | `reference/RATE_LIMITS.md`, `reference/LIVE_REFRESH.md`, `reference/openapi.yaml` (generated) |
+| Offline behaviour, roles | `engineering/OFFLINE_AND_SYNC.md`, `engineering/PERMISSION_MATRIX.md` |
+| Devices, permissions and store sheet | `testing/DEVICE_AND_BROWSER_MATRIX.md`, `product/PERMISSIONS_AND_STORE.md` |
+| Errors, demo | `ops/CRASH_TRIAGE.md`, `product/DEMO_SCRIPT.md` |
+| Secret patterns for the leak audit | `LEAK_TERMS.txt` |
+
 ## Planning
 `plan.md` (next batches), `tracker.md` (status), `updates-ledger.txt` (changed files) at the root.
 
@@ -52,3 +82,9 @@ Start here. Everything is Markdown in this folder; generated references are rebu
 - **Moderator:** MODERATOR_HANDBOOK -> ops/MODERATION -> INCIDENT_RESPONSE.
 - **Counsel:** legal/COUNSEL_BRIEF -> DATA_MAP -> engineering/DATA_RETENTION -> PRD_12.
 - **Investor/mentor demo:** PRD_00_MASTER -> PERSONAS_AND_JOURNEYS -> METRICS -> live app.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+| 1.1 | 2026-12-25 | documentation engineer | Indexed the new documents |

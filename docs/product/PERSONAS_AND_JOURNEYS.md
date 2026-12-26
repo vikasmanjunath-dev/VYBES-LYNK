@@ -1,5 +1,11 @@
 # Personas and user journeys
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: Who the users are and their key journeys\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 ## Personas
 
 ### P-A. Aarav, 2nd-year CSE (the connector)
@@ -79,3 +85,8 @@
 ### J8. Leaving
 1. Profile -> Download my data (JSON export) -> Delete account.
 2. All tables cascade; storage files are purged by the purge function; banned-user USN hash stays only for ban evasion control.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

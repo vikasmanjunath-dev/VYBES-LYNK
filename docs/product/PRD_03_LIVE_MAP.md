@@ -1,5 +1,11 @@
 # PRD 03: Live campus map and presence
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must the live map do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Route:** `/map` | **Migrations:** init, g1, g2 (set-based map), `live_timer`, `multi_campus` | **Tests:** p-series map differential tests, e2e `busyareas`, `perf`
 
 ## 1. Summary
@@ -41,3 +47,8 @@ A Leaflet map (MapTiler tiles) of the campus showing friends and, if permitted, 
 
 ## 6. Metrics
 Share of users who ever go live, median live session length, pins loaded per poll, map payload bytes.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

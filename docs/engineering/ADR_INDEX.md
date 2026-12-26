@@ -1,5 +1,11 @@
 # Architecture decision index
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Decision index (long form in `DECISIONS.md`)\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Source of truth for the reasoning: `DECISIONS.md` at the repository root. This index lists each decision with its status and where it is enforced.
 
 | ID | Decision | Rationale | Enforced in |
@@ -29,3 +35,8 @@ Add a new row whenever a decision changes behaviour users or moderators would no
 
 | ADR-21 | Moderator scope by one nullable campus column | No behaviour change with one campus; no campus column on content | `docs/design/ADMIN_SCOPE_PLAN.md` |
 | ADR-22 | Confession drafts are never stored on the device | Shared or borrowed phones | `FeedComposer.tsx` |
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

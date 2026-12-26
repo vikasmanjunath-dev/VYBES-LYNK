@@ -1,5 +1,11 @@
 # Performance and cost
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Budgets, techniques, cost drivers\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 > Size budget: `npm run size` counts initial JS gzipped (250 KB). The in-browser demo backend is its own `demo-*` chunk and is skipped, because production builds tree-shake it; at last measure the counted total was 208 KB.
 
 ## 1. Budgets
@@ -31,3 +37,8 @@ Supabase database size and egress, Storage egress for photos, Edge Function invo
 
 ## 6. Capacity assumptions (first campus)
 About 3,000 students, 40% weekly active, peak concurrency a few hundred; all within Supabase and Vercel entry tiers by design, but confirm with real usage after the first month.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

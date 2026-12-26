@@ -1,5 +1,11 @@
 # Deploy to production (D-03)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, operator, moderator   Answers: How is the app deployed?\
+Classification: internal\
+Source of truth: `scripts/ops/` and the service dashboards; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 One Supabase project is used for everything (owner decision 2026-11-11), so there is no staging database: a migration is proved
 locally (`npm run test:sql`, which includes the down scripts) before it touches live. No git is involved.
 
@@ -26,3 +32,8 @@ A manual, environment-protected `deploy.yml` was **not** added: it would need th
 ## Release log
 | Date | Commit / version | Migrations applied | Local checks | Live check | By |
 |---|---|---|---|---|---|
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

@@ -1,5 +1,11 @@
 # VYBES LYNK: Master Product Requirements Document
 
+Version: 1.1   Date: 2026-12-25   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: Vision, goals, scope, principles, risks, release strategy\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 | | |
 |---|---|
 | **Product** | VYBES LYNK, a campus social discovery platform |
@@ -7,7 +13,7 @@
 | **Owner** | Vikas Manjunath (product owner) |
 | **Launch campus** | DSATM, Udayapura, Bengaluru |
 | **Platform** | Mobile-first installable PWA, plus an Android shell (Capacitor 8, `com.vybeslynk.app`) |
-| **Version of this document** | 1.0 (November 2026, covers the product as built through update 172) |
+| **Version of this document** | 1.0 (November 2026, covers the product as built through update 177) |
 | **Status** | Built and tested in demo mode; real-backend rollout awaits owner actions (see section 14) |
 
 ## 1. Vision and problem
@@ -77,7 +83,7 @@ Shell navigation groups Circles, Team-ups, Events, Boards, Study and Feed behind
 
 ## 5. Scope delivered (as built)
 
-The product has 14 modules, 28 route entries, 42 migrations, 54 tables, 167 public RPCs and 77 private helpers (see `docs/reference/`). Tests: 659 unit and component, SQL suites p1-p34 (where present) plus g1-g3, and Playwright end-to-end suites across mobile and desktop in light and dark.
+The product has 14 modules. Current counts of routes, migrations, tables, server functions and tests are kept in [STATE](../STATE.md) and the [generated references](../reference/); every numbered requirement is listed in [REQUIREMENTS](../reference/REQUIREMENTS.md).
 
 Delivery history (feature IDs used in the build log):
 - Foundations: auth, profiles, requests, map, chat, moderation, privacy hardening (audit groups G1-G3).
@@ -164,8 +170,14 @@ See `ROADMAP_AND_BACKLOG.md` section "Owner decisions" and `docs/OWNER_ACTIONS.m
 `GLOSSARY.md`.
 
 ## 14. Owner actions before going live (summary)
-1. Apply migrations 20261124 to 20261218 on the live database (owner must say "apply it").
+1. Apply migrations 20261124 to 20261225 on the live database (owner must say "apply it").
 2. Set Supabase redirect `com.vybeslynk.app://auth-callback`, Google provider credentials, custom SMTP, Firebase (see `docs/ops/PUSH.md`).
 3. Add moderators via `private.admins`; restrict the MapTiler key; rotate the database password.
 4. Counsel review of privacy notice, terms, ID-photo flow, confession look-up and error logging; decide chat retention.
 5. Backups and restore drill on the hosted project.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+| 1.1 | 2026-12-25 | documentation engineer | Counts replaced by links; they had drifted |

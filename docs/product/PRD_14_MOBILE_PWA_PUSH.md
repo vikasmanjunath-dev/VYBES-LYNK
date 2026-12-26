@@ -1,5 +1,11 @@
 # PRD 14: Mobile app, PWA and push notifications
 
+Version: 1.1   Date: 2026-12-25   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must mobile, PWA and push do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Docs:** `docs/ops/MOBILE_APP.md`, `docs/ops/PUSH.md`, `docs/testing/ANDROID_MIDRANGE.md` | **Code:** `src/lib/native*.ts`, `push.ts`, `capacitor.config.ts`, `android/`
 
 ## 1. Summary
@@ -17,6 +23,7 @@ One codebase ships as an installable PWA and an Android app (Capacitor 8). Push 
 | MOB-6 | Performance: initial JS under 250 KB gzipped, mid-range Android profile run documented, images lazy and compressed. |
 | MOB-7 | Capacitor config can load the live site or bundled assets (`app:sync`); CSP generated for the shell. |
 | MOB-8 | Release checklist: keystore, Play Console listing, privacy form, data safety answers (see `MOBILE_APP.md`). |
+| MOB-9 | Signing out removes this phone's push token while the session is still valid; a failure never blocks sign-out. |
 
 ## 3. Owner setup (not yet done)
 Supabase redirect URL, Google provider, Firebase project and `google-services.json`, Edge Function secrets, Play Console account.
@@ -29,3 +36,9 @@ Supabase redirect URL, Google provider, Firebase project and `google-services.js
 
 ## 5. Unverified
 Real phones, the push Edge Function and Realtime against the real Supabase project have not been exercised in this environment; `docs/STAGING.md` covers the first real run.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+| 1.1 | 2026-12-25 | documentation engineer | Added MOB-9 |

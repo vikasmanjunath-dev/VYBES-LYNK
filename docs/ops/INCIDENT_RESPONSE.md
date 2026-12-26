@@ -1,5 +1,11 @@
 # Incident response (Doc-01)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, operator, moderator   Answers: What do we do during an incident?\
+Classification: internal\
+Source of truth: `scripts/ops/` and the service dashboards; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Short version of what to do; the situation table is in `RUNBOOK.md` 4. Contacts: `ONCALL.md`.
 
 ## Steps
@@ -16,3 +22,8 @@ Short version of what to do; the situation table is in `RUNBOOK.md` 4. Contacts:
 
 ## Do not
 Paste personal data, keys or the USN pepper into chat tools; "fix" production data by hand without a backup; delete logs.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

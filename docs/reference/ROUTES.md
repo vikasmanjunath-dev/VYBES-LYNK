@@ -34,4 +34,5 @@
 | `/u/:id` | PersonPage | logged in (app shell) |
 | `/chat/:id` | ChatPage | logged in (app shell) |
 | `/admin` | AdminPage | logged in (app shell) |
+| `/` | redirect | logged in (app shell) |
 | `*` | redirect | public |

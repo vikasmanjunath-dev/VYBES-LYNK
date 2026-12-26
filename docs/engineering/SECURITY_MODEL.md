@@ -1,5 +1,11 @@
 # Security model and threat analysis
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Controls, STRIDE, limitations\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 ## 1. Trust boundaries
 1. Browser/app (untrusted) -> Supabase API (anon key is public by design).
 2. Authenticated student -> data of other students (RLS and RPC rules).
@@ -53,3 +59,8 @@ SQL suites assert privileges and RLS (`remote_audit.sql` allow-list); mutation r
 
 ## 9. Moderator scope
 Elevation across campuses is blocked in SQL (`admin_can_user`/`admin_can`/`is_super_admin`), proven by `p31`-`p33`, with a guard against new unscoped checks. Built, not applied to live. The demo backend has one campus and does not model scope.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

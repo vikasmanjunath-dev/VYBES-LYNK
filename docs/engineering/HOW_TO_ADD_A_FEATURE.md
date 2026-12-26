@@ -1,5 +1,11 @@
 # How to add a feature (end-to-end checklist)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: End-to-end checklist and pitfalls\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Worked on the pattern used for #73-#79. Replace `thing` with your feature.
 
 > `npm run lint:sql` fails the build if a new migration lacks a rollback, a `set search_path`, the revoke/grant pair, RLS on a new table, or a leading index on each foreign-key column of a new table.
@@ -37,3 +43,8 @@ Unit, SQL, e2e (happy path, a refusal, axe light/dark, 360 px overflow), update 
 - Inline opacity left by `whileTap`: use explicit animate.
 - Tests creating users need an allowed e-mail domain; campus changes are `permission denied`.
 - Forgetting `\echo pNN OK` makes the harness skip the file silently.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

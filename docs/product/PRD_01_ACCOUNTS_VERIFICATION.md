@@ -1,5 +1,11 @@
 # PRD 01: Accounts, onboarding and verification
 
+Version: 1.1   Date: 2026-12-25   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must accounts and verification do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Routes:** `/signup` `/login` `/forgot-password` `/reset-password` `/onboarding` `/profile` | **Migrations:** init, g1, `verification`, `google_signin`, `allowed_emails`, `verification_id_photo` | **Tests:** p1-p5 (g1), verification suites, e2e `flow`, `verification`
 
 ## 1. Summary
@@ -21,7 +27,7 @@ Anonymous campus apps attract impersonation and abuse. A USN alone is self-decla
 | ACC-1 | Sign-up requires: college e-mail on the allow-list, full name, USN matching the configured regex (uppercased), password, 18+ confirmation, Terms acceptance checkbox. |
 | ACC-2 | The server (trigger) re-validates domain, USN pattern, age, terms and roster status. Failures show one generic message so the form cannot be used as an oracle (no USN or ban lookup for anonymous callers). |
 | ACC-3 | `usn_verification` mode is `roster` (default), `mailbox` or `self_declared`; in `self_declared`, year-1 accounts may sign up without a USN and add it later (`set_usn`). |
-| ACC-4 | Google sign-in is available for allowed domains (web redirect and native deep link `com.vybeslynk.app://auth-callback`). |
+| ACC-4 | Google sign-in is available for allowed domains (web redirect and native deep link `com.vybeslynk.app://auth-callback`, accepted only within 10 minutes of the app opening Google sign-in). |
 | ACC-5 | Password reset by e-mail link; confirmation e-mail required (Confirm email ON). |
 | ACC-6 | Onboarding collects photo (uploaded to the avatars bucket under `<prefix><uid>/<file>`), branch, course, year, age visibility, bio, interests (tags) and vibes. |
 | ACC-7 | Verification levels: `none` < `listed` (USN on roster) < `email` (confirmed college e-mail, automatic) ; `moderator` = approved by a moderator after ID photo. Level is computed server-side and read only through `verification_status()`. |
@@ -32,6 +38,8 @@ Anonymous campus apps attract impersonation and abuse. A USN alone is self-decla
 | ACC-12 | Deleting an account cascades all data; avatar and media files go to a purge queue processed by the `purge-storage` Edge Function. |
 | ACC-13 | Banned users cannot re-register: a keyed hash of their USN is kept in `private.banned_usn` with minimal report evidence. |
 | ACC-14 | Accounts are tied to one campus (`profiles.campus_id`, default `dsatm`), locked after creation. |
+| ACC-15 | First-years may sign up without a USN and add it later from Profile (once; it must be free). A refused verification shows the student the moderator's reason, if one was given. |
+| ACC-16 | Study year is 1 to 5, enforced by the form and by the database (migration 20261222). |
 
 ## 5. Rules and limits
 - 18+: CHECK constraints on age and the sign-up trigger. The real age is in the owner-only table; public age appears only while "Show my age" is on.
@@ -64,3 +72,9 @@ Sign-up completion rate, share verified at each level, median ID-review time, re
 ## 10. Open questions
 - Counsel review of the ID-photo flow and of keeping a USN hash after ban.
 - Whether to accept non-college e-mail with ID photo only (currently no).
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+| 1.1 | 2026-12-25 | documentation engineer | Added ACC-16 |

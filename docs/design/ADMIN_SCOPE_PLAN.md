@@ -1,5 +1,11 @@
 # Per-campus admin scope: plan (A-E built, not applied)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: How is admin power limited to one campus?\
+Classification: internal\
+Source of truth: a proposal; not a statement of what is built; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Needed before campus #2. Today `private.is_admin(u)` means "moderator of everything": campus isolation (`private.is_blocked_pair`) does not restrict admin functions.
 
 ## Model
@@ -43,3 +49,8 @@ No screen changes for one campus. The App errors section is left out when the se
 
 ## Not covered
 Per-campus USN pattern, roster and legal text (separate P1 item).
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

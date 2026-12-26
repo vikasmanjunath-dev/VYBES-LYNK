@@ -1,5 +1,11 @@
 # PRD 08: Boards, career boards and rides
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must boards and career do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Route:** `/boards` | **Migrations:** `p8_boards_reactions`, `board_kinds`, `board_depth`, `career_boards` | **Tests:** p8, p24, e2e `boards`
 
 ## 1. Summary
@@ -46,3 +52,8 @@ Counsel confirmation of ride wording and whether a ride-sharing disclaimer is ne
 
 ## Memory
 Board search and filters are remembered for the tab and cleared on log out.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

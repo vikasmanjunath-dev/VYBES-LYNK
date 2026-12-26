@@ -1,5 +1,11 @@
 # Front-end guide
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Folder map, patterns, styling\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 ## 1. Stack
 React 19, Vite, TypeScript (strict), Tailwind 3 with CSS-variable tokens (`src/index.css`, `tailwind.config.js`), React Router 6, framer-motion, Leaflet, lucide-react icons, supabase-js, Capacitor 8, Vitest, Playwright, axe.
 
@@ -60,3 +66,8 @@ Only `import.meta.env.VITE_*` through `src/config/*`; never read env directly in
 - `/` opens search; tapping the compact page title scrolls to the top.
 - Events, Circles, Team-ups and Boards remember their search and filters for the tab (cleared on log out).
 - The browser tab title counts waiting requests and unread messages.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

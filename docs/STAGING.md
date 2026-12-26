@@ -1,5 +1,11 @@
 # Staging run (T-01) - proves the real backend path
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: How is a staging environment set up?\
+Classification: internal\
+Source of truth: this document for its topic; the code wins on behaviour; counts in [STATE](STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 `T-01` stays **OPEN** until `npm run staging` has passed once against a real Supabase project. Everything else about the real path
 (supabase-js calls, error mapping, realtime channels, storage calls) is covered by mocked unit tests (`src/lib/api/supabaseApi.test.ts`)
 and the SQL test-suite; the live round trip (GoTrue sign-up, PostgREST, Realtime, Storage) can only be shown on a real project.
@@ -11,3 +17,8 @@ and the SQL test-suite; the live round trip (GoTrue sign-up, PostgREST, Realtime
 4. Local alternative with the Supabase CLI (`supabase start` uses `supabase/config.toml`): `supabase db reset` applies migrations + the demo seed.
 
 Evidence to paste into the tracker after a pass: the final `STAGING RUN PASSED` line and the Playwright list output.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

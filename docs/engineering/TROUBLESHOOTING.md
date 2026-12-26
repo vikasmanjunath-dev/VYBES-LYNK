@@ -1,5 +1,11 @@
 # Troubleshooting
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Symptom to fix table\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `Cannot find module '@capacitor/push-notifications'` during deploy | Dependencies not installed after unzipping an update | `npm install` (or `npm ci`), rerun deploy; keep your own `deploy.env` |
@@ -39,3 +45,8 @@ Remote grants audit: run `supabase/verify/remote_audit.sql` in the SQL editor.
 | `initdb: No such file` | set `PGBIN` to your PostgreSQL 16 `bin` |
 | Port 4173 already used | set `PW_PORT=4191` |
 | Playwright browser missing | set `PW_CHROME_PATH` to installed Chrome |
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

@@ -1,0 +1,10 @@
+# One regular expression per line. Credentials only; no real names here.
+# Run: grep -rlE -f <(grep -v "^#" docs/LEAK_TERMS.txt) docs *.md   (no output means clean)
+eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}
+sbp_[a-f0-9]{30,}
+sb_secret_[A-Za-z0-9_-]{20,}
+GOCSPX-[A-Za-z0-9_-]{20,}
+-----BEGIN [A-Z ]*PRIVATE KEY-----
+AKIA[0-9A-Z]{16}
+postgres(ql)?://[^:/ ]+:[^@<$\. ]{8,}@[a-z0-9.-]+
+\b[2-9][0-9]{3}\s[0-9]{4}\s[0-9]{4}\b

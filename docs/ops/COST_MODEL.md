@@ -1,5 +1,11 @@
 # Cost model at 1x / 5x / 10x (B-03)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, operator, moderator   Answers: What will running the app cost?\
+Classification: internal\
+Source of truth: `scripts/ops/` and the service dashboards; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **What is measured and what is not.** Payload sizes are measured (`docs/audit-evidence/perf-after.txt`, 3,000 students, 733 live). Usage (how many students, how long) and **all prices are not known** and are inputs you supply. This file contains **no prices**: take them from the vendors' current pricing pages for the plan you buy. Re-run with your numbers: `EGRESS_USD_PER_GB=<x> DB_RPC_USD_PER_MILLION=<y> node scripts/ops/cost-model.mjs`.
 
 ## Measured inputs
@@ -33,3 +39,8 @@ Half of students open the app on a day (`DAILY_ACTIVE_SHARE=0.5`), one hour of m
 
 ## Owner inputs
 Plan and unit prices (Supabase: compute, egress, storage, MAU; Vercel: bandwidth, function invocations if used; map tile provider: requests / month), expected enrolment and daily-active share, and a monthly budget at which you want an alert.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

@@ -1,5 +1,11 @@
 # Campus launch guide (DSATM): from today's state to a live pilot
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, operator, moderator   Answers: How is the campus launch run?\
+Classification: internal\
+Source of truth: `scripts/ops/` and the service dashboards; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Written 2026-11-11. Facts marked **[verified]** were checked against your hosted Supabase project; everything else is a step for you.
 No git or GitHub action is part of this guide. Companion docs: `OWNER_ACTIONS.md` (decisions only you can make), `RUNBOOK.md` (operations),
 `docs/ops/DEPLOY.md` (release steps), `docs/RELEASE_CHECKLIST.md` (gate list).
@@ -130,3 +136,8 @@ VITE_SAFETY_CONTACT_EMAIL=
 VITE_ALLOWED_EXTRA_EMAILS=allowed.user@example.com
 ```
 Supabase > Authentication > Providers > Email: turn **Secure email change** OFF so one link to the college address verifies a Gmail/Google account.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

@@ -1,5 +1,11 @@
 # Release configuration checklist (owner)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: What must be true before a release?\
+Classification: internal\
+Source of truth: this document for its topic; the code wins on behaviour; counts in [STATE](STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 A **real** production build (Supabase keys present, not demo) refuses to build, and the app refuses to start, until all of this is set
 (`src/config/releaseCheck.ts`, enforced by the `vl-release-guard` Vite plugin). Demo builds are exempt, but a Vercel *production* deploy without Supabase keys also fails.
 
@@ -12,6 +18,7 @@ A **real** production build (Supabase keys present, not demo) refuses to build, 
 | `VITE_OPERATOR_NAME`, `VITE_DATA_REGION`, `VITE_CONTACT_EMAIL`, `VITE_GRIEVANCE_OFFICER_NAME/EMAIL` | Vercel env | printed in the Privacy Policy |
 | `VITE_ERROR_REPORT_URL` (optional) | Vercel env + CSP | scrubbed client error reports; its host must be in the CSP; unset = off |
 | `VITE_RELEASE` (optional) | Vercel env | release id attached to error reports |
+| `VITE_E2E_FAULTS` | never set | browser-test failure switch; the build refuses it in real mode, and in any output folder other than `dist-e2e` |
 | `VITE_LEGAL_REVIEWED=true` | Vercel env | only after counsel signs off (removes the "pending counsel review" banner; not enforced) |
 
 Server side (Supabase SQL editor), once per project. Hosted project `xqsuwixrvujqpkrmuofq` was migrated, audited (`supabase/verify/remote_audit.sql`) and smoke-tested (`supabase/verify/remote_smoke.sql`) on 2026-11-11; the full walk-through is `docs/ops/CAMPUS_LAUNCH.md`:
@@ -33,7 +40,7 @@ Before every production deploy:
 - [ ] Mutation tests (`scripts/mutation/`) ran in the last week with no new survivor (CI schedule).
 
 ## Pending migrations, in apply order
-None of these is applied to the live database. Roll back newest first with the matching file in `supabase/rollbacks/`.
+None of these is applied to the live database (32 files, checked 2026-12-26). Apply with `bash scripts/ops/connect.sh --from=20261124000000`. Roll back newest first with the matching file in `supabase/rollbacks/`. Afterwards redeploy the `push` function and run `supabase/verify/remote_audit.sql`.
 
 1. `20261124000000_board_kinds.sql`
 2. `20261125000000_group_chat_safety.sql`
@@ -60,6 +67,14 @@ None of these is applied to the live database. Roll back newest first with the m
 23. `20261216000000_admin_scope_people.sql`
 24. `20261217000000_admin_scope_content.sql`
 25. `20261218000000_admin_scope_overrides.sql`
+26. `20261219000000_restricted_guards.sql`
+27. `20261220000000_feed_switch.sql` (feed starts off, D-108)
+28. `20261221000000_report_alert.sql`
+29. `20261222000000_year_limit.sql`
+30. `20261223000000_photo_report_only.sql`
+31. `20261224000000_export_complete.sql`
+32. `20261225000000_review_fixes.sql`
+33. `20261226000000_campus_isolation.sql` (map and confessions stay inside the campus)
 
 ## Added by Group 3 (owner items)
 - [ ] Choose the **chat retention period** with counsel (`chat_retention_days`; 365 is a proposal).
@@ -125,3 +140,8 @@ None of these is applied to the live database. Roll back newest first with the m
 
 ## Added by club announcements
 - [ ] Apply `20261210000000_club_announcements.sql` after the earlier pending migrations (20261124 onward); rollback `supabase/rollbacks/20261210000000_club_announcements.down.sql`. Notices are moderator-governed UI text: they are screened for links/handles/phones, expire after 14 days, and are covered by the circle moderation SLA in `docs/ops/MODERATION.md`.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

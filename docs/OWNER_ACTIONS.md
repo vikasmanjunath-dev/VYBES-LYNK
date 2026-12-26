@@ -1,6 +1,12 @@
 # VYBES LYNK - what only you (or counsel / the college) can do
 
-**Start here:** `docs/ops/CAMPUS_LAUNCH.md` is the step-by-step launch guide. The hosted project was migrated, audited and smoke-tested up to 20261123 (2026-11-11). **Migrations 20261124 to 20261218 are not applied**: say "apply it" (order in `docs/RELEASE_CHECKLIST.md`). The list below is what is left.
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: What must the owner do that no one else can?\
+Classification: internal\
+Source of truth: this document for its topic; the code wins on behaviour; counts in [STATE](STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
+**Start here:** `docs/ops/CAMPUS_LAUNCH.md` is the step-by-step launch guide. The hosted project was migrated, audited and smoke-tested up to 20261123 (2026-11-11). **Migrations 20261124 to 20261226 (33 files) are not applied**: say "apply it" (order in `docs/RELEASE_CHECKLIST.md`). The list below is what is left.
 0. **Before M1, run `bash scripts/ops/preflight.sh`** (read-only: checks pg 17 tools, deploy.env keys, a production build, Vercel link; never prints a value). Then **rotate the database password** that was pasted into a chat, and confirm which project is staging and which is production.
 
 **Blockers (nothing launches without these)**
@@ -37,3 +43,15 @@
 20. Chat photo sharing: decide whether to build at all (moderation burden, storage cost, legal duties); recommended after the closed pilot. [P9]
 21. Multi-campus: say if and when a second college is planned; the recommended first step is a second deployment with its own config. [P9]
 22. Boards (P8): counsel to confirm the ride-share safety wording and the mentor year-3 rule; add Admin > Boards to the moderators' routine. [P8]
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+
+## Added 2026-12-25
+1. Apply with `bash scripts/ops/connect.sh --from=20261124000000` (never without `--from` on the live project).
+2. The anonymous feed stays off; opening it is one SQL line in `RUNBOOK.md` section 8.
+3. Each Monday of the pilot: `bash scripts/ops/kr-snapshot.sh`.
+4. After applying: redeploy the `push` Edge Function (20261221 report alert, BUG-16), then run `supabase/verify/remote_audit.sql`.
+5. Report alerts reach a moderator's phone only after push is set up (T-134). Until then, check the moderator area daily.

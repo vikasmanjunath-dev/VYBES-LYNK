@@ -1,5 +1,11 @@
 # Decision needed: students under 18 (P-04)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, counsel   Answers: May people under 18 use the app?\
+Classification: confidential\
+Source of truth: the data handling in the code, pending counsel advice; not legal advice; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Status: OPEN. Nothing below is implemented. The app currently allows 18+ only (self-declared age >= 18, enforced in the sign-up trigger).**
 This is a decision for you and counsel, not a code task. Referenced from the Privacy Policy text (`LegalPage`) and `COUNSEL_BRIEF.md` item 4.
 
@@ -24,3 +30,8 @@ Keep **A** for launch and add **B** if the college can supply a reliable record 
 1. A, B, C or D.
 2. If B: what record the college can provide (date of birth? admission list with age?) and who owns it.
 3. Counsel's reading of the DPDP position above, and of any exemption for educational institutions.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

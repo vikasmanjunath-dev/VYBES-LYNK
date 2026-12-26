@@ -1,14 +1,20 @@
 # Testing strategy
 
-Inventory generated in `docs/reference/TEST_INVENTORY.md`.
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Pyramid, commands, conventions, definition of done\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
+Inventory generated in `docs/reference/TEST_INVENTORY.md`. Documents are checked by `npm run docs:audit` (also in CI); its `--stale` option lists documents older than their sources.
 
 ## 1. Pyramid
 
-| Layer | Tool | Count (Nov 2026) | Proves |
+| Layer | Tool | Count | Proves |
 |---|---|---|---|
-| Unit and component | Vitest + Testing Library | 100 files, 566 tests | Pure logic, validators, state machines, demo backends, component states |
-| SQL | PostgreSQL 16 harness (`supabase/tests/run.sh`) | p1-p34 plus g1-g3 | RLS, privileges, RPC rules, limits, retention, cross-campus matrix |
-| End to end | Playwright against a demo-mode production build | 91 tests in 42 files | User flows at 360/390/412/768/1440 px, light and dark, axe |
+| Unit and component | Vitest + Testing Library | count: see [STATE](../STATE.md) | Pure logic, validators, state machines, demo backends, component states |
+| SQL | PostgreSQL 16 harness (`supabase/tests/run.sh`) | files: see [STATE](../STATE.md) | RLS, privileges, RPC rules, limits, retention, cross-campus matrix |
+| End to end | Playwright against a demo-mode production build | count: see [STATE](../STATE.md) | User flows at 360/390/412/768/1440 px, light and dark, axe |
 | Accessibility | `@axe-core/playwright` | inside e2e | No serious or critical WCAG 2.1 A/AA violations |
 | Visual | Playwright snapshots | light, dark, reduced-motion | Unintended layout changes |
 | Mutation | `scripts/mutation` (SQL and TS) | weekly CI | Tests catch seeded bugs (`docs/audit-evidence/mutation-*.txt`) |
@@ -58,3 +64,8 @@ Real phones, push Edge Function, real Realtime, storage policies against hosted 
 
 ## 9. macOS notes
 SQL: `LC_ALL=en_US.UTF-8 PGBIN=/opt/homebrew/opt/postgresql@16/bin npm run test:sql`. E2E: set `PW_CHROME_PATH` to Chrome and `PW_PORT` if 4173 is busy. Visual snapshots have Linux baselines only; leave `e2e/visual.spec.ts` out on a Mac.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

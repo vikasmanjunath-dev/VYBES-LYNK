@@ -32,6 +32,7 @@ The server raises these as `raise exception using message = '<code>'`; the clien
 | `invalid_usn` | That USN doesn't look right for this college. |
 | `email_domain_not_allowed` | Please use your college email address. |
 | `account_restricted` | Your account is restricted right now. |
+| `feed_off` | The feed is not open yet. |
 | `not_connected` | You can only chat with people you are connected to. |
 | `invalid_message` | Messages must be 1-1000 characters. |
 | `forbidden` | You don't have permission to do that. |

@@ -1,5 +1,11 @@
 # PRD 13: Multi-campus model, error monitoring and insights
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must multi-campus and monitoring do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Route:** `/admin` (Insights) | **Migrations:** `multi_campus`, `monitoring` | **Tests:** p25, p26, e2e `study` (monitoring), `demoMonitor.test.ts`
 
 ## A. Multi-campus data model
@@ -45,3 +51,8 @@ Per-campus moderators and admin scope (moderators are global), per-campus USN re
 
 ## Admin scope (built, not applied)
 `private.admins.campus_id`: null = super admin. Roster import and app errors are super admin only; insights count the moderator's campus. Still needed for campus #2: USN pattern, roster, legal text.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

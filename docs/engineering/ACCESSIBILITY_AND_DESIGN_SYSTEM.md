@@ -1,5 +1,11 @@
 # Accessibility and design system
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: builder, reviewer   Answers: Tokens, components, a11y rules\
+Classification: internal\
+Source of truth: the code, migrations and config it describes; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 ## 1. Design principles
 Apple-style clarity: large titles, generous spacing, glass headers, restrained colour, system font stack (no web fonts), tactile motion that respects reduced motion.
 
@@ -34,3 +40,8 @@ No external screen-reader user testing yet; no RTL layout; no UI translation.
 
 ## Text size
 The Appearance setting scales `html` font-size (100 / 112.5 / 125 %). Use `rem` for every size, never `px`, or the control will not reach it; `e2e/textsize.spec.ts` fails on any horizontal overflow at 360 px.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

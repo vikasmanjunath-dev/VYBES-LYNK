@@ -1,5 +1,11 @@
 # PRD 06: Team-ups, study rooms, timetable overlap and mentor matches
 
+Version: 1.1   Date: 2026-12-25   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must team-ups and study do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Routes:** `/teamups` `/teamups/:id` `/study` | **Migrations:** `p3_teamups`, `study_timetable_mentor`, `p8_boards_reactions` (mentor rule) | **Tests:** p3, p23, e2e `teamups`, `study`
 
 ## 1. Summary
@@ -24,6 +30,7 @@ Four tools for working together: "looking for N people" posts, shared-timer stud
 | STU-2 | Timer is derived from `started_at` plus focus and break minutes; every phone computes the same phase (no per-tick writes). |
 | STU-3 | Limits: one open room per host (`room_limit`), 6 creates per day, join throttle 30, max 12 members (`room_full`), accounts older than 24 h (`too_new`). |
 | STU-4 | Member list shows name, branch and year with link to profile; host can close the room. Rooms deleted a day after they end. |
+| STU-5 | "Free right now": during campus hours the dashboard lists up to 3 accepted connections who share their timetable and have no class for at least 20 more minutes, with a prefilled opener. No list is shown if the viewer has no timetable. Client only. |
 
 ## 4. Timetable overlap
 
@@ -59,3 +66,9 @@ Rooms started per week, average members per room, share of connections using ove
 
 ## Phase alert
 While a room is open on screen, a change between focus and break shows a message and vibrates the phone where supported. Nothing is sent or stored.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+| 1.1 | 2026-12-25 | documentation engineer | Added STU-5 |

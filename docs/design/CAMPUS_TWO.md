@@ -1,4 +1,11 @@
 # T-124: per-campus USN, roster and legal text (design, not built)
+
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, builder   Answers: What is needed to add a second campus?\
+Classification: internal\
+Source of truth: a proposal; not a statement of what is built; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 Status: draft for owner approval. Build only after the first campus launches (T-123).
 
 ## Already per campus [F]
@@ -34,3 +41,8 @@ Status: draft for owner approval. Build only after the first campus launches (T-
 
 ## Done when
 Two campuses in the local test database: each accepts only its own USN pattern and roster, an unlisted domain is refused, each sees its own contacts, and the rollback restores today's behaviour.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

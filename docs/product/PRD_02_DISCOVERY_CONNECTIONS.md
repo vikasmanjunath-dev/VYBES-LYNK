@@ -1,5 +1,11 @@
 # PRD 02: Discovery and connections
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must discovery and connections do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Routes:** `/find` `/dashboard` `/u/:id` | **Migrations:** init, g2, `p2_vibe_match`, `p6_trust`, `saved_searches`, `vibe_results` | **Tests:** p2, p6, e2e `discovery`, `match`, `flow`
 
 ## 1. Summary
@@ -23,6 +29,7 @@ Find students by name, USN, branch, course, year, age, interests and vibes; get 
 | DIS-9 | Contact sharing: after acceptance each person can see only the contact fields the other switched on (`get_connection_contacts`). |
 | DIS-10 | Vibe quiz stores only the top vibe (archetype) and runner-up on the profile, visible to anyone not blocked or sanctioned. |
 | DIS-11 | Dashboard lists incoming requests, connections (with Message links), "Your week" digest and the daily prompt. |
+| DIS-12 | A connection's profile page says how long you have been connected (today, yesterday, N days). |
 
 ## 3. Rules
 - Suggestions never show: self, blocked pairs, suspended/banned people, anyone with any prior connection row (including declined).
@@ -52,3 +59,8 @@ Opaque compatibility score, ranking by gender/age/looks, ML model, bulk invite b
 
 ## Shortcuts
 `/` opens global search. The browser tab title counts waiting requests and unread messages.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

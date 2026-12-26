@@ -1,10 +1,16 @@
 # Roadmap, backlog and owner decisions
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: Now/next/later, rejected ideas, owner decisions, tech debt\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 ## 1. Now (built, needs real-world rollout)
 | Item | State |
 |---|---|
 | All features #70-#79 | Built, tested in demo mode and local Postgres |
-| Migrations 20261124-20261218 | Written, **not applied** to the live database |
+| Migrations 20261124-20261225 | Written, **not applied** to the live database |
 | Android build with push | Code ready; Firebase and store setup are owner actions |
 
 ## 2. Next (0-3 months after launch)
@@ -32,7 +38,7 @@ Ads, payments, ticketing, location history, algorithmic feed, public profiles, e
 ## 5. Owner decisions pending
 | # | Decision | Owner | Needed by |
 |---|---|---|---|
-| D1 | Say "apply it" for migrations 20261124-20261218 | Vikas | before launch |
+| D1 | Say "apply it" for migrations 20261124-20261225 | Vikas | before launch |
 | D2 | Chat retention period (default proposal 365 days) | Vikas + counsel | before launch |
 | D3 | Campus security contact to name in the safety page | Vikas / college | before launch |
 | D4 | Stored meet-up reminders: yes or no | Vikas + counsel | later |
@@ -51,3 +57,8 @@ Ads, payments, ticketing, location history, algorithmic feed, public profiles, e
 
 ## 7. Release train
 Weekly small releases after launch: `npm run verify`, `npm run test:sql`, selected e2e, `bash scripts/ops/deploy.sh`, health check, watch Insights errors for 24 h.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

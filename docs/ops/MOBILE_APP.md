@@ -1,5 +1,11 @@
 # VYBES LYNK as a real Android / iOS app
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, operator, moderator   Answers: How is the Android app built and shipped?\
+Classification: internal\
+Source of truth: `scripts/ops/` and the service dashboards; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 The app is the same React code in a native shell (Capacitor): every feature, the same Supabase backend, one codebase. Updating the website does not update installed apps; ship a new build for that (or keep UI changes small and rebuild monthly).
 
 ## Accounts you need
@@ -28,3 +34,8 @@ Dashboard > Authentication > URL Configuration > Redirect URLs: add `com.vybesly
 - Same: all screens, chat, map, boards, circles, events, verification, moderation.
 - Differs: Google sign-in uses the system browser; e-mail links (confirm / reset) open the website, then the person returns to the app.
 - Not included yet: push notifications while the app is closed (needs Firebase Cloud Messaging / APNs keys and a server job). The Inbox and in-app alerts work while the app is open.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

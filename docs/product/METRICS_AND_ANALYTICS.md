@@ -1,5 +1,11 @@
 # Metrics and analytics plan
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: North-star, funnel, KPI dictionary\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Principle:** measure from data the product already holds; collect no third-party analytics. Aggregates only, shown to admins in Insights (`admin_insights`). Any new metric must not add personal tracking.
 
 ## North-star
@@ -39,3 +45,8 @@ No A/B framework. Changes are small and reversible; compare before and after wee
 
 ## Data quality
 All numbers come from SQL aggregates; `admin_insights` is tested in p26; client errors are scrubbed and capped at 20 reports/hour per user.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

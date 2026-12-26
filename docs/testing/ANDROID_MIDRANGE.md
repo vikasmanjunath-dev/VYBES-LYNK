@@ -1,5 +1,11 @@
 # Mid-range Android test (T-04)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: tester, owner   Answers: How is a mid-range Android phone tested?\
+Classification: internal\
+Source of truth: recorded test runs; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Status: a throttled-emulation script exists; a real device run is an owner action. Nothing here proves real-phone performance until the device table is filled.**
 
 ## 1. Emulated (script, runs anywhere Chrome runs)
@@ -19,3 +25,8 @@ Device: a phone you consider typical for your students (record model, Android an
 | Slow network | Chrome devtools remote debug, throttle | usable, errors readable | |
 
 Chrome remote debugging (`chrome://inspect`) gives the Performance panel from the real phone. Fill the table, attach screenshots, and update the tracker row T-04 from OWNER ACTION to FIXED only with those results.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

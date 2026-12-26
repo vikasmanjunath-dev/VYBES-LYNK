@@ -1,5 +1,11 @@
 # Push notifications (phone app)
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, operator, moderator   Answers: How is push set up and tested?\
+Classification: internal\
+Source of truth: `scripts/ops/` and the service dashboards; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 What exists: the database queues a notification for a new 1:1 message or connection request (never the message text), the app registers
 the phone's token after login, and the `push` Edge Function sends the queue through Firebase Cloud Messaging (FCM).
 What you must do once (about 30 minutes). Nothing here is verified until you deploy it.
@@ -30,3 +36,8 @@ Firebase Messaging pod and the AppDelegate lines), upload your Apple APNs key in
 
 ## Privacy
 Only the sender's name and "Sent you a message" / "Wants to connect with you" are sent. Tokens are removed when FCM reports them dead, after 90 days unused, and on account deletion; they are included in the data export.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

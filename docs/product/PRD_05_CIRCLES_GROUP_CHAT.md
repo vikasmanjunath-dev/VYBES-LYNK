@@ -1,5 +1,11 @@
 # PRD 05: Circles and group chat
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must circles and group chat do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Routes:** `/circles` `/circles/:id` | **Migrations:** `p1_circles`, `group_chat_safety`, `group_chat_depth`, `event_depth` (official clubs) | **Tests:** p1, group chat SQL, e2e `circles`, `groupchat`
 
 ## 1. Summary
@@ -48,3 +54,8 @@ Public discovery by location, invites by phone, free-text topics.
 
 ## Unread line
 Opening a group chat shows a "New messages" line above the unread messages (from the unread count) and, when scrolled up, a Jump to latest button. Client-only.
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

@@ -1,5 +1,11 @@
 # PRD 04: One-to-one chat, photos, reactions and meet-up safety share
 
+Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Owner: product owner   Reader: owner, product, mentor   Answers: What must chat do?\
+Classification: internal\
+Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
+Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+
 **Routes:** `/chat/:id` `/inbox` | **Migrations:** init, g3, `p8_boards_reactions` (reactions), `photo_messages` | **Tests:** chat SQL, e2e `flow`, `meetup`
 
 ## 1. Summary
@@ -49,3 +55,8 @@ Chat retention period; counsel view on naming the other student in the note; cam
 
 ## Languages
 Chat screens are in EN/HI/KN [native review needed].
+
+## Document control
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |

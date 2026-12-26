@@ -46,3 +46,11 @@
 | 40 | `20261216000000_admin_scope_people.sql` | Per-campus admin scope, part B: reports, appeals and verification are limited to the moderator's campus. Signatures unchanged. | - | 9 | yes |
 | 41 | `20261217000000_admin_scope_content.sql` | Per-campus admin scope, part C: content queues are limited to the moderator's campus (author, owner or host; reporter too). | - | 16 | yes |
 | 42 | `20261218000000_admin_scope_overrides.sql` | Per-campus admin scope, parts D and E. D: a moderator's override on content and media applies only to their own campus. | - | 8 | yes |
+| 43 | `20261219000000_restricted_guards.sql` | Suspended, banned and not-yet-onboarded accounts could still read chats and chat photos and run host actions (T-133). | - | 14 | yes |
+| 44 | `20261220000000_feed_switch.sql` | The anonymous feed is off until the owner turns it on (D-108): | - | 5 | yes |
+| 45 | `20261221000000_report_alert.sql` | Moderators get a push when a person is reported (KR3.1). No names or reason in the message. | - | 1 | yes |
+| 46 | `20261222000000_year_limit.sql` | The app offers study years 1 to 5; the database still accepted 6 (F-04). | - | 1 | yes |
+| 47 | `20261223000000_photo_report_only.sql` | US-CHT-1: a moderator may open a chat photo only to judge a report. Until now any moderator in scope could open any | - | 1 | yes |
+| 48 | `20261224000000_export_complete.sql` | "Download my data" left out feed hearts, feed reports you filed, study rooms and circles you were removed from. | - | 1 | yes |
+| 49 | `20261225000000_review_fixes.sql` | Fixes from the review of 20261219-24: reads a suspended account still had, reported photos lost on block and not visible | `private.report_photos` | 13 | yes |
+| 50 | `20261226000000_campus_isolation.sql` | P1 privacy (D-109): two listings ignored the campus boundary that private.is_blocked_pair() enforces everywhere else. | - | 2 | yes |
