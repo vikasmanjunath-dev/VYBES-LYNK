@@ -4,7 +4,7 @@ export type ErrorCode =
   | 'not_authenticated' | 'self_request' | 'unavailable' | 'already_connected' | 'already_pending'
   | 'incoming_pending' | 'cooldown' | 'rate_limited' | 'not_found' | 'invalid_transition'
   | 'consent_required' | 'invalid_location' | 'usn_taken' | 'invalid_usn' | 'email_domain_not_allowed'
-  | 'account_restricted' | 'not_connected' | 'invalid_message' | 'forbidden' | 'invalid_action' | 'terms_required'
+  | 'account_restricted' | 'not_connected' | 'invalid_message' | 'forbidden' | 'invalid_action' | 'feed_off' | 'terms_required'
   | 'invalid_board_post' | 'board_limit' | 'mentor_year' | 'invalid_event' | 'event_limit' | 'event_full' | 'invalid_code' | 'checkin_closed' | 'invalid_teamup' | 'teamup_limit' | 'team_full' | 'already_applied' | 'too_many_pending' | 'expired' | 'invalid_circle' | 'name_taken' | 'circle_limit' | 'circle_full' | 'circle_banned' | 'not_official' | 'already_reported' | 'invalid_report' | 'signup_not_allowed' | 'usn_not_verified' | 'invalid_avatar' | 'invalid_credentials' | 'email_not_confirmed' | 'email_taken' | 'weak_password' | 'already_verified' | 'already_has_usn' | 'invalid_request' | 'too_new' | 'contact_info' | 'already_voted' | 'scam_risk' | 'verify_first' | 'room_limit' | 'room_full' | 'already_onboarded' | 'invalid_name' | 'invalid_age' | 'invalid_year' | 'invalid_profile' | 'network' | 'unknown';
 
 export class ApiError extends Error {
@@ -43,6 +43,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   invalid_usn: "That USN doesn't look right for this college.",
   email_domain_not_allowed: 'Please use your college email address.',
   account_restricted: 'Your account is restricted right now.',
+  feed_off: 'The feed is not open yet.',
   not_connected: 'You can only chat with people you are connected to.',
   invalid_message: 'Messages must be 1-1000 characters.',
   forbidden: "You don't have permission to do that.",
@@ -86,7 +87,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   unknown: 'Something went wrong. Please try again.',
 };
 
-const KNOWN = new Set<string>(Object.keys(MESSAGES));
+export const ERROR_CODES = Object.keys(MESSAGES) as ErrorCode[];
+const KNOWN = new Set<string>(ERROR_CODES);
 
 /** Turns anything thrown (ApiError, Supabase error, fetch failure) into an ApiError. */
 export function toApiError(e: unknown): ApiError {
@@ -111,16 +113,16 @@ export function friendlyMessage(e: unknown): string {
   const err = toApiError(e);
   if (err.message === 'signup_rejected') {
     // GoTrue hides the real reason; one generic message so sign-up cannot be used to probe which USNs exist or are banned.
-    return "We couldn't create your account. Check that you used your college email and your own USN. If you think this is a mistake, contact the address in the Privacy Policy.";
+    return inLanguage('signup_rejected', "We couldn't create your account. Check that you used your college email and your own USN. If you think this is a mistake, contact the address in the Privacy Policy.");
   }
-  return inLanguage(err.code);
+  return inLanguage(err.code, MESSAGES[err.code]);
 }
 
-/** The most common messages exist in Hindi and Kannada; the rest stay English. */
-function inLanguage(code: ErrorCode): string {
+/** Every code has a Hindi and Kannada message; the English one is the fallback until that dictionary has loaded. */
+function inLanguage(code: ErrorCode | 'signup_rejected', english: string): string {
   const lang = getLang();
-  if (lang === 'en') return MESSAGES[code];
+  if (lang === 'en') return english;
   const key = `err.${code}` as Key;
   const text = translate(lang, key);
-  return !text || text === key ? MESSAGES[code] : text;
+  return !text || text === key ? english : text;
 }
