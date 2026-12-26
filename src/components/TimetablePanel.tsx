@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
-import { DAYS, fmtRange, fromInput, MAX_SLOTS, sortSlots, validSlot } from '../lib/timetable';
+import { dayName, DAYS, fmtRange, fromInput, MAX_SLOTS, sortSlots, validSlot } from '../lib/timetable';
 import type { FreeWindow, TimetableSlot } from '../lib/types';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
@@ -51,7 +51,7 @@ function Overlap({ connections }: { connections: Person[] }) {
           <p className="mb-1 text-sm font-semibold">{tr('tt.together').replace('{name}', person.full_name)}</p>
           {res.length === 0 ? <p className="text-sm text-muted">{tr('tt.noFree')}</p> : (
             <ul className="space-y-0.5 text-[0.9375rem]">
-              {res.map((w, i) => <li key={i}><span className="font-semibold">{DAYS[w.day]}</span> {fmtRange(w)}</li>)}
+              {res.map((w, i) => <li key={i}><span className="font-semibold">{dayName(w.day)}</span> {fmtRange(w)}</li>)}
             </ul>
           )}
           <p className="mt-2 text-[0.75rem] text-muted">{tr('tt.onlyFree')}</p>
@@ -109,14 +109,14 @@ export function TimetablePanel() {
           <ul className="space-y-1" data-testid="slot-list">
             {slots.map((s, i) => (
               <li key={`${s.day}-${s.start}-${i}`} className="flex items-center gap-2 text-[0.9375rem]">
-                <span className="w-10 font-semibold">{DAYS[s.day]}</span><span className="flex-1">{fmtRange(s)}</span>
-                <Button variant="ghost" size="sm" aria-label={tr('tt.remove').replace('{slot}', `${DAYS[s.day]} ${fmtRange(s)}`)} icon={<Trash2 className="h-4 w-4" aria-hidden />} onClick={() => setSlots(slots.filter((_, j) => j !== i))} />
+                <span className="w-10 font-semibold">{dayName(s.day)}</span><span className="flex-1">{fmtRange(s)}</span>
+                <Button variant="ghost" size="sm" aria-label={tr('tt.remove').replace('{slot}', `${dayName(s.day)} ${fmtRange(s)}`)} icon={<Trash2 className="h-4 w-4" aria-hidden />} onClick={() => setSlots(slots.filter((_, j) => j !== i))} />
               </li>
             ))}
           </ul>
         )}
         <div className="flex flex-wrap items-end gap-2">
-          <div className="w-24"><SelectField label={tr('tt.day')} value={day} onChange={(e) => setDay(e.target.value)}>{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</SelectField></div>
+          <div className="w-24"><SelectField label={tr('tt.day')} value={day} onChange={(e) => setDay(e.target.value)}>{DAYS.map((d, i) => <option key={d} value={i}>{dayName(i)}</option>)}</SelectField></div>
           <label className="text-sm font-semibold">{tr('tt.from')}<input type="time" step={300} className="input mt-1 block h-11 w-[7.5rem]" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
           <label className="text-sm font-semibold">{tr('tt.to')}<input type="time" step={300} className="input mt-1 block h-11 w-[7.5rem]" value={to} onChange={(e) => setTo(e.target.value)} /></label>
           <Button size="sm" variant="secondary" disabled={!draftOk || slots.length >= MAX_SLOTS} icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setSlots(sortSlots([...slots, draft]))}>{tr('tt.add')}</Button>

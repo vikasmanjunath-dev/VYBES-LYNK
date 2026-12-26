@@ -15,6 +15,7 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - Long-press the installed app icon for Find, Map and Events. Shared links show a title, text and picture.
 - A link opened while signed out survives moving between the log-in and sign-up screens.
 - A language, theme or text-size change in one tab applies in the others.
+- The timetable shows days and times in Hindi and Kannada.
 ### Added
 - The dashboard moderator card follows the chosen language (Hindi/Kannada words load only when needed).
 - Moderator screens in Hindi and Kannada (not yet checked by a native speaker). ID-photo consent lines stay English (D-105).

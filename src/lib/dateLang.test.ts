@@ -5,6 +5,7 @@ import { dayHeading } from './calendar';
 import { dayMark } from './dayLabel';
 import { resetLangCache } from './i18n';
 import { deviceLocale } from './badgeText';
+import { dayName, fmtRange } from './timetable';
 
 const use = (l: string) => { localStorage.setItem('vl-lang', l); resetLangCache(); };
 afterEach(() => { localStorage.clear(); resetLangCache(); });
@@ -23,5 +24,19 @@ describe('dates follow the app language', () => {
     expect(dayMark(OLD, undefined, { today: 't', yesterday: 'y' }, NOW)).toMatch(script);
     expect(agoText(OLD, NOW.getTime())).toMatch(script);
     expect(rideTime(OLD)).toMatch(script);
+  });
+});
+
+describe('the timetable follows the app language', () => {
+  it('keeps the English wording', () => {
+    use('en');
+    expect(dayName(0)).toBe('Mon'); expect(dayName(6)).toBe('Sun');
+    expect(fmtRange({ start: 540, end: 750 })).toBe('9:00 AM to 12:30 PM');
+  });
+  it.each([['kn', KANNADA], ['hi', HINDI]] as const)('writes days and times in %s', (lang, script) => {
+    use(lang);
+    expect(dayName(0)).toMatch(script);
+    expect(fmtRange({ start: 540, end: 750 })).not.toContain(' to ');
+    expect(fmtRange({ start: 540, end: 750 })).toContain('–');
   });
 });

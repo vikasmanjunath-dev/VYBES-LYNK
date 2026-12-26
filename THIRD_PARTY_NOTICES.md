@@ -17,13 +17,13 @@ Map tiles are supplied by the tile provider configured for the deployment; their
 | @capacitor/splash-screen | 8.0.2 | MIT | https://github.com/ionic-team/capacitor-plugins |
 | @capacitor/status-bar | 8.0.4 | MIT | https://github.com/ionic-team/capacitor-plugins |
 | @fontsource-variable/inter | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files |
-| @supabase/auth-js | 2.119.0 | MIT | https://github.com/supabase/supabase-js |
-| @supabase/functions-js | 2.119.0 | MIT | https://github.com/supabase/supabase-js |
+| @supabase/auth-js | 2.121.0 | MIT | https://github.com/supabase/supabase-js |
+| @supabase/functions-js | 2.121.0 | MIT | https://github.com/supabase/supabase-js |
 | @supabase/phoenix | 0.4.5 | MIT | git://github.com/supabase/phoenix |
-| @supabase/postgrest-js | 2.119.0 | MIT | https://github.com/supabase/supabase-js |
-| @supabase/realtime-js | 2.119.0 | MIT | https://github.com/supabase/supabase-js |
-| @supabase/storage-js | 2.119.0 | MIT | https://github.com/supabase/supabase-js |
-| @supabase/supabase-js | 2.119.0 | MIT | https://github.com/supabase/supabase-js |
+| @supabase/postgrest-js | 2.121.0 | MIT | https://github.com/supabase/supabase-js |
+| @supabase/realtime-js | 2.121.0 | MIT | https://github.com/supabase/supabase-js |
+| @supabase/storage-js | 2.121.0 | MIT | https://github.com/supabase/supabase-js |
+| @supabase/supabase-js | 2.121.0 | MIT | https://github.com/supabase/supabase-js |
 | clsx | 2.1.1 | MIT | lukeed/clsx |
 | cookie | 1.1.1 | MIT | jshttp/cookie |
 | framer-motion | 14.12.0 | MIT | https://github.com/motiondivision/motion/ |
@@ -36,8 +36,8 @@ Map tiles are supplied by the tile provider configured for the deployment; their
 | qrcode-generator | 2.0.4 | MIT | https://github.com/kazuhikoarase/qrcode-generator |
 | react | 19.3.1 | MIT | https://github.com/react/react |
 | react-dom | 19.3.1 | MIT | https://github.com/react/react |
-| react-router | 7.18.5 | MIT | https://github.com/remix-run/react-router |
-| react-router-dom | 7.18.5 | MIT | https://github.com/remix-run/react-router |
+| react-router | 7.18.8 | MIT | https://github.com/remix-run/react-router |
+| react-router-dom | 7.18.8 | MIT | https://github.com/remix-run/react-router |
 | scheduler | 0.28.0 | MIT | https://github.com/react/react |
 | set-cookie-parser | 2.7.3 | MIT | nfriedly/set-cookie-parser |
 | tslib | 2.8.1 | 0BSD | https://github.com/Microsoft/tslib |
@@ -394,7 +394,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-## @supabase/auth-js 2.119.0
+## @supabase/auth-js 2.121.0
 
 Licence: MIT
 
@@ -422,7 +422,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @supabase/functions-js 2.119.0
+## @supabase/functions-js 2.121.0
 
 Licence: MIT
 
@@ -479,7 +479,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## @supabase/postgrest-js 2.119.0
+## @supabase/postgrest-js 2.121.0
 
 Licence: MIT
 
@@ -507,7 +507,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @supabase/realtime-js 2.119.0
+## @supabase/realtime-js 2.121.0
 
 Licence: MIT
 
@@ -535,7 +535,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @supabase/storage-js 2.119.0
+## @supabase/storage-js 2.121.0
 
 Licence: MIT
 
@@ -563,7 +563,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @supabase/supabase-js 2.119.0
+## @supabase/supabase-js 2.121.0
 
 Licence: MIT
 
@@ -907,7 +907,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## react-router 7.18.5
+## react-router 7.18.8
 
 Licence: MIT
 
@@ -937,7 +937,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## react-router-dom 7.18.5
+## react-router-dom 7.18.8
 
 Licence: MIT
 

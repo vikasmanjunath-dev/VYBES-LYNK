@@ -1,3 +1,4 @@
+import { deviceLocale } from './badgeText';
 import type { FreeWindow, TimetableSlot } from './types';
 
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -5,11 +6,18 @@ export const MIN_START = 360, MAX_END = 1320, MAX_SLOTS = 40;
 /** Free-time windows are looked for Mon-Sat, 08:00-19:00, 30 minutes or longer (same as the SQL). */
 export const WIN_START = 480, WIN_END = 1140, WIN_MIN = 30;
 
+/** 0 = Monday. 1 January 2024 was one, so the system can name the day in the chosen language. */
+export function dayName(day: number): string {
+  const locale = deviceLocale();
+  return locale ? new Date(2024, 0, 1 + day).toLocaleDateString(locale, { weekday: 'short' }) : DAYS[day] ?? '';
+}
 export function fmtMin(m: number): string {
+  const locale = deviceLocale();
+  if (locale) return new Date(2024, 0, 1, 0, m).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
   const h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 === 0 ? 12 : h % 12;
   return `${h12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
-export const fmtRange = (s: { start: number; end: number }) => `${fmtMin(s.start)} to ${fmtMin(s.end)}`;
+export const fmtRange = (s: { start: number; end: number }) => `${fmtMin(s.start)}${deviceLocale() ? ' – ' : ' to '}${fmtMin(s.end)}`;
 /** "09:30" for <input type=time>. */
 export const toInput = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export function fromInput(v: string): number | null {

@@ -21,6 +21,7 @@ test('a shared link survives the trip through sign-up and log-in screens', async
   await page.getByRole('link', { name: 'Create an account' }).click();
   await expect(page).toHaveURL(/\/signup/);
   await page.getByRole('link', { name: 'Log in' }).click();
+  await expect(page).toHaveURL(/\/login/);   // the sign-up screen has an email field too
   await page.getByLabel('College email').fill('aarav.joshi1@college.edu');
   await page.getByLabel('Password').fill(DEMO_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
