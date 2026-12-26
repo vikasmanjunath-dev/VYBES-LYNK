@@ -8,5 +8,9 @@ export async function requestNotify(): Promise<NotificationPermission | 'unsuppo
 }
 export function deviceNotify(title: string, body?: string): void {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || !document.hidden) return;
-  try { new Notification(title, { body, tag: title, icon: '/pwa-192.png' }); } catch { /* some browsers need a service worker */ }
+  const options = { body, tag: title, icon: '/pwa-192.png' };
+  try { new Notification(title, options); } catch {
+    // Android browsers only allow notifications shown by the service worker (public/sw-notify.js handles the tap)
+    void navigator.serviceWorker?.getRegistration().then((r) => r?.showNotification(title, options)).catch(() => undefined);
+  }
 }

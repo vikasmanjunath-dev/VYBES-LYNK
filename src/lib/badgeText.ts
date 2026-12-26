@@ -1,3 +1,5 @@
+import { isToday } from './dayLabel';
+import { getLang } from './i18n';
 import type { Key, Lang } from './i18n';
 
 /** Translation key for a card badge written by phaseBadge / statusBadge. */
@@ -13,6 +15,13 @@ export function badgeText(badge: string, t: (k: Key) => string): string {
   return key ? t(key) : badge;
 }
 
+/** The same for the facts written by trust.profileBadges. */
+export function factText(fact: string, t: (k: Key) => string): string {
+  const since = /^Member since (.+)$/.exec(fact);
+  if (since) return t('pf.since').replace('{d}', since[1]!);
+  return fact === 'New this month' ? t('pf.new') : fact === 'Profile filled in' ? t('pf.filled') : fact;
+}
+
 export function friendsLine(count: number, fullNames: string[], t: (k: Key) => string): string | null {
   if (count <= 0) return null;
   const [a, b] = fullNames.map((x) => x.split(' ')[0]!);
@@ -23,11 +32,14 @@ export function friendsLine(count: number, fullNames: string[], t: (k: Key) => s
 /** Locale and range joiner for dates on cards; English keeps the device's own format. */
 export const dateLocale = (lang: Lang): [string | undefined, string] => (lang === 'en' ? [undefined, ' to '] : [`${lang}-IN`, ' – ']);
 
+/** The locale to format dates with, for code outside React; undefined keeps the device's English format. */
+export const deviceLocale = () => dateLocale(getLang())[0];
+
 /** "3 days left" / "Ends today" / "Ended" for a team-up, in the chosen language (same rounding as teamups.timeLeft). */
 export function endsText(expiresAt: string, t: (k: Key) => string, now = Date.now()): string {
   const ms = new Date(expiresAt).getTime() - now;
   if (!(ms > 0)) return t('cd.ended');
-  if (ms < 86_400_000) return t('cd.today');
+  if (ms < 86_400_000 && isToday(expiresAt, now)) return t('cd.today');
   const days = Math.ceil(ms / 86_400_000);
   return days === 1 ? t('cd.day1') : t('cd.dayN').replace('{n}', String(days));
 }

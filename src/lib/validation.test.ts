@@ -10,6 +10,10 @@ const good = {
 };
 
 describe('sign-up validation', () => {
+  it('accepts only the years the form offers', () => {
+    expect(validateSignUp({ ...good, year: 5 })).toEqual({});
+    expect(validateSignUp({ ...good, year: 6 }).year).toBeDefined();
+  });
   it('accepts a valid sign-up', () => expect(validateSignUp(good)).toEqual({}));
   it('checks the college email domain', () => {
     expect(validateEmail('x@gmail.com', ['college.edu'])).toMatch(/college email/i);

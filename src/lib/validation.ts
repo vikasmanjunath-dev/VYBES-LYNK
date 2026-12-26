@@ -1,3 +1,4 @@
+import { YEARS } from '../config/options';
 import { CAMPUS } from '../config/campus';
 import { MAX_BIO, MIN_AGE, MAX_AGE, MAX_INTERESTS, MAX_INTEREST_LEN, MAX_VIBES, VIBES } from '../config/options';
 import type { OnboardingInput, SignUpInput } from './types';
@@ -42,7 +43,7 @@ export function validateSignUp(i: SignUpInput): SignUpErrors {
   if (u) errs.usn = u;
   if (!i.branch) errs.branch = 'Pick your branch.';
   if (!i.course) errs.course = 'Pick your course.';
-  if (!Number.isInteger(i.year) || i.year < 1 || i.year > 6) errs.year = 'Pick your year.';
+  if (!Number.isInteger(i.year) || i.year < 1 || i.year > YEARS.length) errs.year = 'Pick your year.';
   if (!Number.isInteger(i.age) || i.age < MIN_AGE || i.age > MAX_AGE) errs.age = `You must be ${MIN_AGE} or older (max ${MAX_AGE}).`;
   if (!i.acceptedTerms) errs.acceptedTerms = 'Please accept the Terms and Privacy Policy.';
   const p = validatePassword(i.password);
@@ -60,7 +61,7 @@ export function validateOnboarding(i: OnboardingInput): OnboardingErrors {
   if (u) errs.usn = u;
   if (!i.branch) errs.branch = 'Pick your branch.';
   if (!i.course) errs.course = 'Pick your course.';
-  if (!Number.isInteger(i.year) || i.year < 1 || i.year > 6) errs.year = 'Pick your year.';
+  if (!Number.isInteger(i.year) || i.year < 1 || i.year > YEARS.length) errs.year = 'Pick your year.';
   if (!Number.isInteger(i.age) || i.age < MIN_AGE || i.age > MAX_AGE) errs.age = `You must be ${MIN_AGE} or older (max ${MAX_AGE}).`;
   if (!i.acceptedTerms) errs.acceptedTerms = 'Please accept the Terms and Privacy Policy.';
   return errs;

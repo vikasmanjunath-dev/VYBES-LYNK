@@ -11,7 +11,6 @@ export const MEETUP_WINDOWS = [
   { mins: 180, label: '3 hours' }, { mins: 360, label: '6 hours' },
 ] as const;
 export const MEETUP_DAILY_LIMIT = 3;
-export const MEETUP_NOTE = 'This is a message you send yourself. Vybes Lynk does not track you or check on you, so tell someone who can actually call you.';
 
 export type MeetupProblem = 'place_short' | 'place_long' | 'place_contact' | null;
 
@@ -25,8 +24,6 @@ export function meetupProblem(raw: string): MeetupProblem {
   if (feedUnsafe(p) || /\d{6,}|\b\d[a-z]{2}\d{2}[a-z]{2,3}\d{3}\b/i.test(p)) return 'place_contact';
   return null;
 }
-export const meetupProblemText = (p: MeetupProblem): string =>
-  p === 'place_short' ? 'Say where, in a few words.' : p === 'place_long' ? 'Keep the place under 80 characters.' : p === 'place_contact' ? 'Please leave out links, handles and phone numbers.' : '';
 
 /** First name only: the other student's surname is not needed to be found, and is theirs to share. */
 export function firstName(full: string): string { return cleanName(full).split(' ')[0] ?? ''; }
@@ -49,7 +46,7 @@ export function composeMeetupMessage({ otherName, place, windowMins, now = new D
 export function composeSafeMessage(): string { return 'I am safe and back home. Thanks for keeping an eye out.'; }
 
 const usedKey = (userId: string, day: string) => `vl-meetup-${userId}-${day}`;
-const dayOf = (d: Date) => d.toISOString().slice(0, 10);
+const dayOf = (d: Date) => d.toLocaleDateString('en-CA');   // the local day, so the limit resets at midnight here
 export function sharesToday(userId: string, now = new Date()): number {
   try { return Number(localStorage.getItem(usedKey(userId, dayOf(now)))) || 0; } catch { return 0; }
 }

@@ -1,5 +1,5 @@
 /** Activity traces this app keeps on the device (not settings, and not safety rate limits). Listed so people can see and wipe them. */
-export const TRACE_PREFIXES = ['vl-activity', 'vl-profile-nudge:', 'vl-ss:', 'vl-recent:', 'vl-suggest-dismissed:', 'vl-digest-seen:', 'vl-prompt-answered'] as const;
+export const TRACE_PREFIXES = ['vl-activity', 'vl-profile-nudge:', 'vl-ss:', 'vl-recent:', 'vl-suggest-dismissed:', 'vl-digest-seen:', 'vl-prompt-answered', 'vl-quiz-skip:'] as const;
 
 const isTrace = (k: string) => TRACE_PREFIXES.some((p) => k.startsWith(p));
 

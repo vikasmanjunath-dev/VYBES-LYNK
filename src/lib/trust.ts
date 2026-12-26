@@ -1,3 +1,4 @@
+import { deviceLocale } from './badgeText';
 import type { MutualConnections, Profile, ReportOutcome } from './types';
 
 const DAY = 86400_000;
@@ -7,7 +8,7 @@ export function profileBadges(p: Pick<Profile, 'created_at' | 'bio' | 'interests
   const out: string[] = [];
   const t = new Date(p.created_at).getTime();
   if (!Number.isNaN(t)) {
-    out.push(now - t < 30 * DAY ? 'New this month' : `Member since ${new Date(t).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}`);
+    out.push(now - t < 30 * DAY ? 'New this month' : `Member since ${new Date(t).toLocaleDateString(deviceLocale(), { month: 'short', year: 'numeric' })}`);
   }
   if (p.bio.trim() && p.interests.length >= 3 && p.vibes.length >= 1) out.push('Profile filled in');
   return out;

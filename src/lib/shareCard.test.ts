@@ -21,3 +21,17 @@ describe('share card', () => {
     expect(cardFileName('???')).toBe('vybes-lynk-card.png');
   });
 });
+
+describe('drawCard with awkward names', () => {
+  it('keeps every line inside the card and never splits a character', async () => {
+    const { drawCard, CARD_W } = await import('./shareCard');
+    const calls: [string, number, number | undefined][] = [];
+    const ctx = new Proxy({ measureText: (t: string) => ({ width: t.length * 40 }), createLinearGradient: () => ({ addColorStop: () => undefined }), fillText: (t: string, x: number, _y: number, max?: number) => calls.push([t, x, max]) } as Record<string, unknown>,
+      { get: (o, k: string) => (k in o ? o[k] : () => undefined), set: () => true });
+    const long = 'A'.repeat(80);
+    drawCard({ getContext: () => ctx } as unknown as HTMLCanvasElement, { name: `\u{1F525}${long}`, line: 'CSE', archetype: null, interests: ['x'.repeat(60)], url: 'u', verified: false, campus: 'DSATM' }, [[true]]);
+    expect(calls.map((c) => c[0])).toContain('\u{1F525}');
+    expect(calls.find((c) => c[0].includes(long))![2]).toBe(CARD_W - 160);
+    expect(calls.find((c) => c[0].startsWith('xxx'))![2]).toBeLessThanOrEqual(CARD_W - 160);
+  });
+});

@@ -34,3 +34,6 @@ export function clearSession(): void {
     for (const k of Object.keys(sessionStorage)) if (k.startsWith(PREFIX)) sessionStorage.removeItem(k);
   } catch { /* ignore */ }
 }
+
+/** What stays in a box after `sent` went out: anything typed while it was on its way is kept. */
+export const clearSent = (current: string, sent: string): string => (current.startsWith(sent) ? current.slice(sent.length).trimStart() : current);

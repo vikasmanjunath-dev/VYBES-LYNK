@@ -1,3 +1,4 @@
+import { initials } from '../components/ui/Avatar';
 import { ARCHETYPES } from './vibeQuiz';
 import type { Vibe } from '../config/options';
 import type { Profile, VibeResult } from './types';
@@ -57,12 +58,12 @@ export function drawCard(canvas: HTMLCanvasElement, m: CardModel, qr: boolean[][
   // initials badge
   c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.arc(160, 290, 90, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#fff'; c.font = font(800, 80); c.textAlign = 'center';
-  c.fillText(m.name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join(''), 160, 320);
+  c.fillText(initials(m.name), 160, 320, 160);
   c.textAlign = 'left';
 
   c.font = font(800, 92);
   let y = 500;
-  for (const line of wrap(c, m.name, CARD_W - 160, 2)) { c.fillText(line, 80, y); y += 104; }
+  for (const line of wrap(c, m.name, CARD_W - 160, 2)) { c.fillText(line, 80, y, CARD_W - 160); y += 104; }
   if (m.verified) { c.font = font(700, 34); c.fillStyle = 'rgba(255,255,255,0.95)'; c.fillText('✓ Verified student', 80, y - 8); y += 56; }
   c.fillStyle = 'rgba(255,255,255,0.9)'; c.font = font(600, 42); c.fillText(m.line, 80, y); y += 90;
 
@@ -70,10 +71,10 @@ export function drawCard(canvas: HTMLCanvasElement, m: CardModel, qr: boolean[][
   if (m.interests.length) {
     c.font = font(600, 34); let x = 80;
     for (const t of m.interests) {
-      const w = c.measureText(t).width + 48;
+      const w = Math.min(c.measureText(t).width + 48, CARD_W - 160);
       if (x + w > CARD_W - 80) { x = 80; y += 76; }
       c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.roundRect(x, y - 44, w, 64, 32); c.fill();
-      c.fillStyle = '#fff'; c.fillText(t, x + 24, y); x += w + 16;
+      c.fillStyle = '#fff'; c.fillText(t, x + 24, y, w - 48); x += w + 16;
     }
   }
 

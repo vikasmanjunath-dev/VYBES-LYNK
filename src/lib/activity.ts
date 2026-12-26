@@ -1,3 +1,4 @@
+import { deviceLocale } from './badgeText';
 /** Device-local activity log: pop-ups, club notices and event reminders, kept so a missed or switched-off pop-up can still be found. Last 30, this device only. */
 export type ActivityKind = 'request' | 'accept' | 'message' | 'notice' | 'reminder';
 /** `person_id` is the link target: a person, a circle (notice) or an event (reminder). */
@@ -40,7 +41,7 @@ export function agoText(iso: string, now = Date.now(), L: AgoLabels = EN_AGO): s
   if (m < 1) return L.now;
   if (m < 60) return L.min.replace('{n}', String(m));
   if (m < 1440) return L.hour.replace('{n}', String(Math.floor(m / 60)));
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return new Date(iso).toLocaleDateString(deviceLocale(), { day: 'numeric', month: 'short' });
 }
 export function activityLink(i: ActivityItem): string {
   const to: Record<ActivityKind, string> = { request: '/dashboard', accept: `/u/${i.person_id}`, message: `/chat/${i.person_id}`, notice: `/circles/${i.person_id}`, reminder: `/events/${i.person_id}` };

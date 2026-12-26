@@ -1,3 +1,4 @@
+import { isToday } from './dayLabel';
 import { TEAMUP_KINDS, TEAMUP_LIMITS, type Teamup, type TeamupDraft, type TeamupKind } from './types';
 import { cleanName, cleanText } from './text';
 
@@ -19,7 +20,7 @@ export function timeLeft(iso: string, now = Date.now()): string {
   const ms = new Date(iso).getTime() - now;
   if (Number.isNaN(ms) || ms <= 0) return 'Ended';
   const days = Math.ceil(ms / 86400_000);
-  if (ms < 86400_000) return 'Ends today';
+  if (ms < 86400_000 && isToday(iso, now)) return 'Ends today';
   return `${days} day${days === 1 ? '' : 's'} left`;
 }
 

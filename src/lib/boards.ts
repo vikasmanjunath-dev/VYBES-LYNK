@@ -1,3 +1,5 @@
+import { isToday } from './dayLabel';
+import { deviceLocale } from './badgeText';
 import { cleanName, cleanText } from './text';
 import { careerProblem, isCareerKind } from './career';
 import { BOARD_KINDS, BOARD_LIMITS, type BoardKind, type BoardPost } from './types';
@@ -44,7 +46,7 @@ export function expiryText(p: Pick<BoardPost, 'status' | 'expires_at'>, now = Da
   if (p.status === 'closed') return 'Closed';
   const left = new Date(p.expires_at).getTime() - now;
   if (p.status === 'expired' || left <= 0) return 'Expired';
-  const days = Math.floor(left / DAY);
+  const days = Math.floor(left / DAY) || (isToday(p.expires_at, now) ? 0 : 1);
   return days >= 1 ? `Expires in ${days} day${days === 1 ? '' : 's'}` : 'Expires today';
 }
 
@@ -55,7 +57,7 @@ export function rideTime(iso: string | null): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return `${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  return `${d.toLocaleDateString(deviceLocale(), { weekday: 'short', day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString(deviceLocale(), { hour: 'numeric', minute: '2-digit' })}`;
 }
 
 /** One line under the title: place, subject, ride time. */

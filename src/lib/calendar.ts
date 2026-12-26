@@ -1,3 +1,4 @@
+import { deviceLocale } from './badgeText';
 type Timed = { id: string; starts_at: string; ends_at: string | null };
 const end = (e: Timed) => (e.ends_at ? Date.parse(e.ends_at) : Date.parse(e.starts_at) + 3_600_000);
 
@@ -16,5 +17,5 @@ export function dayHeading(iso: string, labels: { today: string; tomorrow: strin
   if (d.toDateString() === now.toDateString()) return labels.today;
   const t = new Date(now); t.setDate(t.getDate() + 1);
   if (d.toDateString() === t.toDateString()) return labels.tomorrow;
-  return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(deviceLocale() ?? 'en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
 }
