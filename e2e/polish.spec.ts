@@ -60,3 +60,23 @@ test('dialog buttons stay inside at 320 px with the longest words and largest te
   }
   await ctx.close();
 });
+
+test('high-contrast mode still shows switches, edges and what is selected', async ({ browser }) => {
+  const ctx = await newCtx(browser, { width: 390, height: 844, reducedMotion: true });
+  const page = await ctx.newPage();
+  await page.emulateMedia({ forcedColors: 'active' });
+  await login(page);
+  await page.goto('/events');
+  const bg = (l: ReturnType<typeof page.locator>) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+  const tabs = page.getByRole('radiogroup').first().getByRole('radio');
+  await expect(tabs.first()).toBeVisible();
+  const on = page.getByRole('radiogroup').first().getByRole('radio', { checked: true });
+  const off = page.getByRole('radiogroup').first().getByRole('radio', { checked: false }).first();
+  expect(await bg(on)).not.toBe(await bg(off));
+  expect(await page.locator('main .card').first().evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('1px');
+  await page.goto('/map');
+  const live = page.getByRole('switch', { name: 'Go live' });
+  await expect(live).toBeVisible();
+  expect(await live.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('2px');
+  await ctx.close();
+});

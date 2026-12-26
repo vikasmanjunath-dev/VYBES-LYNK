@@ -283,9 +283,9 @@ export default function MapPage() {
             </div>
           )}
           <ul aria-label={t('mp.legend')} className="glass pointer-events-auto flex gap-3 rounded-full px-3 py-1.5 text-caption font-semibold shadow-card">
-            <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sysblue" aria-hidden />{t('fd.you')}</li>
-            <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sysgreen" aria-hidden />{t('mp.connected')}</li>
-            <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sysorange" aria-hidden />{t('mp.requested')}</li>
+            <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sysblue forced-color-adjust-none" aria-hidden />{t('fd.you')}</li>
+            <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sysgreen forced-color-adjust-none" aria-hidden />{t('mp.connected')}</li>
+            <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sysorange forced-color-adjust-none" aria-hidden />{t('mp.requested')}</li>
           </ul>
         </div>
       )}

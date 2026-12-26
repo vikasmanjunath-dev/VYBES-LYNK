@@ -16,6 +16,7 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - A link opened while signed out survives moving between the log-in and sign-up screens.
 - A language, theme or text-size change in one tab applies in the others.
 - The timetable shows days and times in Hindi and Kannada.
+- High-contrast (forced colours) mode: switches, the selected tab and filter, card edges, buttons, map legend and current tab are visible.
 - The main action on an event, circle and team-up page (Going, Join, I'm in) is a solid button.
 - The invite message and the profile card caption are written in the chosen language.
 - A new student's inbox shows what will turn up there and a Find people button under the verify card.

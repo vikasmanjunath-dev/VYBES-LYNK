@@ -148,3 +148,17 @@ div.leaflet-container { font-family: inherit; background: rgb(var(--surface-2));
 @keyframes fade-only { from { opacity: 0; } to { opacity: 1; } }
 
 .dark .card, .dark .shadow-floating { box-shadow: 0 1px 1px rgb(0 0 0 / .02), 0 8px 24px rgb(0 0 0 / .025); }
+
+/* High-contrast (forced colours) mode drops backgrounds and shadows: redraw edges, switches and what is selected in system colours. */
+@media (forced-colors: active) {
+  .card, .glass { border: 1px solid CanvasText; }
+  button[class*='bg-'], a[class*='bg-'] { outline: 1px solid ButtonText; outline-offset: -1px; }
+  :is(button, a):focus-visible { outline: 3px solid Highlight; }
+  [role='switch'] { forced-color-adjust: none; background: Canvas !important; border: 2px solid ButtonText; outline: none; }
+  [role='switch'] > span { top: 0; left: 0; background: ButtonText !important; }
+  [role='switch'][aria-checked='true'] { background: Highlight !important; border-color: Highlight; }
+  [role='switch'][aria-checked='true'] > span { background: HighlightText !important; }
+  [role='radio'][aria-checked='true'], button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  [role='radio'][aria-checked='true'] > span { background: transparent !important; box-shadow: none; }
+  nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 4px; }
+}
