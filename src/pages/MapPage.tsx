@@ -139,7 +139,7 @@ export default function MapPage() {
   })();
 
   return (
-    <div className="relative h-full min-h-[420px] overflow-hidden" data-testid="map-page">
+    <div className="relative h-full min-h-[420px] overflow-hidden [@media(max-height:500px)]:min-h-0" data-testid="map-page">
       <h1 className="sr-only">{t('nav.map')}</h1>
       <CampusMap
         ref={mapRef}
@@ -209,11 +209,11 @@ export default function MapPage() {
 
       {/* right-hand glass controls, 12 px from the edges; they ride above the sheet on phones */}
       <div
-        className={clsx('pointer-events-none absolute right-3 z-10 flex flex-col items-end gap-3 transition-opacity', detent === 0.92 && 'opacity-0 [&>*]:!pointer-events-none')}
+        className={clsx('pointer-events-none absolute right-3 z-10 flex flex-col items-end gap-3 transition-opacity [@media(max-height:500px)]:flex-row', detent === 0.92 && 'opacity-0 [&>*]:!pointer-events-none')}
         style={{ bottom: selected && detent ? `calc(${detent * 100}% + 12px)` : '12px' }}
       >
         {layersOpen && (
-          <div data-overlay="" className="glass pointer-events-auto w-64 space-y-3 rounded-card p-4 shadow-floating animate-pop" role="group" aria-label={t('mp.layers')}>
+          <div data-overlay="" className="glass pointer-events-auto w-64 space-y-3 rounded-card p-4 shadow-floating animate-pop [@media(max-height:500px)]:absolute [@media(max-height:500px)]:bottom-14 [@media(max-height:500px)]:right-0 [@media(max-height:500px)]:max-h-[220px] [@media(max-height:500px)]:overflow-y-auto" role="group" aria-label={t('mp.layers')}>
             <div className="flex items-center justify-between gap-3"><span className="text-subhead font-semibold">{t('mp.boundary')}</span><Toggle label={t('mp.boundary')} checked={boundary} onChange={setBoundary} /></div>
             <div className="flex items-center justify-between gap-3"><span className="text-subhead font-semibold">{t('mp.counts')}</span><Toggle label={t('mp.counts')} checked={areaLabels} onChange={setAreaLabels} /></div>
             <button type="button" onClick={() => { setAreasOpen(true); setLayersOpen(false); setListOpen(false); }} className="hit44 flex w-full items-center justify-between rounded-control bg-[rgb(var(--fill)/var(--fill-a))] px-3 py-2.5 text-subhead font-semibold">{t('mp.busy')} <Flame className="h-4 w-4 text-muted" aria-hidden /></button>

@@ -80,3 +80,23 @@ test('high-contrast mode still shows switches, edges and what is selected', asyn
   expect(await live.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('2px');
   await ctx.close();
 });
+
+test('a phone turned sideways keeps every map button on screen', async ({ browser }) => {
+  const ctx = await newCtx(browser, { width: 640, height: 360, reducedMotion: true });
+  const page = await ctx.newPage();
+  await login(page);
+  await page.goto('/map');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const boxes = async () => Promise.all(['Locate me', 'Show whole campus', 'Map layers', 'Turn on ghost mode (hide me)'].map((n) => page.getByRole('button', { name: n }).boundingBox()));
+  await expect(page.getByRole('button', { name: 'Map layers' })).toBeVisible();
+  await page.waitForTimeout(600);
+  const floor = (await nav.boundingBox())!.y;
+  for (const b of await boxes()) { expect(b!.y).toBeGreaterThanOrEqual(0); expect(b!.y + b!.height).toBeLessThanOrEqual(floor); }
+  await page.getByRole('button', { name: 'Map layers' }).click();
+  const panel = page.getByRole('group', { name: 'Map layers' });
+  await page.waitForTimeout(400);
+  const p = (await panel.boundingBox())!;
+  expect(p.y).toBeGreaterThanOrEqual(0);
+  expect(p.y + p.height).toBeLessThanOrEqual(floor);
+  await ctx.close();
+});
