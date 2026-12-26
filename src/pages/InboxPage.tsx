@@ -31,6 +31,9 @@ export default function InboxPage() {
   const unreadList = Object.entries(unread).filter(([, n]) => n > 0);
   const nothing = !incoming.length && !unreadList.length && !gu.groups.length && !soon.length && ver.data?.verification !== 'none';
 
+  // only the reminder to verify: say what else turns up here, and offer a next step
+  const onlyVerify = !incoming.length && !unreadList.length && !gu.groups.length && !soon.length && ver.data?.verification === 'none';
+
   // "All clear" may only be said once every source has answered
   const pending = loading || (events.loading && !events.data) || (ver.loading && !ver.data) || gu.loading;
   const failed = error ?? events.error ?? ver.error ?? gu.error;
@@ -88,6 +91,12 @@ export default function InboxPage() {
             </Link></li>
           ))}
         </ul>
+      )}
+      {onlyVerify && !pending && !failed && (
+        <div className="mt-3">
+          <EmptyState icon={<Bell className="h-6 w-6" aria-hidden />} title={t('inbox.clear')}
+            action={<ButtonLink to="/find" size="sm">{t('dh.find')}</ButtonLink>}>{t('inbox.clearHint')}</EmptyState>
+        </div>
       )}
     </Page>
   );

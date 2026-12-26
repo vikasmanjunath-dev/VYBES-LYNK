@@ -172,7 +172,7 @@ Same status marks. No git, nothing applied to live.
 ### T. Dialogs, empty states and tough conditions
 - [x] T01 Every dialog and menu in Kannada: no English left
 - [x] T02 Every dialog at 320 px with the largest text: fits, scrolls, buttons reachable
-- [ ] T03 A brand-new student (nothing connected, nothing joined): every screen guides them
+- [x] T03 A brand-new student (nothing connected, nothing joined): every screen guides them
 - [ ] T04 Offline: every screen says so and nothing loses typed text
 - [x] T05 Full storage or blocked storage (private mode): the app still works
 - [ ] T06 Very large lists: Find, inbox, chat history stay responsive
