@@ -53,19 +53,19 @@ export default function EventsPage() {
 
       <div className="relative mt-3">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
-        <input type="search" aria-label={t('ev.search')} placeholder={t('ev.ph')} className="input h-11 pl-10" value={query}
+        <input type="search" maxLength={80} aria-label={t('ev.search')} placeholder={t('ev.ph')} className="input h-11 pl-10" value={query}
           onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} onKeyDown={(e) => { if (e.key === 'Escape' && query) { setQuery(''); setLimit(PAGE); } }} />
       </div>
       <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t('ev.category')}>
         {EVENT_CATEGORIES.map((c) => (
-          <ToggleChip key={c.id} selected={category === c.id} onClick={() => { setCategory(category === c.id ? null : c.id); setLimit(PAGE); }}>{c.label}</ToggleChip>
+          <ToggleChip key={c.id} selected={category === c.id} onClick={() => { setCategory(category === c.id ? null : c.id); setLimit(PAGE); }}>{t(`cd.cat.${c.id}`)}</ToggleChip>
         ))}
         <ToggleChip selected={week} onClick={() => setWeek(!week)}>{t('ev.week')}</ToggleChip>
         <ToggleChip selected={space} onClick={() => setSpace(!space)}>{t('ct.space')}</ToggleChip>
       </div>
 
       <ClearFilters active={query !== '' || category !== null || week || space} onClear={() => { setQuery(''); setCategory(null); setWeek(false); setSpace(false); setLimit(PAGE); }} />
-      <p role="status" className="sr-only" data-testid="result-count">{list.data ? t('res.count').replace('{n}', String(rows.length)) : ''}</p>
+      <p role="status" className="sr-only" data-testid="result-count">{list.data ? t(rows.length === 1 ? 'res.count1' : 'res.count').replace('{n}', String(rows.length)) : ''}</p>
       {(week || space) && all.length === limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
       <div className="mt-4" aria-live="polite">
         {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
@@ -89,7 +89,7 @@ export default function EventsPage() {
       {creating && (
         <EventEditor open onClose={() => setCreating(false)} onCreate={async (d) => {
           const id = await api.events.create(d);
-          toast({ title: 'Event posted', body: 'People can now find it under Upcoming.', tone: 'success' });
+          toast({ title: t('ts.ev'), body: t('ts.evB'), tone: 'success' });
           nav(`/events/${id}`);
         }} />
       )}

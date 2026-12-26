@@ -9,6 +9,7 @@ import { api } from '../lib/api';
 import { qrMatrix } from '../lib/qr';
 import { cardFileName, cardModel, drawCard } from '../lib/shareCard';
 import { Button } from './ui/Button';
+import { ErrorState } from './ui/Feedback';
 import { Toggle } from './ui/Toggle';
 
 /** Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. */
@@ -16,8 +17,8 @@ export function ShareCard() {
   const { profile } = useAuth();
   const { toast } = useToast();
   const { t } = useT();
-  const vibe = useAsync(() => api.vibeResult.mine().catch(() => null), []);
-  const ver = useAsync(() => api.verification.mine().catch(() => null), []);
+  const vibe = useAsync(() => api.vibeResult.mine(), []);
+  const ver = useAsync(() => api.verification.mine(), []);
   const [showVibe, setShowVibe] = useState(true);
   const [showInterests, setShowInterests] = useState(true);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -57,6 +58,7 @@ export function ShareCard() {
   return (
     <div className="card space-y-3 p-4" data-testid="share-card">
       <p className="text-sm text-muted">{t('sc.intro')}</p>
+      {(vibe.error || ver.error) && <ErrorState message={t('sc.partial')} onRetry={() => { vibe.reload(); ver.reload(); }} />}
       <div className="flex flex-wrap gap-4">
         <div className="flex items-center gap-2 text-sm font-semibold"><Toggle label={t('sc.vibe')} checked={showVibe} onChange={setShowVibe} /><span aria-hidden>{t('sc.vibe')}</span></div>
         <div className="flex items-center gap-2 text-sm font-semibold"><Toggle label={t('sc.interests')} checked={showInterests} onChange={setShowInterests} /><span aria-hidden>{t('sc.interests')}</span></div>

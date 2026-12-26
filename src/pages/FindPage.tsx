@@ -65,7 +65,7 @@ export default function FindPage() {
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
-          <input type="search" aria-label={t('find.label')} placeholder={t('find.placeholder')} className="input h-11 pl-10"
+          <input type="search" maxLength={80} aria-label={t('find.label')} placeholder={t('find.placeholder')} className="input h-11 pl-10"
             value={filters.query} onChange={(e) => set('query', e.target.value)} />
         </div>
         <Button aria-expanded={showFilters} aria-controls="filters-panel" onClick={() => setShowFilters((s) => !s)}

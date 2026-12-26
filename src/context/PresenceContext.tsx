@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ACTIVE_WINDOW_MS, HEARTBEAT_MS } from '../config/campus';
 import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
+import { getLang, translate } from '../lib/i18n';
 
 export type PresenceStatus = 'off' | 'starting' | 'live' | 'outside' | 'denied' | 'error';
 
@@ -86,7 +87,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
     if (tracking.current) return;
     if (!('geolocation' in navigator)) {
       setStatus('error');
-      setError('Location is not available on this device or browser.');
+      setError(translate(getLang(), 'loc.none'));
       return;
     }
     tracking.current = true;
@@ -104,10 +105,10 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
           stopTracking();
           setStatus('denied');
           setLiveUntil(null);
-          setError('Location permission was denied. Allow it in your browser settings to go live.');
+          setError(translate(getLang(), 'loc.denied'));
           void api.presence.stop().catch(() => undefined);
         } else {
-          setError('Having trouble getting your location. Still trying...');
+          setError(translate(getLang(), 'loc.trouble'));
         }
       },
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 },
@@ -116,6 +117,9 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
     // going live again in the same session: I already have a position, so show up now instead of at the next heartbeat
     if (pos.current) void beat();
   }, [beat, stopTracking]);
+
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   // Load saved state; resume if I was live moments ago (e.g. page reload)
   useEffect(() => {
@@ -149,6 +153,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
     if (!consentedRef.current) throw new Error('consent_required');
     // the end time is set BEFORE the first heartbeat, so a stale one can never switch the new session off
     const until = await api.presence.setTimer(minutes);
+    if (!mounted.current) return;   // signed out while the request was slow: nothing would ever stop the watch
     startTracking();
     armExpiry(until ? new Date(until).getTime() : null);
   }, [startTracking, armExpiry]);

@@ -127,7 +127,8 @@ const REASONS: { v: VerificationMethod; label: Key }[] = [
 function AskModerator({ d, reload }: { d: MyVerification; reload: () => void }) {
   const { t } = useT();
   const { toast } = useToast();
-  const [method, setMethod] = useState<VerificationMethod>(d.has_usn ? 'no_college_email' : 'no_usn');
+  const [picked, setMethod] = useState<VerificationMethod>(d.has_usn ? 'no_college_email' : 'no_usn');
+  const method = picked === 'no_usn' && d.has_usn ? 'no_college_email' : picked;   // the USN can be added while this form is open
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const r = d.request;
@@ -155,7 +156,7 @@ function AskModerator({ d, reload }: { d: MyVerification; reload: () => void }) 
   return (
     <form onSubmit={send} className="card space-y-3 p-4" aria-label={t('vf.askAria')}>
       <div className="flex items-center gap-2 font-bold"><ShieldQuestion className="h-5 w-5 text-accent" aria-hidden /> {t('vf.ask')}</div>
-      {r?.status === 'rejected' && <p className="text-sm text-muted">{t('vf.rejected')}{r.decision_note ? `: ${r.decision_note}` : '.'}{t('vf.again')}</p>}
+      {r?.status === 'rejected' && <p className="text-sm text-muted">{t('vf.rejected')}{r.decision_note ? `: ${r.decision_note}${/[.!?।]$/.test(r.decision_note) ? '' : '.'}` : '.'}{t('vf.again')}</p>}
       <p className="text-sm text-muted">{t('vf.noEmail').replace('{n}', String(CAMPUS.moderationSlaHours))}</p>
       <SelectField label={t('vf.why')} value={method} onChange={(e) => setMethod(e.target.value as VerificationMethod)}>
         {REASONS.filter((o) => o.v !== 'no_usn' || !d.has_usn).map((o) => <option key={o.v} value={o.v}>{t(o.label)}</option>)}
@@ -184,16 +185,17 @@ function CancelRequest({ reload }: { reload: () => void }) {
 /** Verify by sending a photo of the college ID card; only moderators can see it, and it is deleted when they decide. */
 function IdCardPhoto({ d, reload }: { d: MyVerification; reload: () => void }) {
   const { toast } = useToast();
+  const { t } = useT();
   if (d.request?.status === 'pending') return null;
   return (
     <div className="card space-y-3 p-4" data-testid="id-card-card">
-      <div className="flex items-center gap-2 font-bold"><IdCard className="h-5 w-5 text-accent" aria-hidden /> Photo of your college ID</div>
+      <div className="flex items-center gap-2 font-bold"><IdCard className="h-5 w-5 text-accent" aria-hidden /> {t('ts.idTitle')}</div>
       <p className="text-sm text-muted">A moderator checks it and verifies you. Only moderators can see it, it is deleted the moment they decide, and nobody else ever sees it.</p>
       <p className="text-sm text-muted">Cover everything except your name, the college name and your photo (for example your ID number and any barcode).</p>
-      <PhotoSender label="Take or choose a photo of your ID" title="Send this ID photo?" confirmLabel="Send to moderators" withCaption={false}
+      <PhotoSender label={t('ts.idPick')} title="Send this ID photo?" confirmLabel="Send to moderators" withCaption={false}
         note="Check that your name and the college are readable and everything else is covered. Moderators only, deleted when they decide."
-        onSend={async (photo) => { await api.verification.requestWithId(photo); toast({ title: 'Sent to the moderators', tone: 'success' }); reload(); }}
-        trigger={(open) => <Button type="button" onClick={open}>Choose ID photo</Button>} />
+        onSend={async (photo) => { await api.verification.requestWithId(photo); toast({ title: t('ts.idSent'), tone: 'success' }); reload(); }}
+        trigger={(open) => <Button type="button" onClick={open}>{t('ts.idBtn')}</Button>} />
     </div>
   );
 }

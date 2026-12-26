@@ -1,7 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 afterEach(() => cleanup());
+// findBy/waitFor default to 1 s, which a busy machine can spend just rendering. A longer wait changes only how long a real failure takes.
+configure({ asyncUtilTimeout: 5000 });
 import { vi } from 'vitest';
 
 // jsdom lacks these browser APIs

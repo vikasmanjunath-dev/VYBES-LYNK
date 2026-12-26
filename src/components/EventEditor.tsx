@@ -25,6 +25,7 @@ export function EventEditor({ open, onClose, event, onCreate, onSave }: {
   const set = (k: keyof EventForm) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const close = () => { if (!busy) onClose(); };   // closing mid-save would drop the typed text if the save then fails
   const errors = validateEventForm(f, Date.now(), event?.going_count ?? 0);
   if (editing) delete errors.title;
   const bad = hasErrors(errors);
@@ -45,8 +46,9 @@ export function EventEditor({ open, onClose, event, onCreate, onSave }: {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={t(editing ? 'ee.edit' : 'ee.new')}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
+    <Modal open={open} onClose={close} title={t(editing ? 'ee.edit' : 'ee.new')}>
+      <form onSubmit={submit}  noValidate>
+        <fieldset disabled={busy} className="min-w-0 space-y-4">
         {!editing && (
           <>
             <TextField label={t('bd.eTitle')} value={f.title} maxLength={EVENT_LIMITS.title[1]} onChange={set('title')} autoFocus required error={f.title ? errors.title : undefined}
@@ -68,9 +70,10 @@ export function EventEditor({ open, onClose, event, onCreate, onSave }: {
         <p className="px-1 text-[0.8125rem] text-muted">{t('ee.visible')}</p>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>{t('bd.cancel')}</Button>
+          <Button type="button" variant="ghost" disabled={busy} onClick={close}>{t('bd.cancel')}</Button>
           <Button type="submit" loading={busy} disabled={bad}>{t(editing ? 'ed.save' : 'ee.post')}</Button>
         </div>
+        </fieldset>
       </form>
     </Modal>
   );

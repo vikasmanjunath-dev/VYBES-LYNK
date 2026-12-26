@@ -8,6 +8,7 @@ import { formatMeet, meetIsPast } from '../lib/circles';
 import { CountdownChip } from './CountdownChip';
 import { enter, m } from '../lib/motion';
 import type { Circle } from '../lib/types';
+import { NewTag } from './NewTag';
 import { Chip } from './ui/Chip';
 
 /** Browse-list card. The whole card is one link to the circle; joining happens on the circle page (one clear place for the rules). */
@@ -20,7 +21,7 @@ export function CircleCard({ circle, index = 0, official = false }: { circle: Ci
         <h3 className="text-[1.0625rem] font-semibold leading-snug">
           <Link to={`/circles/${circle.id}`} className="after:absolute after:inset-0 after:content-['']">{circle.name}</Link>
         </h3>
-        <Chip tone="accent">{t(`cd.topic.${circle.topic}`)}</Chip>
+        <span className="flex shrink-0 items-center gap-1.5"><NewTag at={circle.created_at} hours={48} /><Chip tone="accent">{t(`cd.topic.${circle.topic}`)}</Chip></span>
       </div>
       {official && <p className="mt-1 inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-accent" data-testid="official-badge"><BadgeCheck className="h-4 w-4" aria-hidden /> {t('cd.official')}</p>}
       {circle.description && <p className="mt-1 line-clamp-2 text-[0.9375rem] text-muted">{circle.description}</p>}

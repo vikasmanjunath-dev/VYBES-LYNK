@@ -64,7 +64,7 @@ export default function SignupPage() {
     >
       <GoogleButton label={t('su.google')} onError={setFormError} />
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <TextField label={t('su.name')} autoComplete="name" value={f.fullName} onChange={set('fullName')} error={errors.fullName} />
+        <TextField label={t('su.name')} autoComplete="name" maxLength={80} value={f.fullName} onChange={set('fullName')} error={errors.fullName} />
         <TextField label={t('au.email')} type="email" autoComplete="email" inputMode="email" value={f.email} onChange={set('email')} error={errors.email}
           onBlur={() => { const m = validateEmail(f.email); if (f.email) setErrors((s) => ({ ...s, email: m ?? undefined })); }} />
         <TextField label="USN" autoCapitalize="characters" value={noUsn ? '' : f.usn} disabled={noUsn} onChange={set('usn')} error={errors.usn} hint={t('su.usnH')} />
@@ -98,7 +98,7 @@ export default function SignupPage() {
           </label>
           {errors.acceptedTerms && <p role="alert" className="mt-1 text-[0.8125rem] font-medium text-danger">{errors.acceptedTerms}</p>}
         </div>
-        {formError && <p role="alert" className="rounded-[14px] bg-danger/10 px-3.5 py-2.5 text-[0.9375rem] font-semibold text-danger">{formError}</p>}
+        {formError && <p role="alert" className="rounded-[14px] bg-danger/[0.08] px-3.5 py-2.5 text-[0.9375rem] font-semibold text-danger">{formError}</p>}
         <Button type="submit" variant="primary" size="lg" full loading={busy} icon={<UserPlus className="h-5 w-5" aria-hidden />}>{t('su.signup')}</Button>
       </form>
     </AuthLayout>

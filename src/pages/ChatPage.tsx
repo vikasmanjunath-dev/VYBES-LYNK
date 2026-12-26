@@ -1,7 +1,10 @@
+import { clearSent, readSession, writeSession } from '../lib/sessionState';
+import { deviceLocale } from '../lib/badgeText';
 import { isString, useSessionState } from '../hooks/useSessionState';
 import { useOnline } from '../hooks/useOnline';
 import { useT } from '../hooks/useT';
 import { ChatPhoto, PHOTO_PLACEHOLDER, PhotoSender } from '../components/ChatPhoto';
+import { focusBubble, MessageBubble } from '../components/MessageBubble';
 import { ArrowLeft, ArrowUp, Copy, Flag, Search, ShieldCheck, X } from 'lucide-react';
 import { REPORT_REASONS } from '../config/options';
 import { Modal } from '../components/ui/Modal';
@@ -33,7 +36,7 @@ import { useLiveTick } from '../hooks/useLiveQuery';
 
 const MAX_LEN = 1000;
 const CHAT_POLL = { activeMs: 5000, idleMs: 30_000, idleAfterMs: 120_000 } as const;
-const fmt = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const fmt = (iso: string) => new Date(iso).toLocaleTimeString(deviceLocale(), { hour: 'numeric', minute: '2-digit' });
 
 export default function ChatPage() {
   const { t } = useT();
@@ -54,6 +57,8 @@ export default function ChatPage() {
   const [reportBusy, setReportBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useSessionState(`draft:chat:${id}`, '', isString, (v) => v === '');
+  const idRef = useRef(id);
+  idRef.current = id;
   const [busy, setBusy] = useState(false);
   const [meetup, setMeetup] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -129,11 +134,16 @@ export default function ChatPage() {
     const body = text.trim();
     if (!body || busy || !navigator.onLine) return;
     setBusy(true);
+    const sent = text, sentTo = id;
     try {
-      const row = await api.chat.send(id, body);
+      const row = await api.chat.send(sentTo, body);
+      // the stored draft too: leaving the chat mid-send must not bring a sent message back
+      const key = `draft:chat:${sentTo}`;
+      writeSession(key, clearSent(readSession(key, '', isString), sent), (v) => v === '');
+      if (idRef.current !== sentTo) return;
       toLatest();
       setMessages((m) => [...(m ?? []), row]);
-      setText('');
+      setText((now) => clearSent(now, sent));
     } catch (err) {
       toast({ title: friendlyMessage(err), tone: 'error' });
     } finally { setBusy(false); }
@@ -169,7 +179,7 @@ export default function ChatPage() {
       </header>
       {find !== null && (
         <div className="border-b-[0.5px] border-line px-3 py-2">
-          <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setFind(null); }} aria-label={t('cs.open')} placeholder={t('cs.open')} className="input min-h-11 w-full" />
+          <input type="search" maxLength={80} autoFocus value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setFind(null); }} aria-label={t('cs.open')} placeholder={t('cs.open')} className="input min-h-11 w-full" />
           {find.trim() && <p role="status" className="mt-1 text-[0.8125rem] text-muted">{t('cs.found').replace('{n}', String(visible.length))}{earlier.hasMore && ` · ${t('cs.loaded')}`}</p>}
         </div>
       )}
@@ -207,18 +217,17 @@ export default function ChatPage() {
                   )}
                   <li className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                     <DayMark at={m.created_at} previous={visible[i - 1]?.created_at} />
-                    <button type="button" aria-expanded={open}
-                      onClick={() => setPicker(open ? null : m.id)}
+                    <MessageBubble open={open} onToggle={() => setPicker(open ? null : m.id)}
+                      photo={m.image_path ? <ChatPhoto path={m.image_path} mine={mine} /> : null}
                       className={`max-w-[80%] whitespace-pre-wrap break-words rounded-[20px] px-3.5 py-2 text-left text-[1.0625rem] leading-snug ${mine ? 'rounded-br-md bg-grad text-white' : 'rounded-bl-md bg-surface text-ink'}`}>
-                      {m.image_path && <ChatPhoto path={m.image_path} mine={mine} />}
                       {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Highlight text={m.body} query={find} />}
                       <span className={`mt-0.5 block text-right text-[0.6875rem] ${mine ? 'text-white/85' : 'text-muted'}`}>{fmt(m.created_at)}</span>
                       <span className="sr-only">. {t(open ? 'ch.hideR' : 'ch.showR')}</span>
-                    </button>
+                    </MessageBubble>
                     {counts.length > 0 && (
                       <span className="mt-0.5 flex flex-wrap gap-1" role="group" aria-label={t('ch.reactions')} data-testid="reaction-counts">
                         {counts.map((c) => (
-                          <button key={c.reaction} type="button" aria-pressed={c.mine} aria-label={`${c.label}, ${c.count}`} onClick={() => void react(m.id, c.mine ? null : c.reaction)}
+                          <button key={c.reaction} type="button" aria-pressed={c.mine} aria-label={`${t(`rx.${c.reaction}`)}, ${c.count}`} onClick={() => void react(m.id, c.mine ? null : c.reaction)}
                             className={`hit44 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8125rem] font-semibold ${c.mine ? 'bg-accent/15 text-accent' : 'bg-surface text-ink'}`}>
                             <span aria-hidden>{c.glyph}</span>{c.count}
                           </button>
@@ -228,7 +237,7 @@ export default function ChatPage() {
                     {open && (
                       <span className="mt-1 flex max-w-full flex-wrap gap-1 rounded-3xl bg-surface p-1 shadow-sm" role="group" aria-label={t('ch.pick')} data-testid="reaction-bar">
                         {MESSAGE_REACTIONS.map((r) => (
-                          <button key={r.id} type="button" aria-pressed={my === r.id} aria-label={r.label} onClick={() => void react(m.id, my === r.id ? null : r.id)}
+                          <button key={r.id} type="button" aria-pressed={my === r.id} aria-label={t(`rx.${r.id}`)} onClick={() => void react(m.id, my === r.id ? null : r.id)}
                             className={`hit44 grid h-11 w-11 place-items-center rounded-full text-[1.375rem] transition active:scale-90 ${my === r.id ? 'bg-accent/15' : ''}`}>
                             <span aria-hidden>{r.glyph}</span>
                           </button>
@@ -238,7 +247,7 @@ export default function ChatPage() {
                             className="hit44 grid h-11 w-11 place-items-center rounded-full text-muted transition active:scale-90"><Copy className="h-5 w-5" aria-hidden /></button>
                         )}
                         {!mine && (
-                          <button type="button" aria-label={t('dm.report')} onClick={() => { setReportMsg(m); setPicker(null); }}
+                          <button type="button" aria-label={t('dm.report')} onClick={(e) => { focusBubble(e.currentTarget); setReportMsg(m); setPicker(null); }}
                             className="hit44 grid h-11 w-11 place-items-center rounded-full text-muted transition active:scale-90"><Flag className="h-5 w-5" aria-hidden /></button>
                         )}
                       </span>
@@ -279,7 +288,7 @@ export default function ChatPage() {
         <PhotoSender onSend={async (photo, caption) => { const row = await api.chat.sendImage(id, photo, caption); stickRef.current = true; setMessages((m) => [...(m ?? []), row]); }} />
         <label className="sr-only" htmlFor="chat-input">{t('dm.msg')}</label>
         <textarea id="chat-input" rows={1} maxLength={MAX_LEN} value={text} onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
           placeholder={t('chat.placeholder')} className="input max-h-32 min-h-11 flex-1 resize-none rounded-[22px] py-2.5" />
         <Button type="submit" variant="primary" loading={busy} disabled={!text.trim() || !online} aria-label={t('dm.send')} className="!h-11 !w-11 !rounded-full !px-0" icon={<ArrowUp className="h-5 w-5" strokeWidth={2.6} aria-hidden />} />
       </form>

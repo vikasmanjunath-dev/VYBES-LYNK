@@ -34,11 +34,9 @@ export function ChatPhoto({ path, mine }: { path: string; mine: boolean }) {
   if (!url) return <span className="block h-40 w-52 max-w-full animate-pulse rounded-xl bg-[rgb(var(--fill)/0.2)]" aria-label={t('ph.loading')} role="img" />;
   return (
     <>
-      <span role="button" tabIndex={0} aria-label={t('ph.open')} onClick={(e) => { e.stopPropagation(); setOpen(true); }}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setOpen(true); } }}
-        className="block cursor-zoom-in">
+      <button type="button" aria-label={t('ph.open')} onClick={() => setOpen(true)} className="block cursor-zoom-in">
         <img src={url} alt={t('ph.inChat')} loading="lazy" draggable={false} className="max-h-72 w-full max-w-[16rem] rounded-xl object-cover" />
-      </span>
+      </button>
       <Modal open={open} onClose={() => setOpen(false)} title={t('ph.title')}>
         <img src={url} alt={t('ph.inChatFull')} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-xl" />
       </Modal>

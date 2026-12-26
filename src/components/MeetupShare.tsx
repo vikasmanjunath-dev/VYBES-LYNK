@@ -1,3 +1,4 @@
+import { shareOrCopy } from '../lib/share';
 import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -24,15 +25,11 @@ export function MeetupShare({ otherName, onClose }: { otherName: string; onClose
   const text = problem ? '' : composeMeetupMessage({ otherName, place, windowMins: Number(mins) });
 
   async function send(msg: string, counts: boolean) {
-    if (counts) { if (left <= 0) { toast({ title: t('mu.limit'), tone: 'info' }); return; } noteShare(userId ?? ''); }
-    try {
-      if (typeof navigator.share === 'function') { await navigator.share({ text: msg }); return; }
-      await navigator.clipboard.writeText(msg); toast({ title: t('mu.copied'), tone: 'success' });
-    } catch (e) {
-      if ((e as { name?: string }).name === 'AbortError') return;
-      try { await navigator.clipboard.writeText(msg); toast({ title: t('mu.copied'), tone: 'success' }); }
-      catch { toast({ title: t('mu.fail'), tone: 'info' }); }
-    }
+    if (counts) { if (left <= 0) { toast({ title: t('mu.limit'), tone: 'info' }); return; } }
+    const r = await shareOrCopy({ text: msg }, msg);
+    if (counts && (r === 'shared' || r === 'copied')) noteShare(userId ?? '');   // a dismissed share sheet is not a share
+    if (r === 'copied') toast({ title: t('mu.copied'), tone: 'success' });
+    else if (r === 'failed') toast({ title: t('mu.fail'), tone: 'info' });
   }
 
   return (

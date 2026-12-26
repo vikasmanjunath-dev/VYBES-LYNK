@@ -82,7 +82,7 @@ export default function EventPage() {
       <Link to="/events" className="hit44 mb-3 inline-flex items-center gap-1 text-[0.9375rem] font-medium text-accent"><ArrowLeft className="h-4 w-4" aria-hidden /> {t('ep.all')}</Link>
 
       <section className="card space-y-4 p-4" aria-label={t('ep.about')}>
-        {e.phase === 'cancelled' && <p role="status" className="rounded-xl bg-danger/10 p-3 text-[0.9375rem] font-semibold text-danger">{t('ep.cancelledS')}</p>}
+        {e.phase === 'cancelled' && <p role="status" className="rounded-xl bg-danger/[0.08] p-3 text-[0.9375rem] font-semibold text-danger">{t('ep.cancelledS')}</p>}
         {club.data && <Link to={`/circles/${club.data.id}`} data-testid="event-club"><Chip tone="accent">{t('cd.official')} · {club.data.name}</Chip></Link>}
         {e.description ? <p className="whitespace-pre-line text-[1rem] leading-relaxed">{e.description}</p> : <p className="text-muted">{t('tp.noDetails')}</p>}
         <ul className="space-y-1.5 text-[0.9375rem] text-muted">
@@ -155,10 +155,10 @@ export default function EventPage() {
           <Button variant="danger" loading={busy === 'c'} onClick={() => run('c', async () => { await api.events.cancel(e.id, true); setDialog(null); }, t('ep.cancelledT'))}>{t('ep.cancelBtn')}</Button>
         </div>
       </Modal>
-      <Modal open={dialog === 'report'} onClose={() => setDialog(null)} title={t('ep.report')}>
+      <Modal open={dialog === 'report'} onClose={() => { if (!busy) setDialog(null); }} title={t('ep.report')}>
         <TextAreaField label={t('bd.repQ')} rows={3} value={text} maxLength={500} onChange={(x) => setText(x.target.value)} hint={t('ep.repH')} />
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setDialog(null)}>{t('bd.cancel')}</Button>
+          <Button variant="ghost" disabled={!!busy} onClick={() => setDialog(null)}>{t('bd.cancel')}</Button>
           <Button loading={busy === 'p'} disabled={text.trim().length < 3} onClick={() => run('p', async () => { await api.events.report(e.id, text); setDialog(null); setText(''); }, t('bd.sent'))}>{t('bd.send')}</Button>
         </div>
       </Modal>

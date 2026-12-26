@@ -3,7 +3,7 @@ import { cachedLevel, lookupLevel } from '../lib/verifyCache';
 
 /** When `on`, keeps only people with a verification level above 'none'. Unknown levels are hidden until answered. Never changes the data itself. */
 export function useVerifiedOnly<T extends { id: string }>(items: T[], on: boolean, keepId?: string): T[] {
-  const [, bump] = useState(0);
+  const [answered, bump] = useState(0);
   const ids = useMemo(() => items.map((i) => i.id).join(','), [items]);
   useEffect(() => {
     if (!on) return;
@@ -18,5 +18,5 @@ export function useVerifiedOnly<T extends { id: string }>(items: T[], on: boolea
     if (!on) return items;
     return items.filter((i) => i.id === keepId || ((l) => !!l && l !== 'none')(cachedLevel(i.id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [on, ids, items, keepId]);
+  }, [on, ids, items, keepId, answered]);
 }

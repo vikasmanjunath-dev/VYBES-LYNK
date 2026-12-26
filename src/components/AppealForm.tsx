@@ -1,10 +1,12 @@
+import { clearSent } from '../lib/sessionState';
 import { useState } from 'react';
+import { isString, useSessionState } from '../hooks/useSessionState';
 import { CAMPUS } from '../config/campus';
 import { useToast } from '../context/ToastContext';
 import { useAsync } from '../hooks/useAsync';
 import { useT } from '../hooks/useT';
 import { api } from '../lib/api';
-import { friendlyMessage } from '../lib/errors';
+import { ApiError, friendlyMessage } from '../lib/errors';
 import { Button } from './ui/Button';
 import { TextAreaField } from './ui/Field';
 
@@ -13,15 +15,20 @@ export function AppealForm() {
   const { toast } = useToast();
   const { t } = useT();
   const mine = useAsync(() => api.appeals.mine(), []);
-  const [text, setText] = useState('');
+  const [text, setText] = useSessionState('draft:appeal', '', isString, (v) => v === '');
   const [busy, setBusy] = useState(false);
   const a = mine.data;
   if (mine.loading && !a) return null;
   if (a?.status === 'pending') return <p className="rounded-xl bg-[rgb(var(--fill)/0.14)] p-3 text-sm" data-testid="appeal-pending">{t('ap.pending').replace('{n}', String(CAMPUS.moderationSlaHours))}</p>;
   async function submit() {
     setBusy(true);
-    try { await api.appeals.submit(text); setText(''); toast({ title: t('ap.sent'), tone: 'success' }); mine.reload(); }
-    catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); }
+    try { await api.appeals.submit(text); setText((now) => clearSent(now, text)); toast({ title: t('ap.sent'), tone: 'success' }); mine.reload(); }
+    catch (e) {
+      // the generic texts for these two codes are about other actions (hourly limits, option pickers)
+      const code = e instanceof ApiError ? e.code : null;
+      toast({ title: code === 'rate_limited' ? t('ap.limit') : code === 'invalid_request' ? t('ap.closed') : friendlyMessage(e), tone: 'error' });
+      if (code === 'invalid_request') mine.reload();
+    }
     finally { setBusy(false); }
   }
   return (

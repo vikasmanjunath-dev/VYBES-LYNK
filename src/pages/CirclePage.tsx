@@ -37,9 +37,9 @@ export default function CirclePage() {
   const isMember = !!c?.is_member;
   const [who, setWho] = useState('');
   const members = useLiveQuery(() => (isMember ? api.circles.members(id) : Promise.resolve([] as CircleMember[])), [id, isMember], { poll: POLL });
-  const officialQ = useAsync(() => api.clubs.official().catch(() => []), [id]);
+  const officialQ = useAsync(() => api.clubs.official(), [id]);
   const isOfficial = (officialQ.data ?? []).some((x) => x.id === id);
-  const clubEvents = useAsync(() => api.clubs.events(id).catch(() => []), [id, isOfficial]);
+  const clubEvents = useAsync(() => api.clubs.events(id), [id, isOfficial]);
   const admin = useAsync(() => api.moderation.amIAdmin().catch(() => false), []);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<'edit' | 'leave' | 'report' | null>(null);
@@ -73,7 +73,7 @@ export default function CirclePage() {
       action={
         <MoreMenu label={t('safe.more').replace('{name}', c.name)}>
           <MenuItem icon={<Flag className="h-[18px] w-[18px]" aria-hidden />} onSelect={() => setDialog('report')}>{t('cp.report')}</MenuItem>
-          {admin.data && (
+          {admin.data && officialQ.data && (
             <MenuItem icon={<BadgeCheck className="h-[18px] w-[18px]" aria-hidden />}
               onSelect={() => { void api.clubs.setOfficial(c.id, !isOfficial).then(() => { officialQ.reload(); toast({ title: t(isOfficial ? 'cp.unofficialT' : 'cp.officialT'), tone: 'success' }); }).catch((e) => toast({ title: friendlyMessage(e), tone: 'error' })); }}>
               {t(isOfficial ? 'cp.rmOfficial' : 'cp.mkOfficial')}
@@ -108,9 +108,18 @@ export default function CirclePage() {
         </div>
       </section>
 
+      {/* Without the club list, members would silently lose the badge and the announcements. */}
+      {isMember && officialQ.error && <div className="mt-5"><ErrorState message={officialQ.error} onRetry={officialQ.reload} /></div>}
+
       {isMember && isOfficial && <ClubAnnouncements circleId={c.id} canPost={manage} />}
 
-      {(clubEvents.data ?? []).length > 0 && (
+      {clubEvents.error && (
+        <section className="mt-5" aria-label={t('cp.clubEvents')}>
+          <h2 className="mb-2 flex items-center gap-2 px-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted"><CalendarDays className="h-4 w-4" aria-hidden /> {t('circle.events')}</h2>
+          <ErrorState message={clubEvents.error} onRetry={clubEvents.reload} />
+        </section>
+      )}
+      {!clubEvents.error && (clubEvents.data ?? []).length > 0 && (
         <section className="mt-5" aria-label={t('cp.clubEvents')}>
           <h2 className="mb-2 flex items-center gap-2 px-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted"><CalendarDays className="h-4 w-4" aria-hidden /> {t('circle.events')}</h2>
           <ul className="card divide-y-[0.5px] divide-line" data-testid="club-events">
@@ -136,7 +145,7 @@ export default function CirclePage() {
             {(members.data?.length ?? 0) >= MEMBER_SEARCH_FROM && (
               <div className="mb-2">
                 <label className="sr-only" htmlFor="member-search">{t('circle.findMember')}</label>
-                <input id="member-search" type="search" className="input min-h-11 w-full" placeholder={t('circle.findMember')} value={who} onChange={(e) => setWho(e.target.value)} />
+                <input id="member-search" type="search" maxLength={80} className="input min-h-11 w-full" placeholder={t('circle.findMember')} value={who} onChange={(e) => setWho(e.target.value)} />
                 {filterMembers(members.data ?? [], who).length === 0 && <p role="status" className="px-1 pt-1 text-sm text-muted">{t('circle.noMember')}</p>}
               </div>
             )}

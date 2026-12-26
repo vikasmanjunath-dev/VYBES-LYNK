@@ -26,7 +26,7 @@ export function TagInput({ label, value, onChange, max = 10 }: { label: string; 
       <div className="flex gap-2">
         <input id={id} className="input" value={text} maxLength={MAX_INTEREST_LEN} disabled={full} placeholder={t(full ? 'tg.full' : 'tg.type')}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); if (text.trim()) add(text); } }} />
+          onKeyDown={(e) => { if (e.nativeEvent.isComposing) return; if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); if (text.trim()) add(text); } }} />
         <Button aria-label={t('tg.addAria').replace('{label}', label)} disabled={full || !text.trim()} onClick={() => add(text)} icon={<Plus className="h-4 w-4" aria-hidden />}>{t('tg.add')}</Button>
       </div>
       {value.length > 0 && (
@@ -35,7 +35,7 @@ export function TagInput({ label, value, onChange, max = 10 }: { label: string; 
             <li key={tag}>
               <Chip tone="accent" className="gap-1 pr-0.5">
                 #{tag}
-                <button type="button" aria-label={t('tg.remove').replace('{t}', tag)} onClick={() => onChange(value.filter((x) => x !== tag))} className="hit44 grid h-8 w-8 place-items-center rounded-full hover:bg-accent/25">
+                <button type="button" aria-label={t('tg.remove').replace('{t}', tag)} onClick={() => onChange(value.filter((x) => x !== tag))} className="hit44 grid h-8 w-8 place-items-center rounded-full hover:ring-1 hover:ring-inset hover:ring-accent">
                   <X className="h-3 w-3" aria-hidden />
                 </button>
               </Chip>

@@ -20,7 +20,7 @@ export default function SafetyPage() {
       </div>
       <h1 className="text-3xl font-bold tracking-tight">{t('sf.title')}</h1>
 
-      <section className="mt-6 rounded-[18px] bg-danger/10 p-4" aria-labelledby="emergency-h">
+      <section className="mt-6 rounded-[18px] bg-danger/[0.08] p-4" aria-labelledby="emergency-h">
         <h2 id="emergency-h" className="text-lg font-bold text-ink">{t('sf.emergency')}</h2>
         <p className="mt-1 text-[0.9375rem]">{t('sf.danger')}</p>
         <ul className="mt-3 space-y-2">

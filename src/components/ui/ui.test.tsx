@@ -74,6 +74,24 @@ describe('Modal', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(close).toHaveBeenCalled();
   });
+  it('opens a form on its first text field, not the close button', () => {
+    wrap(<Modal open onClose={() => {}} title="F"><button>Other</button><input aria-label="Name" /></Modal>);
+    expect(document.activeElement).toBe(screen.getByLabelText('Name'));
+  });
+  it('does not skip a list that comes before the text box', () => {
+    wrap(<Modal open onClose={() => {}} title="R"><select aria-label="Reason"><option>a</option></select><textarea aria-label="More" /></Modal>);
+    expect(document.activeElement).toBe(screen.getByLabelText('Reason'));
+  });
+  it('freezes the page while open, also with two dialogs, and releases it on close', () => {
+    const root = document.documentElement;
+    const one = wrap(<Modal open onClose={() => {}} title="A"><button>x</button></Modal>);
+    const two = wrap(<Modal open onClose={() => {}} title="B"><button>y</button></Modal>);
+    expect(root.classList.contains('vl-lock')).toBe(true);
+    one.unmount();
+    expect(root.classList.contains('vl-lock')).toBe(true);
+    two.unmount();
+    expect(root.classList.contains('vl-lock')).toBe(false);
+  });
 });
 
 describe('safeImageUrl (S-02 allow-list)', () => {
@@ -109,5 +127,14 @@ describe('Segmented keyboard', () => {
     fireEvent.keyDown(a!, { key: 'ArrowLeft' });
     expect(onChange).toHaveBeenCalledWith('b');
     expect(document.activeElement).toBe(b);
+  });
+});
+
+describe('Modal focus trap', () => {
+  it('brings Tab back when focus has dropped to the page behind (a busy or removed button)', () => {
+    render(<Modal open onClose={() => undefined} title="Send"><button type="button">Send now</button></Modal>);
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.keyDown(document.body, { key: 'Tab' });
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
   });
 });

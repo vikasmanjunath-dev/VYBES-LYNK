@@ -27,6 +27,8 @@ export function validateRelease(env: EnvLike): ReleaseReport {
   const warnings: string[] = [];
   const need = (k: string, why: string) => { if (!has(env, k)) errors.push(`${k} is not set (${why}).`); };
 
+  if (val(env, 'VITE_E2E_FAULTS') === 'true') errors.push('VITE_E2E_FAULTS is for browser tests only: unset it.');
+
   // --- backend
   need('VITE_SUPABASE_URL', 'backend URL');
   need('VITE_SUPABASE_ANON_KEY', 'public anon key');
@@ -76,6 +78,12 @@ export function validateRelease(env: EnvLike): ReleaseReport {
     warnings.push('VITE_LEGAL_REVIEWED is not "true": the Terms/Privacy pages will show "pending counsel review". Set it only after a lawyer signs off.');
   }
   return { errors, warnings };
+}
+
+/** The browser-test failure switch is allowed only in the test build (dist-e2e): not on Vercel (dist), not in the Android app (cap sync reads dist), demo or not. */
+export function checkE2eSwitch(env: EnvLike, outDir: string): string | null {
+  if (val(env, 'VITE_E2E_FAULTS') !== 'true' || /(^|[\\/])dist-e2e[\\/]?$/.test(outDir)) return null;
+  return 'VITE_E2E_FAULTS is for browser tests only (--outDir dist-e2e): unset it.';
 }
 
 /** Every external host the app loads from must be allowed by the CSP shipped in vercel.json. */

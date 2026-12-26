@@ -1,5 +1,5 @@
 import { Flag, MoreHorizontal, ShieldBan } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSocial } from '../context/SocialContext';
 import { useT } from '../hooks/useT';
@@ -72,7 +72,7 @@ export function SafetyActions({ person, onBlocked }: { person: Pick<Profile, 'id
             {/* the value stays English: it is what moderators read */}
             {REPORT_REASONS.map((r, i) => <option key={r.label} value={r.label}>{t(`rr.${i as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)}</option>)}
           </SelectField>
-          <TextAreaField label={t('safe.details')} maxLength={400} value={details} onChange={(e) => setDetails(e.target.value)} placeholder={t('safe.detailsPh')} />
+          <TextAreaField disabled={busy} label={t('safe.details')} maxLength={400} value={details} onChange={(e) => setDetails(e.target.value)} placeholder={t('safe.detailsPh')} />
           <p className="text-[0.8125rem] text-muted">{t('safe.private')}</p>
         </div>
         <div className="mt-4 flex justify-end gap-2">
@@ -122,7 +122,8 @@ export function MoreMenu({ label, children }: { label: string; children: React.R
     };
   }, [open]);
 
-  useEffect(() => { if (open && pos) menu.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus(); }, [open, pos]);
+  // with the commit that draws the menu: a late effect could pull focus back after an item was already chosen
+  useLayoutEffect(() => { if (open && pos) menu.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus(); }, [open, pos]);
 
   return (
     <>
@@ -138,7 +139,8 @@ export function MoreMenu({ label, children }: { label: string; children: React.R
           ref={menu} id={id} role="menu" aria-label={label}
           style={{ position: 'fixed', top: pos.top, right: pos.right }}
           className="glass z-[2000] min-w-[13rem] rounded-2xl p-1 shadow-floating ring-1 ring-black/5"
-          onClick={() => close(false)}
+          /* runs after the item's own handler and before the next render: a dialog it opens returns focus to the menu button */
+          onClick={() => close()}
         >
           {children}
         </div>,

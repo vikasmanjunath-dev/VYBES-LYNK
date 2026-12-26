@@ -1,3 +1,4 @@
+import { deviceLocale } from '../lib/badgeText';
 import type { Key } from '../lib/i18n';
 import { useT } from '../hooks/useT';
 import clsx from 'clsx';
@@ -129,7 +130,7 @@ export default function MapPage() {
     if (presence.ghost && presence.live) return { text: t('mp.ghost'), tone: 'text-muted' };
     switch (presence.status) {
       case 'starting': return { text: t('mp.getting'), tone: 'text-muted' };
-      case 'live': return { text: presence.liveUntil ? t('mp.liveUntil').replace('{t}', new Date(presence.liveUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) : t('mp.live'), tone: 'text-ok' };
+      case 'live': return { text: presence.liveUntil ? t('mp.liveUntil').replace('{t}', new Date(presence.liveUntil).toLocaleTimeString(deviceLocale(), { hour: 'numeric', minute: '2-digit' })) : t('mp.live'), tone: 'text-ok' };
       case 'outside': return { text: t('mp.outside'), tone: 'text-warn' };
       case 'denied': return { text: presence.error ?? t('mp.denied'), tone: 'text-danger' };
       case 'error': return { text: presence.error ?? t('mp.unavail'), tone: 'text-danger' };

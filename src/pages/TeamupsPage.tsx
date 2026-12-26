@@ -46,12 +46,12 @@ export default function TeamupsPage() {
 
       <div className="relative mt-3">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
-        <input type="search" aria-label={t('ct.tSearch')} placeholder={t('ct.tPh')} className="input h-11 pl-10" value={query}
+        <input type="search" maxLength={80} aria-label={t('ct.tSearch')} placeholder={t('ct.tPh')} className="input h-11 pl-10" value={query}
           onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} onKeyDown={(e) => { if (e.key === 'Escape' && query) { setQuery(''); setLimit(PAGE); } }} />
       </div>
       <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t('ct.tKind')}>
         {TEAMUP_KINDS.map((k) => (
-          <ToggleChip key={k.id} selected={kind === k.id} onClick={() => { setKind(kind === k.id ? null : k.id); setLimit(PAGE); }}>{k.label}</ToggleChip>
+          <ToggleChip key={k.id} selected={kind === k.id} onClick={() => { setKind(kind === k.id ? null : k.id); setLimit(PAGE); }}>{t(`cd.kind.${k.id}`)}</ToggleChip>
         ))}
       </div>
 
@@ -77,7 +77,7 @@ export default function TeamupsPage() {
       {creating && (
         <TeamupEditor open onClose={() => setCreating(false)} onCreate={async (d) => {
           const id = await api.teamups.create(d);
-          toast({ title: 'Posted', body: 'You will see answers on the post.', tone: 'success' });
+          toast({ title: t('ts.tm'), body: t('ts.tmB'), tone: 'success' });
           nav(`/teamups/${id}`);
         }} />
       )}

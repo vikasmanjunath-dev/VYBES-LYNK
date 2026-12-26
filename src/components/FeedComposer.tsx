@@ -5,7 +5,7 @@ import { isString, useSessionState } from '../hooks/useSessionState';
 import { useToast } from '../context/ToastContext';
 import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
-import { CONFESSION_NOTE, MOOD_BG, MOOD_LABEL } from '../lib/feed';
+import { CONFESSION_NOTE, MOOD_BG } from '../lib/feed';
 import { STORY_MOODS, type FeedKind, type StoryMood } from '../lib/types';
 import { Button } from './ui/Button';
 import { ToggleChip } from './ui/Chip';
@@ -39,13 +39,13 @@ export function FeedComposer({ kind, onClose, onPosted }: { kind: FeedKind; onCl
 
   return (
     <Modal open onClose={() => !busy && onClose()} title={t(`fd.t.${kind}`)}>
-      <div className="space-y-3">
+      <fieldset disabled={busy} className="min-w-0 space-y-3">
         <TextAreaField label={t(`fd.q.${kind}`)} rows={kind === 'poll' ? 2 : 4} maxLength={max}
           value={body} onChange={(e) => setBody(e.target.value)} hint={`${body.length}/${max}. ${t('bh.noContact')}`} data-autofocus />
         {kind === 'story' && (
           <>
             <div role="group" aria-label={t('fd.colour')} className="flex flex-wrap gap-2">
-              {STORY_MOODS.map((k) => <ToggleChip key={k} selected={mood === k} onClick={() => setMood(k)}>{MOOD_LABEL[k]}</ToggleChip>)}
+              {STORY_MOODS.map((k) => <ToggleChip key={k} selected={mood === k} onClick={() => setMood(k)}>{t(`mood.${k}`)}</ToggleChip>)}
             </div>
             <div className="rounded-xl px-4 py-6 text-center" style={{ background: MOOD_BG[mood] }} aria-label={t('fd.preview')}><p className="whitespace-pre-line text-lg font-bold text-white">{body.trim() || t('fd.yourStory')}</p></div>
             <p className="text-[0.8125rem] text-muted">{t('fd.gone')}</p>
@@ -66,7 +66,7 @@ export function FeedComposer({ kind, onClose, onPosted }: { kind: FeedKind; onCl
           </>
         )}
         {kind === 'confession' && <p className="rounded-xl bg-[rgb(var(--fill)/0.12)] p-3 text-[0.8125rem]" data-testid="confession-note">{CONFESSION_NOTE}</p>}
-      </div>
+      </fieldset>
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose} disabled={busy}>{t('bd.cancel')}</Button>
         <Button loading={busy} disabled={!ready} onClick={() => void send()}>{kind === 'confession' ? t('fd.check') : t('bd.ePost')}</Button>

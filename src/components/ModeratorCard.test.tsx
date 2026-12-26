@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../lib/api';
+import { resetLangCache, setLang } from '../lib/i18n';
 import { ModeratorCard } from './ModeratorCard';
 
 afterEach(() => vi.restoreAllMocks());
@@ -46,5 +47,16 @@ describe('ModeratorCard', () => {
     queues([]).mockRejectedValue(new Error('offline'));
     show();
     expect((await screen.findByTestId('moderator-card')).textContent).toContain('1 queue could not be checked');
+  });
+  it.each([['hi', '2 रिपोर्ट समीक्षा', 'समय पार, 30 घंटे'], ['kn', '2 ವರದಿಗಳು ಪರಿಶೀಲನೆಗೆ', 'ಅವಧಿ ಮೀರಿದೆ, 30 ಗಂಟೆ']] as const)('is worded in %s', async (lang, count, wait) => {
+    setLang(lang);
+    try {
+      queues([{ created_at: ago(2), category: 'stalking' }], [{ created_at: ago(30) }]);
+      show();
+      const card = await screen.findByTestId('moderator-card');
+      await waitFor(() => expect(card.textContent).toContain(count));
+      expect(card.textContent).toContain(wait);
+      expect(card.textContent).not.toMatch(/[A-Za-z]{3}/);
+    } finally { setLang('en'); localStorage.clear(); resetLangCache(); }
   });
 });

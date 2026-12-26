@@ -248,10 +248,10 @@ export const CampusMap = forwardRef<MapHandle, Props>(function CampusMap(
         continue;
       }
       const marker = it.type === 'cluster'
-        ? L.marker([it.lat, it.lng], { icon: clusterIcon(buildCluster(it.ids.length)), keyboard: true, title: `${it.ids.length} people - zoom in`, alt: `${it.ids.length} people`, zIndexOffset: 200 })
+        ? L.marker([it.lat, it.lng], { icon: clusterIcon(buildCluster(it.ids.length)), keyboard: true, title: t('ui.mapZoom').replace('{n}', String(it.ids.length)), alt: t('ui.mapCount').replace('{n}', String(it.ids.length)), zIndexOffset: 200 })
         : L.marker([it.lat, it.lng], {
             icon: pinIcon(buildPin(it.person, it.kind, it.ghost)), keyboard: true,
-            title: it.ghost ? 'You (hidden from others)' : it.person.full_name, alt: it.person.full_name,
+            title: it.ghost ? t('ui.mapYouHidden') : it.person.full_name, alt: it.person.full_name,
             zIndexOffset: it.kind === 'me' ? 1000 : it.kind === 'friend' ? 500 : 0,
           });
       marker.addTo(m);
@@ -277,7 +277,7 @@ export const CampusMap = forwardRef<MapHandle, Props>(function CampusMap(
       setTimeout(() => entry.marker.remove(), 200);
       markers.current.delete(key);
     }
-  }, [people, meId, connectedIds, requestedIds, ghostPos, selectedId, zoom]);
+  }, [people, meId, connectedIds, requestedIds, ghostPos, selectedId, zoom, t]);
 
   // highlight the selected pin (scale 1.25 + lift) and dim the rest to 70 %
   useEffect(() => {

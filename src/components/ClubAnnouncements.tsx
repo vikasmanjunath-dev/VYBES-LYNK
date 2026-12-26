@@ -1,3 +1,5 @@
+import { clearSent } from '../lib/sessionState';
+import { deviceLocale } from '../lib/badgeText';
 import { Megaphone, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '../context/ToastContext';
@@ -7,20 +9,21 @@ import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
 import { ANNOUNCE_MAX } from '../lib/types';
 import { Button } from './ui/Button';
+import { ErrorState } from './ui/Feedback';
 import { TextAreaField } from './ui/Field';
 
-const dayLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const dayLabel = (iso: string) => new Date(iso).toLocaleDateString(deviceLocale(), { day: 'numeric', month: 'short' });
 
 /** Short club notices for members (14 days). Owners and moderators of official clubs can post and pin. */
 export function ClubAnnouncements({ circleId, canPost }: { circleId: string; canPost: boolean }) {
   const { toast } = useToast();
   const { t } = useT();
-  const list = useAsync(() => api.clubs.announcements(circleId).catch(() => []), [circleId]);
+  const list = useAsync(() => api.clubs.announcements(circleId), [circleId]);
   const [body, setBody] = useState('');
   const [pinned, setPinned] = useState(false);
   const [busy, setBusy] = useState(false);
   const items = list.data ?? [];
-  if (!canPost && items.length === 0) return null;
+  if (!canPost && items.length === 0 && !list.error) return null;
 
   async function act(fn: () => Promise<unknown>, ok: string) {
     setBusy(true);
@@ -32,6 +35,7 @@ export function ClubAnnouncements({ circleId, canPost }: { circleId: string; can
   return (
     <section className="mt-5" aria-labelledby="announce-heading" data-testid="announcements">
       <h2 id="announce-heading" className="mb-2 flex items-center gap-2 px-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted"><Megaphone className="h-4 w-4" aria-hidden /> {t('circle.announcements')}</h2>
+      {list.error && <div className="mb-3"><ErrorState message={list.error} onRetry={list.reload} /></div>}
       {items.length > 0 ? (
         <ul className="card divide-y-[0.5px] divide-line">
           {items.map((a) => (
@@ -48,9 +52,9 @@ export function ClubAnnouncements({ circleId, canPost }: { circleId: string; can
             </li>
           ))}
         </ul>
-      ) : <p className="card p-4 text-[0.9375rem] text-muted">{t('an.none')}</p>}
+      ) : list.data && !list.error && <p className="card p-4 text-[0.9375rem] text-muted">{t('an.none')}</p>}
       {canPost && (
-        <form className="card mt-3 space-y-3 p-4" onSubmit={(e) => { e.preventDefault(); void act(async () => { await api.clubs.announce(circleId, body, pinned); setBody(''); setPinned(false); }, t('an.posted')); }}>
+        <form className="card mt-3 space-y-3 p-4" onSubmit={(e) => { e.preventDefault(); void act(async () => { await api.clubs.announce(circleId, body, pinned); setBody((now) => clearSent(now, body)); setPinned(false); }, t('an.posted')); }}>
           <TextAreaField label={t('an.new')} rows={3} value={body} maxLength={ANNOUNCE_MAX} onChange={(e) => setBody(e.target.value)} hint={t('an.hint').replace('{n}', String(ANNOUNCE_MAX))} />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button type="button" aria-pressed={pinned} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[0.9375rem] font-semibold text-accent" onClick={() => setPinned((v) => !v)}>

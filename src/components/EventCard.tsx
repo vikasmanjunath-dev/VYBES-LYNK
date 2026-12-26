@@ -8,6 +8,7 @@ import { phaseBadge, whenText } from '../lib/events';
 import { CountdownChip } from './CountdownChip';
 import { enter, m } from '../lib/motion';
 import type { CampusEvent } from '../lib/types';
+import { NewTag } from './NewTag';
 import { Chip } from './ui/Chip';
 
 /** Browse-list card; the whole card is one link to the event. */
@@ -21,7 +22,7 @@ export function EventCard({ event, index = 0 }: { event: CampusEvent; index?: nu
         <h3 className="text-[1.0625rem] font-semibold leading-snug">
           <Link to={`/events/${event.id}`} className="after:absolute after:inset-0 after:content-['']">{event.title}</Link>
         </h3>
-        <Chip tone="accent">{t(`cd.cat.${event.category}`)}</Chip>
+        <span className="flex shrink-0 items-center gap-1.5"><NewTag at={event.created_at} hours={24} show={event.phase === 'upcoming' || event.phase === 'live'} /><Chip tone="accent">{t(`cd.cat.${event.category}`)}</Chip></span>
       </div>
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.875rem] text-muted">
         <span className="inline-flex items-center gap-1.5"><CalendarClock className="h-4 w-4" aria-hidden /> {whenText(event, ...dateLocale(lang))}</span>

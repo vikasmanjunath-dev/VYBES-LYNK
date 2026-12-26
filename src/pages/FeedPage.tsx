@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { ConfessionCard, PollCard, StoryCard, type FeedActions } from '../components/FeedCards';
 import { FeedComposer } from '../components/FeedComposer';
 import { GroupsSwitch } from '../components/GroupsSwitch';
@@ -9,6 +10,7 @@ import { Segmented } from '../components/ui/Chip';
 import { CardSkeletons, EmptyState, ErrorState } from '../components/ui/Feedback';
 import { TextAreaField } from '../components/ui/Field';
 import { Modal } from '../components/ui/Modal';
+import { useFeedEnabled } from '../hooks/useFeedEnabled';
 import { useT } from '../hooks/useT';
 import { useToast } from '../context/ToastContext';
 import { useLiveQuery } from '../hooks/useLiveQuery';
@@ -19,6 +21,7 @@ import type { FeedKind, FeedPost } from '../lib/types';
 export default function FeedPage() {
   const { toast } = useToast();
   const { t } = useT();
+  const enabled = useFeedEnabled();
   const [kind, setKind] = useState<FeedKind>('story');
   const [composing, setComposing] = useState(false);
   const [reporting, setReporting] = useState<FeedPost | null>(null);
@@ -41,6 +44,8 @@ export default function FeedPage() {
     catch (e) { fail(e); } finally { setBusy(false); }
   }
 
+  if (enabled === false) return <Navigate to="/circles" replace />;
+
   return (
     <Page title={t('fd.title')} subtitle={t('fd.sub')}
       action={<Button size="sm" icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setComposing(true)}>{t(`fd.new.${kind}`)}</Button>}>
@@ -62,11 +67,11 @@ export default function FeedPage() {
           )}
       </div>
       {composing && <FeedComposer kind={kind} onClose={() => setComposing(false)} onPosted={() => list.reload()} />}
-      <Modal open={!!reporting} onClose={() => setReporting(null)} title={t('bd.repT')}>
+      <Modal open={!!reporting} onClose={() => { if (!busy) setReporting(null); }} title={t('bd.repT')}>
         <TextAreaField label={t('bd.repQ')} rows={3} value={reason} maxLength={300} onChange={(x) => setReason(x.target.value)}
           hint={t('fd.repH')} />
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setReporting(null)}>{t('bd.cancel')}</Button>
+          <Button variant="ghost" disabled={busy} onClick={() => setReporting(null)}>{t('bd.cancel')}</Button>
           <Button loading={busy} disabled={reason.trim().length < 3} onClick={() => void sendReport()}>{t('bd.send')}</Button>
         </div>
       </Modal>

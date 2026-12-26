@@ -1,3 +1,5 @@
+import { readSession, writeSession } from '../lib/sessionState';
+import { deviceLocale } from '../lib/badgeText';
 import { Highlight } from './Highlight';
 import { searchMessages } from '../lib/chatSearch';
 import { ArrowUp, Bell, BellOff, Copy, Flag, MessageCircle, Search, Trash2, VolumeX } from 'lucide-react';
@@ -19,13 +21,14 @@ import { useSingleFlight } from '../hooks/useSingleFlight';
 import { friendlyMessage } from '../lib/errors';
 import type { GroupMessage, GroupScope } from '../lib/types';
 import { ChatPhoto, PHOTO_PLACEHOLDER, PhotoSender } from './ChatPhoto';
+import { focusBubble, MessageBubble } from './MessageBubble';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
 import { TextAreaField } from './ui/Field';
 import { Modal } from './ui/Modal';
 
 const POLL = { activeMs: 5000, idleMs: 30_000, idleAfterMs: 120_000 } as const;
-const fmt = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const fmt = (iso: string) => new Date(iso).toLocaleTimeString(deviceLocale(), { hour: 'numeric', minute: '2-digit' });
 
 /** Chat for the people in a circle, an event or an accepted team-up. Render it only for members. */
 export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: string; title?: string }) {
@@ -59,22 +62,28 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
   const checkAway = (el: HTMLElement) => { stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; setAway(!stick.current); };
   const toLatest = () => { const el = scroller.current; stick.current = true; setAway(false); if (el) el.scrollTop = el.scrollHeight; };
 
+  // Unknown until the server says: a muted chat must not be shown as ringing because the request failed.
+  const [pref, setPref] = useState<{ key: string; on: boolean }>();
+  const known = useRef('');
+  const notify = pref?.key === `${scope}:${id}` ? pref.on : null;
+  const setNotify = (on: boolean) => setPref({ key: `${scope}:${id}`, on });
+
   const load = useCallback(async () => {
     try {
       const first = opened.current !== `${scope}:${id}`;
-      const [list, unread] = await Promise.all([api.groupChat.list(scope, id), first ? api.groupChat.unread().catch(() => []) : null]);
-      if (unread && opened.current !== `${scope}:${id}`) {   // a second load racing the first must not overwrite the line
+      const key = `${scope}:${id}`;
+      const [list, unread] = await Promise.all([api.groupChat.list(scope, id), first || known.current !== key ? api.groupChat.unread().catch(() => null) : null]);
+      if (unread) { known.current = key; setPref({ key, on: unread.find((g) => g.scope === scope && g.scope_id === id)?.notify ?? true }); }
+      if (first && opened.current !== key) {   // a second load racing the first must not overwrite the line
         opened.current = `${scope}:${id}`;
-        setDivider({ key: opened.current, msg: firstUnreadInGroup(list, unread.find((g) => g.scope === scope && g.scope_id === id)?.unread ?? 0) });
+        setDivider({ key: opened.current, msg: firstUnreadInGroup(list, unread?.find((g) => g.scope === scope && g.scope_id === id)?.unread ?? 0) });
       }
       setRows(list); setError(null);
     }
     catch (e) { setError(friendlyMessage(e)); }
   }, [scope, id]);
-  const [notify, setNotify] = useState(true);
   useLiveTick(async () => { await load(); void api.groupChat.markRead(scope, id).catch(() => undefined); },
     { key: `${scope}:${id}`, poll: POLL, signals: [(cb) => api.groupChat.subscribe(scope, id, cb)] });
-  useEffect(() => { let off = false; void api.groupChat.unread().then((g) => { if (!off) setNotify(g.find((x) => x.scope === scope && x.scope_id === id)?.notify ?? true); }).catch(() => undefined); return () => { off = true; }; }, [scope, id]);
   useEffect(() => {
     const el = scroller.current;
     if (line.current && el && jumped.current !== divider?.msg) {
@@ -99,7 +108,13 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
     setText('');   // clear at once so a quick second message is never lost or sent twice
     setBusy(true);
     try { await api.groupChat.send(scope, id, body); toLatest(); await load(); }
-    catch (err) { setText((t) => t || body); toast({ title: friendlyMessage(err), tone: 'error' }); }
+    catch (err) {
+      // keep both the failed message and anything typed since, even if the chat was left meanwhile
+      const key = `draft:${scope}:${id}`;
+      const back = (now: string) => (now ? `${body}\n${now}` : body);
+      writeSession(key, back(readSession(key, '', isString)), (v) => v === '');
+      setText(() => readSession(key, body, isString));
+      toast({ title: friendlyMessage(err), tone: 'error' }); }
     finally { setBusy(false); }
   }
   const act = (fn: () => Promise<void>, ok: string) => once(async () => {
@@ -114,15 +129,15 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
         <div className="ml-auto flex items-center gap-2">
         <button type="button" aria-label={t(find === null ? 'cs.open' : 'cs.close')} aria-expanded={find !== null} onClick={() => setFind((v) => (v === null ? '' : null))}
           className="hit44 grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-[rgb(var(--fill)/0.14)]"><Search className="h-[18px] w-[18px]" aria-hidden /></button>
-        <button type="button" aria-pressed={!notify} aria-label={t(notify ? 'gc.mute' : 'gc.unmute')} className="hit44 grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-[rgb(var(--fill)/0.14)]"
+        <button type="button" disabled={notify === null} aria-pressed={notify === false} aria-label={t(notify === false ? 'gc.unmute' : 'gc.mute')} className="hit44 grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-[rgb(var(--fill)/0.14)] disabled:opacity-40"
           onClick={() => { const next = !notify; setNotify(next); void api.groupChat.setNotify(scope, id, next).catch((e) => { setNotify(!next); toast({ title: friendlyMessage(e), tone: 'error' }); }); }}>
-          {notify ? <Bell className="h-[18px] w-[18px]" aria-hidden /> : <BellOff className="h-[18px] w-[18px]" aria-hidden />}
+          {notify !== false ? <Bell className="h-[18px] w-[18px]" aria-hidden /> : <BellOff className="h-[18px] w-[18px]" aria-hidden />}
         </button>
         </div>
       </div>
       {find !== null && (
         <div className="mb-2">
-          <input type="search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setFind(null); }} aria-label={t('cs.open')} placeholder={t('cs.open')} className="input min-h-11 w-full" />
+          <input type="search" maxLength={80} autoFocus value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setFind(null); }} aria-label={t('cs.open')} placeholder={t('cs.open')} className="input min-h-11 w-full" />
           {find.trim() && <p role="status" className="mt-1 px-1 text-[0.8125rem] text-muted">{t('cs.found').replace('{n}', String(visible.length))}{earlier.hasMore && ` · ${t('cs.loaded')}`}</p>}
         </div>
       )}
@@ -152,16 +167,17 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
                             <Avatar name={m.sender_name} id={m.sender_id} url={m.sender_avatar} size="xs" />{m.sender_name}
                           </Link>
                         )}
-                        <button type="button" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}
+                        <MessageBubble open={open === m.id} onToggle={() => setOpen(open === m.id ? null : m.id)}
+                          photo={m.image_path ? <ChatPhoto path={m.image_path} mine={m.mine} /> : null}
                           className={`max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] px-3.5 py-2 text-left text-[1rem] leading-snug ${m.mine ? 'rounded-br-md bg-grad text-white' : 'rounded-bl-md bg-[rgb(var(--fill)/0.14)] text-ink'}`}>
-                          {m.image_path && <ChatPhoto path={m.image_path} mine={m.mine} />}
                           {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Highlight text={m.body} query={find} />}
                           <span className={`mt-0.5 block text-right text-[0.6875rem] ${m.mine ? 'text-white/85' : 'text-muted'}`}>{fmt(m.created_at)}</span>
-                        </button>
+                          {m.image_path && <span className="sr-only">. {t('gc.actions')}</span>}
+                        </MessageBubble>
                         {open === m.id && (
                           <span className="mt-1 flex flex-wrap gap-1.5">
                             {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Button size="sm" variant="ghost" icon={<Copy className="h-4 w-4" aria-hidden />} onClick={() => { setOpen(null); void navigator.clipboard.writeText(m.body).then(() => toast({ title: t('chat.copied'), tone: 'success' }), () => toast({ title: friendlyMessage(null), tone: 'error' })); }}>{t('chat.copy')}</Button>}
-                            {!m.mine && <Button size="sm" variant="ghost" icon={<Flag className="h-4 w-4" aria-hidden />} onClick={() => { setReporting(m); setOpen(null); }}>{t('dm.repBtn')}</Button>}
+                            {!m.mine && <Button size="sm" variant="ghost" icon={<Flag className="h-4 w-4" aria-hidden />} onClick={(e) => { focusBubble(e.currentTarget); setReporting(m); setOpen(null); }}>{t('dm.repBtn')}</Button>}
                             {!m.mine && <Button size="sm" variant="ghost" icon={<VolumeX className="h-4 w-4" aria-hidden />} onClick={() => void act(() => api.safety.mute(m.sender_id), t('gc.muted').replace('{name}', m.sender_name))}>{t('dm.muteBtn')}</Button>}
                             {m.can_delete && <Button size="sm" variant="ghost" icon={<Trash2 className="h-4 w-4" aria-hidden />} onClick={() => void act(() => api.groupChat.remove(m.id), t('dm.removed'))}>{t('dm.delBtn')}</Button>}
                           </span>
@@ -184,7 +200,7 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
           <PhotoSender onSend={async (photo, caption) => { await api.groupChat.sendImage(scope, id, photo, caption); stick.current = true; await load(); }} />
           <label className="sr-only" htmlFor={`gc-${id}`}>{t('dm.msg')}</label>
           <textarea id={`gc-${id}`} rows={1} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
             placeholder={t('dm.groupPh')} className="input max-h-28 min-h-11 flex-1 resize-none rounded-[22px] py-2.5" />
           <Button type="submit" variant="primary" disabled={!text.trim() || !online} aria-label={t('dm.send')} className="!h-11 !w-11 !rounded-full !px-0" icon={<ArrowUp className="h-5 w-5" strokeWidth={2.6} aria-hidden />} />
         </form>
@@ -193,7 +209,9 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
         <TextAreaField label={t('bd.repQ')} rows={3} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} hint={t('gc.repH')} />
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setReporting(null)}>{t('safe.cancel')}</Button>
-          <Button disabled={reason.trim().length < 3} onClick={() => { const m = reporting; if (m) void act(() => api.groupChat.report(m.id, reason), t('bd.sent')).then(() => { setReporting(null); setReason(''); }); }}>{t('safe.send')}</Button>
+          <Button disabled={reason.trim().length < 3} onClick={() => { const m = reporting;
+            // closes only on success: after a failure the typed reason stays for another try
+            if (m) void act(async () => { await api.groupChat.report(m.id, reason); setReporting(null); setReason(''); }, t('bd.sent')); }}>{t('safe.send')}</Button>
         </div>
       </Modal>
     </section>

@@ -55,7 +55,7 @@ export default function OnboardingPage() {
       footer={<button type="button" className="hit44 font-bold text-accent hover:underline" onClick={logOut}>{t('su.other')}</button>}
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <TextField label={t('su.name')} autoComplete="name" value={f.fullName} onChange={set('fullName')} error={errors.fullName} />
+        <TextField label={t('su.name')} autoComplete="name" maxLength={80} value={f.fullName} onChange={set('fullName')} error={errors.fullName} />
         <TextField label="USN" autoCapitalize="characters" value={noUsn ? '' : f.usn} disabled={noUsn} onChange={set('usn')} error={errors.usn} hint={t('su.usnH')} />
         <label className="-mt-2 flex min-h-11 items-center gap-1 text-sm">
           <span className="-ml-2.5 grid h-11 w-11 shrink-0 place-items-center" data-testid="no-usn-hit">
@@ -84,7 +84,7 @@ export default function OnboardingPage() {
           </label>
           {errors.acceptedTerms && <p role="alert" className="mt-1 text-[0.8125rem] font-medium text-danger">{errors.acceptedTerms}</p>}
         </div>
-        {formError && <p role="alert" className="rounded-[14px] bg-danger/10 px-3.5 py-2.5 text-[0.9375rem] font-semibold text-danger">{formError}</p>}
+        {formError && <p role="alert" className="rounded-[14px] bg-danger/[0.08] px-3.5 py-2.5 text-[0.9375rem] font-semibold text-danger">{formError}</p>}
         <Button type="submit" variant="primary" size="lg" full loading={busy} icon={<Check className="h-5 w-5" aria-hidden />}>{t('su.continue')}</Button>
       </form>
     </AuthLayout>

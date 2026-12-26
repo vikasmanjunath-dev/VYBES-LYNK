@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { Bell, CheckCircle2, Info, XCircle } from 'lucide-react';
+import { toastMs } from '../lib/toastTime';
 import { AnimatePresence, m, SPRING_SHEET } from '../lib/motion';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 
@@ -13,11 +14,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
 
+  // one timer per toast, so a finger or pointer resting on one can hold it (WCAG 2.2.1)
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const release = useCallback((id: number, ms: number) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.set(id, setTimeout(() => { timers.current.delete(id); setItems((cur) => cur.filter((x) => x.id !== id)); }, ms));
+  }, []);
+  const hold = useCallback((id: number) => clearTimeout(timers.current.get(id)), []);
+
   const toast = useCallback((t: { title: string; body?: string; tone?: Tone }) => {
     const id = nextId.current++;
     setItems((cur) => [...cur.slice(-3), { id, title: t.title, body: t.body, tone: t.tone ?? 'info' }]);
-    setTimeout(() => setItems((cur) => cur.filter((x) => x.id !== id)), t.tone === 'error' ? 5000 : 3000);
-  }, []);
+    release(id, toastMs(t.title, t.body, t.tone));
+  }, [release]);
   const value = useMemo(() => ({ toast }), [toast]);
 
   return (
@@ -35,6 +44,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             layout
             role="status"
             data-testid="toast"
+            onPointerEnter={() => hold(t.id)}
+            onPointerLeave={() => release(t.id, toastMs(t.title, t.body, t.tone))}
+            onPointerCancel={() => release(t.id, toastMs(t.title, t.body, t.tone))}
             initial={{ y: -24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ opacity: 0, y: -16, transition: { duration: 0.2 } }}

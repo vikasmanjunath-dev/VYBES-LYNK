@@ -1,3 +1,4 @@
+import { isToday } from '../lib/dayLabel';
 import { ArrowBigUp, Flag, ImagePlus, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useT } from '../hooks/useT';
@@ -23,7 +24,7 @@ export function BoardCard({ post, index = 0, busy, onClose, onReport, photo, vot
   const { t } = useT();
   const facts = postFacts(post);
   const kind = t(`bd.k.${post.kind}`);
-  const daysLeft = Math.floor((new Date(post.expires_at).getTime() - Date.now()) / 86_400_000);
+  const daysLeft = Math.floor((new Date(post.expires_at).getTime() - Date.now()) / 86_400_000) || (isToday(post.expires_at) ? 0 : 1);
   const expiry = post.status === 'closed' ? t('bd.xClosed') : post.status === 'expired' || new Date(post.expires_at).getTime() <= Date.now() ? t('bd.xExpired')
     : daysLeft > 1 ? t('bd.xDays').replace('{n}', String(daysLeft)) : daysLeft === 1 ? t('bd.xDay') : t('bd.xToday');
   const live = post.status === 'open';

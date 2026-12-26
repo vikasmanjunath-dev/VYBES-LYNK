@@ -21,6 +21,7 @@ export function CircleEditor({ open, onClose, circle, onCreate, onSave }: {
   const [meetNote, setMeetNote] = useState(circle?.meet_note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const close = () => { if (!busy) onClose(); };   // closing mid-save would drop the typed text if the save then fails
   const errors = editing ? {} : validateCircleDraft({ name, description, topic });
   const win = meetWindow();
 
@@ -36,8 +37,9 @@ export function CircleEditor({ open, onClose, circle, onCreate, onSave }: {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={t(editing ? 'ed.editCircle' : 'ed.newCircle')}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
+    <Modal open={open} onClose={close} title={t(editing ? 'ed.editCircle' : 'ed.newCircle')}>
+      <form onSubmit={submit}  noValidate>
+        <fieldset disabled={busy} className="min-w-0 space-y-4">
         {!editing && (
           <TextField label={t('ed.name')} value={name} maxLength={CIRCLE_LIMITS.name[1]} onChange={(e) => setName(e.target.value)}
             error={name ? errors.name : undefined} hint={t('ed.nameH')} autoFocus required />
@@ -55,9 +57,10 @@ export function CircleEditor({ open, onClose, circle, onCreate, onSave }: {
         )}
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>{t('bd.cancel')}</Button>
+          <Button type="button" variant="ghost" disabled={busy} onClick={close}>{t('bd.cancel')}</Button>
           <Button type="submit" loading={busy} disabled={!editing && (!name.trim() || !!errors.name || !!errors.description)}>{t(editing ? 'ed.save' : 'ed.create')}</Button>
         </div>
+        </fieldset>
       </form>
     </Modal>
   );

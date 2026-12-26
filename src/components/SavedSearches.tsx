@@ -47,11 +47,13 @@ export function SavedSearches({ filters, active, onApply }: { filters: PeopleFil
         <Button size="sm" variant="ghost" disabled={full} icon={<Bookmark className="h-4 w-4" aria-hidden />}
           onClick={() => { setName(describeFilters(filters)); setErr(null); setOpen(true); }}>{t(full ? 'ss.saved' : 'ss.save')}</Button>
       )}
-      <Modal open={open} onClose={() => setOpen(false)} title={t('ss.title')} variant="sheet">
-        <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) void save(); }} className="space-y-3">
+      <Modal open={open} onClose={() => { if (!busy) setOpen(false); }} title={t('ss.title')} variant="sheet">
+        <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) void save(); }} >
+          <fieldset disabled={busy} className="min-w-0 space-y-3">
           <TextField label={t('ss.name')} value={name} maxLength={30} onChange={(e) => setName(e.target.value)} data-autofocus />
           {err && <p role="alert" className="text-[0.875rem] text-danger">{err}</p>}
           <Button type="submit" loading={busy} disabled={!name.trim()} className="w-full">{t('ss.ok')}</Button>
+          </fieldset>
         </form>
       </Modal>
     </div>

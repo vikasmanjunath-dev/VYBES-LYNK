@@ -1,4 +1,5 @@
 import { readSession } from '../lib/sessionState';
+import { FreeNow } from '../components/FreeNow';
 import { isString } from '../hooks/useSessionState';
 import { useGroupUnread } from '../hooks/useGroupUnread';
 import { useState } from 'react';
@@ -7,7 +8,9 @@ import { MEMBER_SEARCH_FROM } from '../lib/circles';
 import { DailyPrompt } from '../components/DailyPrompt';
 import { ModeratorCard } from '../components/ModeratorCard';
 import { SayHi } from '../components/SayHi';
-import { waitingDays } from '../lib/requestAge';
+import { isNewConnection } from '../lib/newConnection';
+import { RequestAge } from '../components/RequestAge';
+import { oldestFirst } from '../lib/requestAge';
 import { connectionsLeft } from '../lib/circleGoal';
 import { VibeQuiz } from '../components/VibeQuiz';
 import { Roll } from '../lib/motion';
@@ -23,7 +26,7 @@ import { metaLine } from '../components/PersonCard';
 import { RelationActions } from '../components/RelationActions';
 import { SafetyActions } from '../components/SafetyActions';
 import { Avatar } from '../components/ui/Avatar';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/Button';
 import { CardSkeletons, EmptyState, ErrorState } from '../components/ui/Feedback';
 import { useAuth } from '../context/AuthContext';
 import { useSocial } from '../context/SocialContext';
@@ -74,10 +77,14 @@ export default function DashboardPage() {
           <Link to="/map" className="block"><span className="flex h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-accent/12 px-4 text-[1.0625rem] font-semibold text-accent transition active:scale-[.97]"><MapPin className="h-[18px] w-[18px]" aria-hidden />{t('dh.map')}</span></Link>
         </div>
         <Link to="/search" className="mt-2 flex min-h-[44px] items-center justify-center gap-2 text-[0.9375rem] font-semibold text-accent"><Search className="h-4 w-4" aria-hidden />{t('dash.search')}</Link>
-        <Link to="/activity" className="flex min-h-[44px] items-center justify-center gap-2 text-[0.9375rem] font-semibold text-accent"><Bell className="h-4 w-4" aria-hidden />{t('act.title')}{unseen > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-[0.75rem] text-white" data-testid="activity-unseen">{unseen > 9 ? '9+' : unseen}</span>}</Link>
+        <Link to="/activity" className="flex min-h-[44px] items-center justify-center gap-2 text-[0.9375rem] font-semibold text-accent"><Bell className="h-4 w-4" aria-hidden />{t('act.title')}{unseen > 0 && <span className="rounded-full bg-grad px-2 py-0.5 text-[0.75rem] text-white" data-testid="activity-unseen">{unseen > 9 ? '9+' : unseen}</span>}</Link>
       </section>
       <ProfileNudge />
       <SayHi />
+      <FreeNow people={social.connected.map((c) => {
+        const id = c.requester_id === userId ? c.receiver_id : c.requester_id;
+        return { id, name: social.people[id]?.full_name ?? t('ts.student'), avatar: social.people[id]?.avatar_url };
+      })} />
       {profile && profile.interests.length === 0 && profile.vibes.length === 0 && !quizSkipped && (
         <div className="mt-4"><VibeQuiz onDone={() => { try { localStorage.setItem(`vl-quiz-skip:${userId}`, '1'); } catch { /* ignore */ } setQuizSkipped(true); }} /></div>
       )}
@@ -94,21 +101,20 @@ export default function DashboardPage() {
           <EmptyState icon={<Users className="h-6 w-6" aria-hidden />} title={t('dh.noPending')}>{t('dh.noPendingHint')}</EmptyState>
         ) : (
           <ul className="card rows overflow-hidden" data-testid="pending-list">
-            {social.incoming.map((c) => {
+            {oldestFirst(social.incoming).map((c) => {
               const p = social.people[c.requester_id];
-              const wait = waitingDays(c.updated_at);   // updated_at, not created_at: a request sent again after a decline reuses the row
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
                   <Link to={`/u/${c.requester_id}`} className="flex min-w-[12rem] flex-1 items-center gap-3">
                     <Avatar name={p?.full_name ?? '?'} id={c.requester_id} url={p?.avatar_url} />
                     <span className="min-w-0">
-                      <span className="block truncate text-[1.0625rem] font-semibold">{p?.full_name ?? 'Student'}</span>
+                      <span className="block truncate text-[1.0625rem] font-semibold">{p?.full_name ?? t('ts.student')}</span>
                       {p && <span className="block truncate text-[0.8125rem] text-muted">{metaLine(p, t)}</span>}
-                      {wait !== null && <span className="block text-[0.8125rem] font-semibold text-muted" data-testid="request-age">{t('dh.waiting').replace('{n}', String(wait))}</span>}
+                      <RequestAge sentAt={c.updated_at} />
                     </span>
                   </Link>
-                  <RelationActions person={{ id: c.requester_id, full_name: p?.full_name ?? 'this student' }} size="sm" />
-                  <SafetyActions person={{ id: c.requester_id, full_name: p?.full_name ?? 'this student' }} />
+                  <RelationActions person={{ id: c.requester_id, full_name: p?.full_name ?? t('ts.thisStudent') }} size="sm" />
+                  <SafetyActions person={{ id: c.requester_id, full_name: p?.full_name ?? t('ts.thisStudent') }} />
                 </li>
               );
             })}
@@ -123,7 +129,7 @@ export default function DashboardPage() {
 
       <Section title={t('dash.connections')} count={social.connected.length} id="connections-heading">
         {social.loading ? <CardSkeletons count={2} /> : social.connected.length === 0 ? (
-          <EmptyState title={t('dh.noConn')} action={<div className="flex flex-wrap justify-center gap-2"><Link to="/find" className="inline-flex min-h-11 items-center"><Button variant="primary" size="sm">{t('dh.find')}</Button></Link><InviteButton /></div>}>
+          <EmptyState title={t('dh.noConn')} action={<div className="flex flex-wrap justify-center gap-2"><ButtonLink to="/find" variant="primary" size="sm">{t('dh.find')}</ButtonLink><InviteButton /></div>}>
             {t('dh.noConnHint')}
           </EmptyState>
         ) : (
@@ -131,7 +137,7 @@ export default function DashboardPage() {
           {social.connected.length >= MEMBER_SEARCH_FROM && (
             <>
               <label className="sr-only" htmlFor="connection-search">{t('dash.findConnection')}</label>
-              <input id="connection-search" type="search" className="input mb-2 min-h-11 w-full" placeholder={t('dash.findConnection')} value={who} onChange={(e) => setWho(e.target.value)} />
+              <input id="connection-search" type="search" maxLength={80} className="input mb-2 min-h-11 w-full" placeholder={t('dash.findConnection')} value={who} onChange={(e) => setWho(e.target.value)} />
             </>
           )}
           <ul className="card rows overflow-hidden" data-testid="connections-list">
@@ -143,13 +149,14 @@ export default function DashboardPage() {
                   <Link to={`/u/${otherId}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg transition-colors hover:text-accent">
                     <Avatar name={p?.full_name ?? '?'} id={otherId} url={p?.avatar_url} pulse={Date.now() - new Date(c.updated_at).getTime() < 10_000} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[1.0625rem] font-semibold">{p?.full_name ?? 'Student'}</span>
+                      <span className="block truncate text-[1.0625rem] font-semibold">{p?.full_name ?? t('ts.student')}</span>
                       {p && <span className="block truncate text-[0.8125rem] text-muted">{metaLine(p, t)}</span>}
+                      {isNewConnection(c.updated_at) && <span data-testid="new-connection" className="block text-[0.8125rem] font-semibold text-accent">{t('dh.newConn')}</span>}
                       {readSession(`draft:chat:${otherId}`, '', isString).trim() && <span data-testid="draft-mark" className="block text-[0.8125rem] font-semibold text-accent">{t('dh.draft')}</span>}
                     </span>
                   </Link>
-                  <Link to={`/chat/${otherId}`} aria-label={t(social.unread[otherId] ? 'dh.msgN' : 'dh.msg').replace('{n}', String(social.unread[otherId] ?? 0)).replace('{name}', () => p?.full_name ?? 'student')}
-                    className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/12 text-accent transition active:scale-90 hover:bg-accent/20">
+                  <Link to={`/chat/${otherId}`} aria-label={t(social.unread[otherId] ? 'dh.msgN' : 'dh.msg').replace('{n}', String(social.unread[otherId] ?? 0)).replace('{name}', () => p?.full_name ?? t('ts.student'))}
+                    className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/12 text-accent transition active:scale-90 hover:bg-accent/15">
                     <MessageCircle className="h-5 w-5" aria-hidden />
                     {!!social.unread[otherId] && (
                       <span aria-hidden data-testid="unread-badge" className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[rgb(var(--badge))] px-1 text-[0.6875rem] font-bold text-white">{social.unread[otherId]}</span>

@@ -10,7 +10,7 @@ export function Chip({ children, tone = 'default', className }: { children: Reac
         tone === 'default' && 'bg-[rgb(var(--fill)/0.14)] text-muted',
         tone === 'accent' && 'bg-accent/12 text-accent',
         tone === 'vibe' && 'bg-pink/12 text-pink',
-        tone === 'danger' && 'bg-danger/12 text-danger',
+        tone === 'danger' && 'bg-danger/[0.08] text-danger',
         className,
       )}
     >

@@ -91,7 +91,7 @@ function NewRoom({ onClose, onCreated }: { onClose: () => void; onCreated: () =>
   }
   return (
     <Modal open onClose={() => !busy && onClose()} title={tr('st.startT')}>
-      <div className="space-y-3">
+      <fieldset disabled={busy} className="min-w-0 space-y-3">
         <TextField label={tr('st.name')} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} data-autofocus />
         <TextField label={tr('st.subject')} maxLength={30} value={subject} onChange={(e) => setSubject(e.target.value)} hint={tr('st.noLinks')} />
         <div>
@@ -102,7 +102,7 @@ function NewRoom({ onClose, onCreated }: { onClose: () => void; onCreated: () =>
           <Button variant="ghost" onClick={onClose} disabled={busy}>{tr('bd.cancel')}</Button>
           <Button loading={busy} disabled={name.trim().length < 3} onClick={() => void create()}>{tr('st.openRoom')}</Button>
         </div>
-      </div>
+      </fieldset>
     </Modal>
   );
 }

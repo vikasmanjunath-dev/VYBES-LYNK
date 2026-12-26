@@ -26,6 +26,7 @@ export function TeamupEditor({ open, onClose, post, onCreate, onSave }: {
   const [days, setDays] = useState<number>(TEAMUP_LIMITS.daysDefault);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const close = () => { if (!busy) onClose(); };   // closing mid-save would drop the typed text if the save then fails
   const errors = validateTeamupDraft({ title, details, subject, slots });
   const minSlots = Math.max(post?.accepted_count ?? 1, 1);
   const bad = editing ? !!errors.details || slots < minSlots : !!errors.title || !!errors.details || !!errors.subject || !!errors.slots;
@@ -42,8 +43,9 @@ export function TeamupEditor({ open, onClose, post, onCreate, onSave }: {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={t(editing ? 'ed.editPost' : 'ed.newTeam')}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
+    <Modal open={open} onClose={close} title={t(editing ? 'ed.editPost' : 'ed.newTeam')}>
+      <form onSubmit={submit}  noValidate>
+        <fieldset disabled={busy} className="min-w-0 space-y-4">
         {!editing && (
           <>
             <Segmented<TeamupKind> label={t('ed.looking')} value={kind} onChange={setKind} options={TEAMUP_KINDS.map((k) => ({ value: k.id, label: t(`cd.kind.${k.id}`) }))} />
@@ -66,9 +68,10 @@ export function TeamupEditor({ open, onClose, post, onCreate, onSave }: {
         </div>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>{t('bd.cancel')}</Button>
+          <Button type="button" variant="ghost" disabled={busy} onClick={close}>{t('bd.cancel')}</Button>
           <Button type="submit" loading={busy} disabled={bad}>{t(editing ? 'ed.save' : 'bd.ePost')}</Button>
         </div>
+        </fieldset>
       </form>
     </Modal>
   );

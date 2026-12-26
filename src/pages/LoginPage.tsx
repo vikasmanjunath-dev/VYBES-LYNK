@@ -5,7 +5,7 @@ import { Button } from '../components/ui/Button';
 import { TextField } from '../components/ui/Field';
 import { useT } from '../hooks/useT';
 import { api, isDemo } from '../lib/api';
-import { DEMO_LOGIN_EMAIL, DEMO_PASSWORD } from '../lib/api/demoApi';
+import { DEMO_LOGIN_EMAIL, DEMO_PASSWORD } from '../lib/api/demoLogin';
 import { friendlyMessage } from '../lib/errors';
 import { GoogleButton } from '../components/GoogleButton';
 import { AuthLayout } from './AuthLayout';
@@ -50,7 +50,7 @@ export default function LoginPage() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <TextField label={t('au.email')} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextField label={t('au.password')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p role="alert" className="rounded-[14px] bg-danger/10 px-3.5 py-2.5 text-[0.9375rem] font-semibold text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-[14px] bg-danger/[0.08] px-3.5 py-2.5 text-[0.9375rem] font-semibold text-danger">{error}</p>}
         <Button type="submit" variant="primary" size="lg" full loading={busy} icon={<LogIn className="h-5 w-5" aria-hidden />}>{t('au.login')}</Button>
         <p className="text-center text-sm"><Link to="/forgot-password" className="font-semibold text-accent hover:underline">{t('au.forgot')}</Link></p>
       </form>

@@ -1,21 +1,23 @@
 import { ArrowLeft, IdCard, Lock, Mail, MessageCircle, Phone } from 'lucide-react';
 import { profileMatchPercent, sharedWithMe } from '../lib/match';
 import { VerifyMark } from '../components/VerifyMark';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/layout/Page';
 import { metaLine, TagRow } from '../components/PersonCard';
 import { RelationActions } from '../components/RelationActions';
 import { SafetyActions } from '../components/SafetyActions';
 import { Avatar } from '../components/ui/Avatar';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/Button';
 import { EmptyState, ErrorState, Spinner } from '../components/ui/Feedback';
 import { useAuth } from '../context/AuthContext';
+import { connectedDays } from '../lib/newConnection';
 import { useSocial } from '../context/SocialContext';
 import { useAsync } from '../hooks/useAsync';
 import { VibeArchetype } from '../components/VibeArchetype';
 import { useT } from '../hooks/useT';
 import { api } from '../lib/api';
 import { mutualText, profileBadges } from '../lib/trust';
+import { factText } from '../lib/badgeText';
 import { Chip } from '../components/ui/Chip';
 
 export default function PersonPage() {
@@ -25,6 +27,7 @@ export default function PersonPage() {
   const { userId, profile: me } = useAuth();
   const social = useSocial();
   const rel = social.relation(id);
+  const since = rel.kind === 'connected' ? connectedDays(rel.connection.updated_at) : null;
   const connectedKey = rel.kind === 'connected' ? rel.connection.id : 'no';
 
   const person = useAsync(() => api.profiles.get(id), [id]);
@@ -38,7 +41,7 @@ export default function PersonPage() {
   const common = p ? sharedWithMe(me, p, t) : null;
 
   return (
-    <Page title={t('pp.title')} action={<Link to="/find" className="hit44 inline-flex"><Button size="sm" variant="ghost" icon={<ArrowLeft className="h-4 w-4" aria-hidden />}>{t('sf.back')}</Button></Link>}>
+    <Page title={t('pp.title')} action={<ButtonLink to="/find" size="sm" variant="ghost" icon={<ArrowLeft className="h-4 w-4" aria-hidden />}>{t('sf.back')}</ButtonLink>}>
       {person.error ? <ErrorState message={person.error} onRetry={person.reload} /> :
         person.loading && !p ? <Spinner /> :
         !p ? <EmptyState title={t('pp.gone')}>{t('pp.goneH')}</EmptyState> : (
@@ -53,7 +56,7 @@ export default function PersonPage() {
                 <p className="text-sm text-muted">{metaLine(p, t)}{p.age != null ? ` · ${p.age}` : ''}</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-1.5" data-testid="badges">{profileBadges(p).map((b) => <Chip key={b}>{b}</Chip>)}</div>
+            <div className="flex flex-wrap gap-1.5" data-testid="badges">{profileBadges(p).map((b) => <Chip key={b}>{factText(b, t)}</Chip>)}</div>
             {matchPct != null && <p className="text-[0.9375rem] font-bold text-accent" data-testid="match-pct">{t('pp.match').replace('{n}', String(matchPct))}{common ? <span className="font-medium text-muted"> · {common}</span> : null}</p>}
             {mutuals.data && mutualText(mutuals.data) && <p className="text-[0.9375rem] font-medium text-accent" data-testid="mutuals">{mutualText(mutuals.data)}</p>}
             <VibeArchetype result={archetype.data} />
@@ -63,11 +66,12 @@ export default function PersonPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <RelationActions person={p} allowUnconnect />
                 {rel.kind === 'connected' && (
-                  <Link to={`/chat/${p.id}`} className="inline-flex min-h-11 items-center"><Button variant="primary" size="sm" icon={<MessageCircle className="h-4 w-4" aria-hidden />}>{t('pp.message')}</Button></Link>
+                  <ButtonLink to={`/chat/${p.id}`} variant="primary" size="sm" icon={<MessageCircle className="h-4 w-4" aria-hidden />}>{t('pp.message')}</ButtonLink>
                 )}
               </div>
               <SafetyActions person={p} onBlocked={() => nav('/find', { replace: true })} />
             </div>
+            {since !== null && <p className="text-[0.8125rem] text-muted" data-testid="connected-since">{t(since === 0 ? 'pp.since0' : since === 1 ? 'pp.since1' : 'pp.sinceN').replace('{n}', String(since))}</p>}
 
             <div className="rounded-[14px] bg-[rgb(var(--fill)/.14)] p-3.5" data-testid="contacts">
               <p className="mb-2 flex items-center gap-2 text-sm font-bold"><Lock className="h-4 w-4 text-accent" aria-hidden /> {t('pp.contacts')}</p>

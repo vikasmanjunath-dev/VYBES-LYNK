@@ -1,3 +1,4 @@
+import { deviceLocale } from '../lib/badgeText';
 import { CalendarDays, Handshake, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -49,7 +50,7 @@ export default function SearchPage() {
   const total = res ? res.people.length + res.circles.length + res.events.length + res.teamups.length : 0;
   return (
     <Page title={tr('find.s.title')} subtitle={tr('find.s.sub')}>
-      <TextField label={tr('find.s.label')} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openFirst(); } }} placeholder={tr('find.s.ph')} autoFocus />
+      <TextField label={tr('find.s.label')} type="search" maxLength={80} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); openFirst(); } }} placeholder={tr('find.s.ph')} autoFocus />
       <div className="mt-4" aria-live="polite">
         {!ready ? <p className="text-[0.9375rem] text-muted">{n('find.s.min', SEARCH_MIN)}</p> :
           res === null ? <Spinner label={tr('find.s.loading')} /> :
@@ -61,10 +62,10 @@ export default function SearchPage() {
                 ))}
               </Group>
               <Group title={tr('find.s.circles')} icon={<Users className="h-4 w-4" aria-hidden />} show={res.circles.length > 0}>
-                {res.circles.map((c) => <Row key={c.id} to={`/circles/${c.id}`} title={c.name} meta={n('find.s.members', c.member_count)} />)}
+                {res.circles.map((c) => <Row key={c.id} to={`/circles/${c.id}`} title={c.name} meta={c.member_count === 1 ? tr('cd.member1').replace('{n}', '1') : n('find.s.members', c.member_count)} />)}
               </Group>
               <Group title={tr('find.s.events')} icon={<CalendarDays className="h-4 w-4" aria-hidden />} show={res.events.length > 0}>
-                {res.events.map((e) => <Row key={e.id} to={`/events/${e.id}`} title={e.title} meta={`${new Date(e.starts_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${e.venue}`} />)}
+                {res.events.map((e) => <Row key={e.id} to={`/events/${e.id}`} title={e.title} meta={`${new Date(e.starts_at).toLocaleDateString(deviceLocale(), { day: 'numeric', month: 'short' })} · ${e.venue}`} />)}
               </Group>
               <Group title={tr('find.s.teamups')} icon={<Handshake className="h-4 w-4" aria-hidden />} show={res.teamups.length > 0}>
                 {res.teamups.map((t) => <Row key={t.id} to={`/teamups/${t.id}`} title={t.title} meta={t.subject || t.details.slice(0, 50)} />)}

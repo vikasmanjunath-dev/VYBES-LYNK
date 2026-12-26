@@ -1,3 +1,6 @@
+import { deviceLocale } from '../../lib/badgeText';
+import { DeleteAccount, ExportData } from '../AccountData';
+import { setWaiting } from '../../lib/docTitle';
 import { useSignOut } from '../../hooks/useSignOut';
 import { useToast } from '../../context/ToastContext';
 import { friendlyMessage } from '../../lib/errors';
@@ -8,7 +11,7 @@ import { AppealForm } from '../AppealForm';
 import { registerPush } from '../../lib/push';
 import clsx from 'clsx';
 import { LayoutDashboard, MapPin, Moon, Orbit, Search, Sun, User } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { WifiOff } from 'lucide-react';
 import { NavLink, Outlet, useLocation, useNavigationType, useNavigate } from 'react-router-dom';
 import { EASE_OUT_EXPO, EASE_STANDARD, m, Roll, SPRING_SNAPPY } from '../../lib/motion';
@@ -35,13 +38,10 @@ const TABS = [
 function Nav() {
   const { t } = useT();
   const { incoming, unread } = useSocial();
-  const { pref, set, isDark } = useTheme();
+  const { set, isDark } = useTheme();
   const count = incoming.length;
   const waiting = count + Object.values(unread).reduce((a, b) => a + b, 0);
-  useEffect(() => {
-    document.title = waiting > 0 ? `(${waiting > 99 ? '99+' : waiting}) VYBES LYNK` : 'VYBES LYNK';
-    return () => { document.title = 'VYBES LYNK'; };
-  }, [waiting]);
+  useEffect(() => { setWaiting(waiting); return () => setWaiting(0); }, [waiting]);
   const { pathname } = useLocation();
   // Team-ups, events and boards live under the Circles tab ("groups")
   const on = (to: string, active: boolean) => active || (to === '/circles' && (pathname.startsWith('/teamups') || pathname.startsWith('/events') || pathname.startsWith('/boards') || pathname.startsWith('/feed') || pathname.startsWith('/study')));
@@ -62,7 +62,7 @@ function Nav() {
             </NavLink>
           ))}
         </nav>
-        <Button variant="ghost" onClick={() => set(isDark ? 'light' : 'dark')} icon={isDark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />} aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme (currently ${pref})`}>
+        <Button variant="ghost" onClick={() => set(isDark ? 'light' : 'dark')} icon={isDark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />} aria-label={t(isDark ? 'th.toLight' : 'th.toDark')}>
           {t(isDark ? 'as.light' : 'as.dark')}
         </Button>
       </aside>
@@ -158,7 +158,7 @@ function Shell({ status, onAck }: { status: AccountStatus; onAck: () => void }) 
   return (
     <div className="fixed inset-0 flex flex-col md:flex-row">
       <Nav />
-      <main id="main" className="min-h-0 flex-1 overflow-y-auto pb-[calc(49px+env(safe-area-inset-bottom))] md:pb-0">
+      <main id="main" tabIndex={-1} className="focus:outline-none min-h-0 flex-1 overflow-y-auto pb-[calc(49px+env(safe-area-inset-bottom))] md:pb-0">
         <OfflineBanner />
         {status.status === 'warned' && (
           <div role="alert" className="m-3 flex flex-wrap items-center gap-3 rounded-[20px] bg-warn/12 p-4 text-[0.9375rem]" data-testid="warning-banner">
@@ -178,6 +178,15 @@ export function AppShell() {
   const { t } = useT();
   const { profile, profileLoading, profileError, refreshProfile } = useAuth();
   const logOut = useSignOut();
+  // after moving to another screen, keyboard and screen-reader users start at its content, not on the old link
+  const { pathname } = useLocation();
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    const main = document.getElementById('main');
+    if (main && !main.contains(document.activeElement)) main.focus({ preventScroll: true });
+  }, [pathname]);
   if (!profile) {
     if (profileLoading || !profileError) return <div className="grid h-dvh place-items-center"><Spinner label={t('as.loadingP')} /></div>;
     return (
@@ -209,13 +218,15 @@ function StatusGate() {
   if (status.status === 'suspended' || status.status === 'banned') {
     const banned = status.status === 'banned';
     return (
-      <div className="grid h-dvh place-items-center p-6">
+      <div className="grid min-h-dvh place-items-center p-6">
         <div className="card max-w-sm space-y-3 p-6 text-center" role="alert" data-testid="restricted">
           <p className="text-xl font-bold">{t(banned ? 'as.banned' : 'as.susp')}</p>
-          {!banned && status.until && <p className="text-sm text-muted">Until {new Date(status.until).toLocaleString()}.</p>}
+          {!banned && status.until && <p className="text-sm text-muted">{t('gate.until').replace('{when}', () => new Date(status.until!).toLocaleString(deviceLocale()))}</p>}
           {status.note && <p className="rounded-xl bg-[rgb(var(--fill)/0.14)] p-3 text-sm">{status.note}</p>}
           <p className="text-sm text-muted">{t('as.restricted')}</p>
           <AppealForm />
+          <ExportData />
+          <DeleteAccount onDeleted={logOut} />
           <Button variant="ghost" onClick={logOut}>{t('as.logout')}</Button>
         </div>
       </div>

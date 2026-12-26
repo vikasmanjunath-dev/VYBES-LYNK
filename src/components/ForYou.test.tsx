@@ -20,7 +20,7 @@ describe('ForYou with nothing to suggest', () => {
   it('asks for interests first when there are none', async () => {
     auth.profile = { interests: [], vibes: [] };
     await show();
-    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Edit profile' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /invite/i })).toBeNull();
   });
   it('does not offer it in the through-connections view', async () => { await show(true); expect(screen.queryByRole('button', { name: /invite/i })).toBeNull(); });

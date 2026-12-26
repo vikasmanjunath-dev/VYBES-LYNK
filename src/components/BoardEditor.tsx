@@ -21,6 +21,7 @@ export function BoardEditor({ open, onClose, onCreate, initialKind = 'lost' }: {
   const set = (k: keyof BoardForm) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const close = () => { if (!busy) onClose(); };   // closing mid-save would drop the typed text if the save then fails
   const meta = kindMeta(f.kind);
   const errors = validateBoardForm(f, year);
   const bad = hasBoardErrors(errors);
@@ -37,11 +38,12 @@ export function BoardEditor({ open, onClose, onCreate, initialKind = 'lost' }: {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={t('bd.eNew')}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
+    <Modal open={open} onClose={close} title={t('bd.eNew')}>
+      <form onSubmit={submit}  noValidate>
+        <fieldset disabled={busy} className="min-w-0 space-y-4">
         <SelectField label={t('bd.eType')} value={f.kind} onChange={(e) => setF((p) => ({ ...p, kind: e.target.value as BoardKind }))} error={errors.kind} hint={t(`bh.${f.kind}`)}>
           {BOARD_GROUPS.map((g) => (
-            <optgroup key={g.id} label={g.label}>
+            <optgroup key={g.id} label={t(`bgp.${g.id}`)}>
               {BOARD_KINDS.filter((k) => k.group === g.id).map((k) => <option key={k.id} value={k.id}>{t(`bd.k.${k.id}`)}</option>)}
             </optgroup>
           ))}
@@ -58,9 +60,10 @@ export function BoardEditor({ open, onClose, onCreate, initialKind = 'lost' }: {
         <p className="px-1 text-[0.8125rem] text-muted">{t('bd.eRead')}</p>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>{t('bd.cancel')}</Button>
+          <Button type="button" variant="ghost" disabled={busy} onClick={close}>{t('bd.cancel')}</Button>
           <Button type="submit" loading={busy} disabled={bad}>{t('bd.ePost')}</Button>
         </div>
+        </fieldset>
       </form>
     </Modal>
   );

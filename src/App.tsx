@@ -1,6 +1,9 @@
+import type { Key } from './lib/i18n';
+import { setRouteTitle, usePageTitle } from './lib/docTitle';
 import { useT } from './hooks/useT';
-import { lazy, Suspense, type ReactNode } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { returnPath } from './lib/returnTo';
 import { AppShell } from './components/layout/AppShell';
 import { Spinner } from './components/ui/Feedback';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -39,8 +42,24 @@ const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const SafetyPage = lazy(() => import('./pages/SafetyPage'));
 const DesignPage = lazy(() => import('./pages/DesignPage'));
 
+const ROUTE_TITLES: Record<string, Key> = {
+  login: 'au.login', signup: 'su.signup', 'forgot-password': 'au.forgot', 'reset-password': 'au.newPw', join: 'st.join',
+  onboarding: 'su.finish', map: 'nav.map', chat: 'title.chat', terms: 'title.terms', privacy: 'pr.privacyP', safety: 'title.safety',
+};
+
+/** Tab title for the current address; a page that uses <Page> overrides it with its own heading. */
+function RouteTitle() {
+  const { pathname } = useLocation();
+  const { t } = useT();
+  const key = ROUTE_TITLES[pathname.split('/')[1] ?? ''];
+  const name = key ? t(key) : '';
+  useEffect(() => setRouteTitle(name), [name]);
+  return null;
+}
+
 function NotFound() {
   const { t } = useT();
+  usePageTitle(t('nf.title'));
   return (
     <main className="mx-auto max-w-md px-4 py-16">
       <div className="card flex flex-col items-center gap-2 px-6 py-10 text-center">
@@ -52,13 +71,18 @@ function NotFound() {
   );
 }
 
+/** Set once someone has been signed in: after a log-out the next person starts at the dashboard, not on the last one's page. */
+let hadSession = false;
+
 function Gate({ children, need, onboarding = false }: { children: ReactNode; need: 'in' | 'out'; onboarding?: boolean }) {
   const { status, needsOnboarding } = useAuth();
+  const loc = useLocation();
   if (status === 'loading') return <div className="grid h-dvh place-items-center"><Spinner /></div>;
   // a password-recovery session is a real signed-in session (the user may continue into the app after resetting)
   const signedIn = status === 'signedIn' || status === 'recovery';
-  if (need === 'in' && !signedIn) return <Navigate to="/login" replace />;
-  if (need === 'out' && signedIn) return <Navigate to="/dashboard" replace />;
+  if (signedIn) hadSession = true;
+  if (need === 'in' && !signedIn) return <Navigate to="/login" replace state={hadSession ? null : { from: loc.pathname + loc.search }} />;
+  if (need === 'out' && signedIn) return <Navigate to={returnPath(loc.state)} replace />;
   if (need === 'in' && signedIn && status !== 'recovery') {
     // a Google account must finish the onboarding form before it can use the app
     if (needsOnboarding === null) return <div className="grid h-dvh place-items-center"><Spinner /></div>;
@@ -73,6 +97,7 @@ export default function App() {
   return (
     <ToastProvider>
       <AuthProvider>
+        <RouteTitle />
         <Routes>
           <Route path="/login" element={<Gate need="out"><LoginPage /></Gate>} />
           <Route path="/signup" element={<Gate need="out"><SignupPage /></Gate>} />

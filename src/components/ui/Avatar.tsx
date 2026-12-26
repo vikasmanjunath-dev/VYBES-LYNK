@@ -10,9 +10,14 @@ function hash(seed: string): number {
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return h;
 }
+/** The first character as a reader sees it: a whole emoji, or a letter with its vowel sign. */
+const first = (word: string): string => (typeof Intl.Segmenter === 'function'
+  ? [...new Intl.Segmenter().segment(word)][0]?.segment
+  : Array.from(word)[0]) ?? '';
+
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1]![0]! : '')).toUpperCase();
+  return ((parts.length ? first(parts[0]!) : '?') + (parts.length > 1 ? first(parts[parts.length - 1]!) : '')).toUpperCase();
 }
 /** Curated, AA-contrast iOS-style system-colour gradients (white initials on top), picked deterministically from the id. */
 export function avatarGradient(seed: string): string {

@@ -1,3 +1,4 @@
+import { clearSent } from '../lib/sessionState';
 import { useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
@@ -27,14 +28,14 @@ export function FeedbackSection() {
     setBusy(true);
     try {
       await api.feedback.send(kind, text, previousPath(pathname) ?? undefined);
-      setText('');
+      setText((now) => clearSent(now, text));
       toast({ title: t('fb.thanks'), tone: 'success' });
     } catch (err) { toast({ title: friendlyMessage(err), tone: 'error' }); } finally { setBusy(false); }
   }
   return (
     <form onSubmit={(e) => void submit(e)} className="card space-y-3 p-4" data-testid="feedback-form">
       <p className="text-[0.9375rem] text-muted">{t('fb.hint')}</p>
-      <Segmented<FeedbackKind> label={t('fb.kind')} value={kind} onChange={setKind} options={FEEDBACK_KINDS.map((k) => ({ value: k.id, label: k.label }))} />
+      <Segmented<FeedbackKind> label={t('fb.kind')} value={kind} onChange={setKind} options={FEEDBACK_KINDS.map((k) => ({ value: k.id, label: t(`fb.k.${k.id}`) }))} />
       <TextAreaField label={t('fb.label')} value={text} onChange={(e) => setText(e.target.value)} maxLength={FEEDBACK_MAX} rows={4} hint={`${text.length}/${FEEDBACK_MAX}`} />
       <Button type="submit" variant="primary" loading={busy} disabled={!ok}>{t('fb.send')}</Button>
     </form>

@@ -1,7 +1,9 @@
 import { claimSession, clearSession } from '../lib/sessionState';
+import { dropDevicePush, forgetPush } from '../lib/push';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
+import { getLang, translate } from '../lib/i18n';
 import type { Profile } from '../lib/types';
 
 type Status = 'loading' | 'signedOut' | 'signedIn' | 'recovery';
@@ -41,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const off = api.auth.onChange((id, ev) => {
       if (id) claimSession(id); // before any page reads its drafts
       setUserId(id);
+      if (ev === 'SIGNED_OUT') void dropDevicePush(); // also when the session expired
       if (ev === 'PASSWORD_RECOVERY') setStatus('recovery');
       else setStatus((s) => (s === 'recovery' && id ? s : id ? 'signedIn' : 'signedOut'));
     });
@@ -53,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const p = await api.profiles.getMine();
       setProfile(p);
-      setProfileError(p ? null : 'We could not find your profile.');
+      setProfileError(p ? null : translate(getLang(), 'loc.noProfile'));
     } catch (e) {
       setProfileError(friendlyMessage(e));
     } finally {
@@ -79,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshProfile]);
 
   const signOut = useCallback(async () => {
+    await forgetPush(); // while still signed in: the database only lets the owner remove a token
     await api.auth.signOut();
     clearSession();
     setProfile(null);

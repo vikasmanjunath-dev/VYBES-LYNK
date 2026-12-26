@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Loader2 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
+import { Link, type LinkProps } from 'react-router-dom';
 import { m, SPRING_SNAPPY } from '../../lib/motion';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
@@ -17,10 +18,10 @@ interface Props extends Omit<ComponentProps<typeof m.button>, 'children' | 'ref'
 
 /** iOS button styles: filled, tinted, plain, plus tinted destructive. */
 const variants: Record<Variant, string> = {
-  primary: 'bg-grad text-white hover:brightness-110',
+  primary: 'bg-grad text-white hover:brightness-95',
   secondary: 'bg-accent/12 text-accent hover:ring-1 hover:ring-inset hover:ring-accent/50 active:ring-2 active:ring-inset active:ring-accent',
   ghost: 'text-accent hover:bg-accent/10 active:bg-accent/15',
-  danger: 'bg-danger/12 text-danger hover:bg-danger/20 active:bg-danger/25',
+  danger: 'bg-danger/[0.08] text-danger hover:ring-1 hover:ring-inset hover:ring-danger active:ring-2 active:ring-inset active:ring-danger',
   success: 'bg-ok/12 text-ok',
 };
 const sizes: Record<Size, string> = {
@@ -28,6 +29,18 @@ const sizes: Record<Size, string> = {
   md: 'h-[50px] px-5 text-[1.0625rem] gap-2 rounded-button',
   lg: 'h-[50px] px-6 text-[1.0625rem] gap-2 rounded-button',
 };
+
+const BASE = 'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-semibold transition-[background-color,box-shadow,filter] duration-200 ease-out hover:shadow-card';
+
+/** A link that looks like a button: one tab stop, never a button nested inside a link. */
+export function ButtonLink({ variant = 'secondary', size = 'md', icon, full, className, children, ...rest }: LinkProps & Pick<Props, 'variant' | 'size' | 'icon' | 'full'>) {
+  return (
+    <Link className={clsx(BASE, 'active:scale-[0.97]', variants[variant], sizes[size], full && 'w-full', className)} {...rest}>
+      {icon}
+      {children}
+    </Link>
+  );
+}
 
 export function Button({ variant = 'secondary', size = 'md', loading, icon, full, className, children, disabled, type = 'button', ...rest }: Props) {
   return (
@@ -41,7 +54,7 @@ export function Button({ variant = 'secondary', size = 'md', loading, icon, full
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={clsx(
-        'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-semibold transition-[background-color,box-shadow,filter] duration-200 ease-out hover:shadow-card',
+        BASE,
         'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:shadow-none',
         variants[variant], sizes[size], full && 'w-full', className,
       )}

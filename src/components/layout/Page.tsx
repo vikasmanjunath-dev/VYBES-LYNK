@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../lib/docTitle';
 import clsx from 'clsx';
 import { useT } from '../../hooks/useT';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -10,6 +11,7 @@ export function Page({ title, subtitle, action, children }: { title: string; sub
   const { t } = useT();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [compact, setCompact] = useState(false);
+  usePageTitle(title);
   useEffect(() => {
     const el = titleRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;

@@ -9,7 +9,7 @@ import { MIN_AGE } from '../config/options';
  * LAWYER-READY DRAFT. Every statement below must stay true of the software (see docs/legal/DATA_MAP.md); anything that is a
  * legal judgement is marked [Counsel]. Operator, region, contact and grievance officer come from configuration, never hard-coded.
  */
-const UPDATED = '11 November 2026';
+const UPDATED = '25 December 2026';
 
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -82,8 +82,17 @@ export function PrivacyPage() {
             ['Board posts (title, details, place, subject, optional ride time)', 'Let students share lost and found items, rides, notes and mentoring offers', 'Visible to other signed-in students until the post expires or you close it; people contact you only through Connect. Administrators handle reports', 'Until the post expires or is closed (then 30 days) or you delete your account. Resolved reports follow the report retention period [Counsel: confirm]'],
             ['Reactions on chat messages', 'Let connected students react to a message', 'The two people in the chat', 'Deleted with the message or when either account is deleted'],
             ['Mutual connections shown on a profile (names of people connected to both of you)', 'Help students see who they have in common', 'Shown to a signed-in student viewing that profile if they are also connected to that person; blocked and suspended people are left out', 'Not stored; computed when the profile is opened [Counsel: confirm]'],
+            ['Group chat messages and reactions (circle, event and team-up chats)', 'Let the members of a group talk', 'Members of that group; administrators only to handle a report or a legal request', 'Deleted with the group, and automatically after the chat retention period in the Chat messages row'],
+            ['Photos sent in a chat (re-encoded on your phone, which removes camera and location data)', 'Share a picture with a connection or group', 'The people in that chat. If you report a photo, a campus moderator can open that photo while the report is open, and it is kept for that even if you block the sender. Our administrators have storage access for safety and legal requests', 'Until the message is deleted, or with the group or account. A reported photo is kept until the report is closed, for at most 90 days after the photo was reported'],
+            ['Campus feed: stories, polls, votes, hearts and confessions', 'A short-lived campus notice board (may be switched off)', 'Other signed-in students. Confessions are anonymous to students, but we store who wrote them; a moderator can look up the author of a reported confession, must give a reason, and the look-up is logged', 'Deleted 3 days after a post expires; a reported post is kept while its report is open, and up to 30 days after expiry [Counsel: confirm]'],
+            ['College ID photo you choose to send for verification, and your note', 'Confirm you are a student', 'You and moderators while the request is waiting; each view by a moderator is logged', 'The photo is deleted when the request is decided or withdrawn, or after 14 days; the decision and note follow the report retention period'],
+            ['Appeal against a suspension or ban', 'Let you question a decision', 'You and administrators', 'After a decision, deleted after the report retention period'],
+            ['Study rooms, and your timetable if you add one', 'Shared study timer; finding common free time', 'Signed-in students see open rooms. Your class list is not shown. A connection sees only the free time you have in common, and only if you switch sharing on; from that they can work out roughly when you are busy', 'Rooms: deleted a day after they end. Timetable: until you remove it or delete your account'],
+            ['Vibe quiz result', 'Show your two top vibes on your profile', 'Signed-in students who open your profile (not people who blocked you or you blocked)', 'Until you retake it or delete your account'],
+            ['Notes you send through Feedback', 'Fix problems and improve the service', 'You and administrators', 'Closed notes are deleted after 180 days'],
+            ['Notification token for your phone (Android app, only if you allow notifications)', 'Send you notifications', 'Nobody sees it; it is used only to deliver to your phone', 'When you sign out your phone is told to delete it and we remove our copy; if that fails (for example offline) our copy goes when delivery fails or after 90 days'],
             ['Reports and moderation records', 'Handle abuse and keep the community safe', 'Administrators', 'While needed to handle the report. If a banned or suspended person deletes their account, minimal evidence (the reason text and date, no name, e-mail or reporter identity) is kept for 12 months [Counsel: confirm period]'],
-            ['Crash reports (only if the operator switches them on)', 'Find and fix bugs', 'Our administrators and the error-reporting provider [Owner: name the provider or remove this row]', 'Error type, a short technical trace, app version and page path only. Never location, messages, profile content, e-mail, USN or phone. [Owner: retention period]'],
+            ['Crash reports (always on; they do not name you)', 'Find and fix bugs', 'Our administrators. If the operator also switches on an outside error-reporting service, that provider [Owner: name it, or delete this sentence]', 'Error type, a shortened message with identifiers removed, app version, page path and screen component names. No account, location, message text, profile content, e-mail, USN or phone. Kept for 30 days in our database [Owner: retention period at any outside provider]'],
             ['Technical logs (IP address, device type) held by our hosting and sign-in providers', 'Operate and secure the service', 'Our providers and administrators', 'As set by each provider [Counsel / owner: fill in from provider settings]'],
           ]} />
         <p className="mt-2">We do not run advertising or analytics trackers, we do not sell your data, and we do not use it for anything other than running and securing the service.</p></section>
@@ -100,6 +109,7 @@ export function PrivacyPage() {
           <li><strong>Access:</strong> use &ldquo;Download my data&rdquo; in Profile to get a file with the data we hold about you.</li>
           <li><strong>Correction and updating:</strong> edit your profile and privacy settings in Profile at any time.</li>
           <li><strong>Erasure:</strong> &ldquo;Delete account&rdquo; in Profile permanently removes your profile, photos, location, requests, connections, messages and blocks (backups, see 8).</li>
+          <li>A suspended or banned account can still download its data and delete itself from the screen it sees at sign-in.</li>
           <li><strong>Grievance:</strong> write to the grievance officer above. We will acknowledge and respond within [Counsel: period required by law]. If you remain unhappy, you may complain to the Data Protection Board of India.</li>
           <li><strong>Nominate someone</strong> to exercise your rights if you die or cannot act: write to us.</li>
         </ul></section>
@@ -113,6 +123,7 @@ export function PrivacyPage() {
           rows={[
             ['Supabase', 'Database, sign-in, file storage, real-time updates', 'All data in section 3', <>{region}</>],
             ['Vercel', 'Delivers the web app', 'IP address and technical request data of every visitor', '[Owner: confirm Vercel region settings]'],
+            ['Google (Firebase Cloud Messaging)', 'Delivers Android notifications, if switched on', 'Your notification token and the notification text: a name or group name and a short line such as "Sent you a message". Never the message itself', '[Owner: confirm Firebase project settings]'],
             ['Map tile provider', 'Draws the campus map in your browser', `Your IP address and the map area you view${tileHost ? ` (${tileHost})` : ''}`, '[Owner: confirm provider and location]'],
           ]} />
         <p className="mt-2">These providers are companies that may handle data outside India. [Counsel: confirm the cross-border position under the DPDP Act and any restrictions the Government has notified, and complete data-processing terms with each provider.]</p></section>
@@ -124,7 +135,7 @@ export function PrivacyPage() {
         <p>The service is for people aged {MIN_AGE} or older, and sign-up asks you to confirm this. We do not knowingly process the data of anyone under 18. If you believe an under-{MIN_AGE} person has an account, report it or contact us and we will remove it. [Counsel: age assurance and the position on verifiable parental consent are an open decision; see docs/legal/MINORS_DECISION.md.]</p></section>
 
       <section><h2>10. Local storage on your device</h2>
-        <p>The app keeps your sign-in session and display preferences (such as light or dark mode) on your device. It uses no advertising or analytics cookies.</p></section>
+        <p>The app keeps your sign-in session, display preferences (such as light or dark mode and language), unsent drafts, recent searches and, in the Android app, your notification token on your device. It uses no advertising or analytics cookies.</p></section>
 
       <section><h2>11. Changes</h2><p>We will update this page and its date when the policy changes, and tell you in the app if the change is material.</p></section>
     </Shell>

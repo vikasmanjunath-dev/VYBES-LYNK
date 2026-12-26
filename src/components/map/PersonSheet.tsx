@@ -55,7 +55,7 @@ function Body({ person, isMe, onClose }: { person: ActivePerson; isMe: boolean; 
         <div className="flex items-center gap-1">
           {!isMe && <SafetyActions person={person} onBlocked={onClose} />}
           <Link to={isMe ? '/profile' : `/u/${person.id}`} className="hit44 inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-subhead font-semibold text-accent hover:bg-accent/10">
-            <ExternalLink className="h-4 w-4" aria-hidden /> {isMe ? 'Edit' : 'Profile'}
+            <ExternalLink className="h-4 w-4" aria-hidden /> {isMe ? t('ts.edit') : t('ts.profile')}
           </Link>
         </div>
       </div>

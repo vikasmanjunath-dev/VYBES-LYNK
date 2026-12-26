@@ -9,6 +9,10 @@ import { deviceNotify } from '../lib/browserNotify';
 import { recordActivity } from '../lib/activity';
 import { notifyAllowed, quietNow } from '../lib/trust';
 import { useToast } from './ToastContext';
+import { getLang, translate, type Key } from '../lib/i18n';
+
+// Read at the moment the pop-up is shown, so a language change applies to the next one.
+const say = (k: Key, name?: string) => translate(getLang(), k).replace('{name}', () => name ?? '');
 import { useLiveTick } from '../hooks/useLiveQuery';
 
 interface SocialState {
@@ -80,11 +84,11 @@ export function SocialProvider({ children }: { children: ReactNode }) {
               announced.current.add(`${c.id}:${c.updated_at}`);
               const who = nextPeople[c.requester_id]?.full_name ?? 'Someone';
               recordActivity(userId, { kind: 'request', person_id: c.requester_id, name: who, id: `request:${c.id}:${c.updated_at}` });
-              if (notifyAllowed(userId, 'requests')) toast({ title: `${who} sent you a request`, body: 'Open your dashboard to accept or decline.', tone: 'request' });
+              if (notifyAllowed(userId, 'requests')) toast({ title: say('ts.req', who === 'Someone' ? say('ts.someone') : who), body: say('ts.reqB'), tone: 'request' });
             } else if (c.status === 'accepted' && c.requester_id === userId && before === 'pending') {
               const who = nextPeople[c.receiver_id]?.full_name ?? 'Someone';
               recordActivity(userId, { kind: 'accept', person_id: c.receiver_id, name: who, id: `accept:${c.id}` });
-              if (notifyAllowed(userId, 'accepts')) toast({ title: `${who} accepted your request`, body: "You're connected!", tone: 'success' });
+              if (notifyAllowed(userId, 'accepts')) toast({ title: say('ts.acc', who === 'Someone' ? say('ts.someone') : who), body: say('ts.accB'), tone: 'success' });
             }
           }
         } else {
@@ -92,13 +96,16 @@ export function SocialProvider({ children }: { children: ReactNode }) {
         }
         prev.current = new Map(rows.map((c) => [c.id, c.status]));
 
-        const counts = await api.chat.unreadCounts().catch(() => null);
+        const counts = await api.chat.unreadCounts().catch((e) => {
+          if (!prevUnread.current) setError(friendlyMessage(e));   // never loaded: "none unread" would be a guess
+          return null;
+        });
         if (counts) {
           if (prevUnread.current) {
             for (const [sid, n] of Object.entries(counts)) {
               if (n > (prevUnread.current[sid] ?? 0) && pathRef.current !== `/chat/${sid}`) {
                 recordActivity(userId, { kind: 'message', person_id: sid, name: nextPeople[sid]?.full_name ?? 'Someone' });
-                if (notifyAllowed(userId, 'messages')) toast({ title: `${nextPeople[sid]?.full_name ?? 'Someone'} sent you a message`, body: 'Open the chat to reply.', tone: 'request' });
+                if (notifyAllowed(userId, 'messages')) toast({ title: say('ts.msg', nextPeople[sid]?.full_name ?? say('ts.someone')), body: say('ts.msgB'), tone: 'request' });
               }
             }
           }

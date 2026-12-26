@@ -32,6 +32,7 @@ export default function CirclesPage() {
   const [creating, setCreating] = useState(false);
   const q = useDebounced(query, 300);
 
+  // Silent on purpose: this list only adds the "official" badge to cards.
   const officialQ = useAsync(() => api.clubs.official().catch(() => []), []);
   const officialIds = new Set((officialQ.data ?? []).map((c) => c.id));
   const list = useLiveQuery(
@@ -52,19 +53,19 @@ export default function CirclesPage() {
 
       <div className="relative mt-3">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
-        <input type="search" aria-label={t('ct.search')} placeholder={t('ct.search')} className="input h-11 pl-10" value={query}
+        <input type="search" maxLength={80} aria-label={t('ct.search')} placeholder={t('ct.search')} className="input h-11 pl-10" value={query}
           onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} onKeyDown={(e) => { if (e.key === 'Escape' && query) { setQuery(''); setLimit(PAGE); } }} />
       </div>
       <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t('ct.topic')}>
-        {CIRCLE_TOPICS.map((t) => (
-          <ToggleChip key={t.id} selected={topic === t.id} onClick={() => { setTopic(topic === t.id ? null : t.id); setLimit(PAGE); }}>{t.label}</ToggleChip>
+        {CIRCLE_TOPICS.map((c) => (
+          <ToggleChip key={c.id} selected={topic === c.id} onClick={() => { setTopic(topic === c.id ? null : c.id); setLimit(PAGE); }}>{t(`cd.topic.${c.id}`)}</ToggleChip>
         ))}
         <ToggleChip selected={space} onClick={() => setSpace(!space)}>{t('ct.space')}</ToggleChip>
         <ToggleChip selected={big} onClick={() => setBig(!big)}>{t('ct.big')}</ToggleChip>
       </div>
 
       <ClearFilters active={query !== '' || topic !== null || space || big} onClear={() => { setQuery(''); setTopic(null); setSpace(false); setBig(false); setLimit(PAGE); }} />
-      <p role="status" className="sr-only" data-testid="result-count">{list.data ? t('res.count').replace('{n}', String(rows.length)) : ''}</p>
+      <p role="status" className="sr-only" data-testid="result-count">{list.data ? t(rows.length === 1 ? 'res.count1' : 'res.count').replace('{n}', String(rows.length)) : ''}</p>
       {(space || big) && all.length === limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
       <div className="mt-4" aria-live="polite">
         {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
@@ -87,7 +88,7 @@ export default function CirclesPage() {
       {creating && (
         <CircleEditor open onClose={() => setCreating(false)} onCreate={async (d) => {
           const id = await api.circles.create(d);
-          toast({ title: 'Circle created', body: 'People can now find it under Discover.', tone: 'success' });
+          toast({ title: t('ts.cr'), body: t('ts.crB'), tone: 'success' });
           nav(`/circles/${id}`);
         }} />
       )}

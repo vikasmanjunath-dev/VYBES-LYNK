@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkCspCoversHosts, isRealMode, validateRelease, type EnvLike } from './releaseCheck';
+import { checkCspCoversHosts, isRealMode, validateRelease, type EnvLike, checkE2eSwitch } from './releaseCheck';
 
 const good: EnvLike = {
   VITE_SUPABASE_URL: 'https://abcd.supabase.co', VITE_SUPABASE_ANON_KEY: 'k',
@@ -13,6 +13,15 @@ const without = (k: string, over: EnvLike = {}) => ({ ...good, [k]: '', ...over 
 describe('validateRelease', () => {
   it('accepts a complete configuration', () => {
     expect(validateRelease(good)).toEqual({ errors: [], warnings: [] });
+  });
+  it('allows the failure switch in the test build only, never in a web or Android build', () => {
+    const on = { VITE_E2E_FAULTS: 'true', VITE_DEMO_MODE: 'true' };
+    expect(checkE2eSwitch(on, 'dist-e2e')).toBeNull();
+    for (const out of ['dist', '/repo/dist', 'android/app/src/main/assets/public', 'dist-e2e-old']) expect(checkE2eSwitch(on, out)).toMatch(/VITE_E2E_FAULTS/);
+    expect(checkE2eSwitch({}, 'dist')).toBeNull();
+  });
+  it('refuses the browser-test failure switch', () => {
+    expect(validateRelease({ ...good, VITE_E2E_FAULTS: 'true' }).errors.join()).toMatch(/VITE_E2E_FAULTS/);
   });
   it('fails loudly on the college.edu placeholder', () => {
     expect(validateRelease({ ...good, VITE_ALLOWED_EMAIL_DOMAINS: 'college.edu' }).errors.join()).toMatch(/placeholder "college.edu"/);

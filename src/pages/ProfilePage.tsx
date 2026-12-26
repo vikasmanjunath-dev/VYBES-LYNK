@@ -1,12 +1,13 @@
-import { Camera, Download, Lock, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
+import { Camera, Lock, LogOut, ShieldCheck } from 'lucide-react';
+import { DeleteAccount, ExportData } from '../components/AccountData';
 import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isSameShape, useSessionState } from '../hooks/useSessionState';
 import { writeSession } from '../lib/sessionState';
-import { clearDeviceTraces } from '../lib/deviceData';
 import { Page, Section } from '../components/layout/Page';
 import { TagInput } from '../components/TagInput';
 import { badgesFor } from '../lib/badges';
+import type { Key } from '../lib/i18n';
 import { ShareCard } from '../components/ShareCard';
 import { VibeQuiz } from '../components/VibeQuiz';
 import { VibeArchetype } from '../components/VibeArchetype';
@@ -20,11 +21,10 @@ import { FeedbackSection } from '../components/FeedbackSection';
 import { DeviceDataSection } from '../components/DeviceDataSection';
 import { InviteSection, MyReportsSection, NotifyTypesSection, QuietHoursSection } from '../components/TrustSections';
 import { Avatar } from '../components/ui/Avatar';
-import { Button } from '../components/ui/Button';
+import { Button, ButtonLink } from '../components/ui/Button';
 import { Segmented, ToggleChip } from '../components/ui/Chip';
 import { EmptyState, ErrorState, Spinner } from '../components/ui/Feedback';
 import { SelectField, TextAreaField, TextField } from '../components/ui/Field';
-import { Modal } from '../components/ui/Modal';
 import { Toggle } from '../components/ui/Toggle';
 import { useAuth } from '../context/AuthContext';
 import { usePresence } from '../context/PresenceContext';
@@ -34,7 +34,7 @@ import { useAsync } from '../hooks/useAsync';
 import type { MapVisibility } from '../lib/types';
 import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
-import { resizeImage } from '../lib/image';
+import { PhotoError, resizeImage } from '../lib/image';
 import { useTheme, type ThemePref } from '../lib/theme';
 import { cleanInterests, validateProfileText } from '../lib/validation';
 
@@ -64,7 +64,7 @@ export default function ProfilePage() {
       <Section title={t('prof.account')} id="account-heading">
         <div className="card grid gap-2 p-4">
           <Button full icon={<LogOut className="h-4 w-4" aria-hidden />} onClick={() => void signOut().catch((e) => toast({ title: friendlyMessage(e), tone: 'error' }))}>{t('pr.logout')}</Button>
-          {admin.data && <Link to="/admin" className="block"><Button full icon={<ShieldCheck className="h-4 w-4" aria-hidden />}>{t('pr.moderation')}</Button></Link>}
+          {admin.data && <ButtonLink to="/admin" full icon={<ShieldCheck className="h-4 w-4" aria-hidden />}>{t('pr.moderation')}</ButtonLink>}
           <p className="flex flex-wrap justify-center gap-x-3 gap-y-2 pt-1 text-[0.8125rem] text-muted [&_a]:whitespace-nowrap"><Link to="/safety" className="hit44 font-bold text-accent hover:underline">{t('sf.title')}</Link> <Link to="/privacy" className="hit44 font-bold text-accent hover:underline">{t('pr.privacyP')}</Link> <Link to="/terms" className="hit44 font-bold text-accent hover:underline">{t('pr.terms')}</Link></p>
           <ExportData />
           <DeleteAccount onDeleted={() => setProfile(profile)} />
@@ -97,12 +97,12 @@ function EditProfile() {
     setPhotoBusy(true);
     try {
       const small = await resizeImage(file, 512);
-      if (small.size > 2 * 1024 * 1024) throw new Error('Image is too large (max 2 MB).');
+      if (small.size > 2 * 1024 * 1024) throw new PhotoError('img.large');
       const url = await api.profiles.uploadAvatar(small);
       setProfile(await api.profiles.update({ avatar_url: url }));
       toast({ title: t('pr.photoOk'), tone: 'success' });
     } catch (e) {
-      toast({ title: friendlyMessage(e), tone: 'error' });
+      toast({ title: e instanceof PhotoError ? e.message : friendlyMessage(e), tone: 'error' });
     } finally { setPhotoBusy(false); if (fileRef.current) fileRef.current.value = ''; }
   }
 
@@ -118,13 +118,14 @@ function EditProfile() {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);
+    const sent = f;
     try {
       const updated = await api.profiles.update({
         full_name: name, branch: f.branch, course: f.course, year: Number(f.year),
         bio: f.bio.trim(), vibes: f.vibes, interests: cleanInterests(f.interests),
       });
       setProfile(updated);
-      setF({ full_name: updated.full_name, branch: updated.branch, course: updated.course, year: String(updated.year), bio: updated.bio, vibes: updated.vibes, interests: updated.interests });
+      setF((now) => now !== sent ? now : { full_name: updated.full_name, branch: updated.branch, course: updated.course, year: String(updated.year), bio: updated.bio, vibes: updated.vibes, interests: updated.interests });
       toast({ title: t('pr.saved'), tone: 'success' });
     } catch (err) {
       toast({ title: friendlyMessage(err), tone: 'error' });
@@ -152,7 +153,7 @@ function EditProfile() {
         </div>
       </div>
 
-      <TextField label={t('su.name')} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} error={errors.full_name} />
+      <TextField label={t('su.name')} maxLength={80} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} error={errors.full_name} />
       <div className="grid grid-cols-2 gap-3">
         <SelectField label={t('su.branch')} value={f.branch} onChange={(e) => setF({ ...f, branch: e.target.value })} error={errors.branch}>
           {!BRANCHES.includes(f.branch) && <option>{f.branch}</option>}{BRANCHES.map((b) => <option key={b}>{b}</option>)}
@@ -182,7 +183,7 @@ function EditProfile() {
   );
 }
 
-function PrivacySection() {
+export function PrivacySection() {
   const { t } = useT();
   const { toast } = useToast();
   const presence = usePresence();
@@ -198,8 +199,8 @@ function PrivacySection() {
 
   async function update(key: string, patch: Parameters<typeof api.profiles.updatePrivate>[0]) {
     setBusy(key);
-    try { await api.profiles.updatePrivate(patch); priv.reload(); if ('age' in patch || 'show_age' in patch) await refreshProfile(); }
-    catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); }
+    try { await api.profiles.updatePrivate(patch); priv.reload(); if ('age' in patch || 'show_age' in patch) await refreshProfile(); return true; }
+    catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); return false; }
     finally { setBusy(null); }
   }
 
@@ -216,7 +217,7 @@ function PrivacySection() {
       <div className="flex items-end gap-2 p-4">
         <TextField className="flex-1" label={t('su.age')} type="number" inputMode="numeric" min={MIN_AGE} max={MAX_AGE} value={ageValue} onChange={(e) => setAge(e.target.value)}
           error={ageInvalid ? t('pr.mustBe').replace('{a}', String(MIN_AGE)).replace('{b}', String(MAX_AGE)) : null} />
-        <Button disabled={ageInvalid || ageValue === String(d.age)} loading={busy === 'saveage'} onClick={() => void update('saveage', { age: Number(ageValue) }).then(() => setAge(null))}>{t('ed.save')}</Button>
+        <Button disabled={ageInvalid || ageValue === String(d.age)} loading={busy === 'saveage'} onClick={() => void update('saveage', { age: Number(ageValue) }).then((ok) => { if (ok) setAge((v) => (v === age ? null : v)); })}>{t('ed.save')}</Button>
       </div>
       <div className="space-y-2 p-4">
         <p className="text-[1.0625rem] font-semibold">{t('pr.who')}</p>
@@ -230,11 +231,11 @@ function PrivacySection() {
         <Row bare title={t('pr.sharePhone')} desc={t('pr.sharePhoneD')} checked={d.share_phone} busy={busy === 'phone'} disabled={!d.phone}
           onChange={(v) => update('phone', { share_phone: v })} />
         <div className="flex items-end gap-2">
-          <TextField className="flex-1" label={t('pr.phone')} type="tel" inputMode="tel" placeholder="+91 98765 43210" value={phoneValue} onChange={(e) => setPhone(e.target.value)} />
+          <TextField className="flex-1" label={t('pr.phone')} type="tel" inputMode="tel" maxLength={20} placeholder="+91 98765 43210" value={phoneValue} onChange={(e) => setPhone(e.target.value)} />
           <Button disabled={phoneValue === (d.phone ?? '')} loading={busy === 'savephone'} onClick={() => {
             const v = phoneValue.trim();
             if (v && !/^\+?[0-9 ()-]{7,20}$/.test(v)) { toast({ title: t('pr.badPhone'), tone: 'error' }); return; }
-            void update('savephone', { phone: v || null, ...(v ? {} : { share_phone: false }) }).then(() => setPhone(null));
+            void update('savephone', { phone: v || null, ...(v ? {} : { share_phone: false }) }).then((ok) => { if (ok) setPhone((v) => (v === phone ? null : v)); });
           }}>{t('ed.save')}</Button>
         </div>
       </div>
@@ -270,8 +271,8 @@ function BadgesSection() {
       <ul className="card grid grid-cols-2 gap-2 p-3" aria-label={t('pr.milestones')} data-testid="badges-grid">
         {list.map((b) => (
           <li key={b.id} className={`rounded-[12px] p-3 text-sm ${b.earned ? 'bg-accent/10' : 'bg-[rgb(var(--fill)/0.08)]'}`}>
-            <b className={b.earned ? 'text-accent' : ''}>{b.earned ? '✓ ' : ''}{b.label}</b>
-            {!b.earned && <span className="block text-[0.8125rem] text-muted">{b.hint}{b.progress && b.progress.need > 1 ? ` (${b.progress.have}/${b.progress.need})` : ''}</span>}
+            <b className={b.earned ? 'text-accent' : ''}>{b.earned ? '✓ ' : ''}{t(`bdg.${b.id}` as Key)}</b>
+            {!b.earned && <span className="block text-[0.8125rem] text-muted">{t(`bdg.${b.id}.hint` as Key)}{b.progress && b.progress.need > 1 ? ` (${b.progress.have}/${b.progress.need})` : ''}</span>}
           </li>
         ))}
       </ul>
@@ -350,7 +351,7 @@ function AppearanceSection() {
     <div className="card p-4">
       <Segmented<ThemePref> label={t('pr.theme')} value={pref} onChange={set} options={opts.map((o) => ({ value: o.v, label: o.label }))} />
       <p className="mb-1.5 mt-4 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted">{t('prof.textsize')}</p>
-      <Segmented<TextSize> label={t('prof.textsize')} value={size} onChange={(v) => { setSize(v); saveTextSize(v); }} options={TEXT_SIZES.map((s) => ({ value: s.value, label: s.label }))} />
+      <Segmented<TextSize> label={t('prof.textsize')} value={size} onChange={(v) => { setSize(v); saveTextSize(v); }} options={TEXT_SIZES.map((s) => ({ value: s.value, label: t(`tsz.${s.value}`) }))} />
       <label className="mt-4 flex min-h-[44px] items-center justify-between gap-3">
         <span><span className="block text-[1.0625rem] font-semibold">{t('prof.reducemotion')}</span><span className="block text-[0.8125rem] text-muted">{t('prof.reducemotion.hint')}</span></span>
         <input type="checkbox" role="switch" className="hit44 relative h-6 w-11 shrink-0 accent-[rgb(var(--accent))]" checked={calm} onChange={(e) => setReduceMotion(e.target.checked)} />
@@ -362,47 +363,3 @@ function AppearanceSection() {
   );
 }
 
-function ExportData() {
-  const { t } = useT();
-  const { toast } = useToast();
-  const [busy, setBusy] = useState(false);
-  async function go() {
-    setBusy(true);
-    try {
-      const data = await api.auth.exportMyData();
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url; a.download = 'vybes-lynk-my-data.json'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); }
-    finally { setBusy(false); }
-  }
-  return <Button full icon={<Download className="h-4 w-4" aria-hidden />} loading={busy} onClick={go}>{t('pr.export')}</Button>;
-}
-
-function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
-  const { t } = useT();
-  const { toast } = useToast();
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
-  async function go() {
-    setBusy(true);
-    // a deleted account leaves nothing behind on this device: drafts, filters, recent searches
-    try { await api.auth.deleteAccount(); clearDeviceTraces(); onDeleted(); }
-    catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); setBusy(false); }
-  }
-  return (
-    <>
-      <Button full variant="danger" icon={<Trash2 className="h-4 w-4" aria-hidden />} onClick={() => setOpen(true)}>{t('pr.delete')}</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title={t('pr.deleteQ')}>
-        <p className="text-sm text-muted">{t('pr.deleteP')}</p>
-        <div className="mt-3"><TextField label={t('pr.typeDelete')} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" data-autofocus /></div>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button onClick={() => setOpen(false)}>{t('bd.cancel')}</Button>
-          <Button variant="danger" disabled={text.trim() !== 'DELETE'} loading={busy} onClick={go}>{t('pr.deleteAll')}</Button>
-        </div>
-      </Modal>
-    </>
-  );
-}

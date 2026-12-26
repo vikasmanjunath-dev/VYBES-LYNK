@@ -1,7 +1,8 @@
+import { deviceLocale } from '../lib/badgeText';
+import { shareOrCopy } from '../lib/share';
 import { QrCode as QrCodeIcon, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Button } from './ui/Button';
+import { Button, ButtonLink } from './ui/Button';
 import { CAMPUS } from '../config/campus';
 import { useToast } from '../context/ToastContext';
 import { useT } from '../hooks/useT';
@@ -75,7 +76,7 @@ export function MyReportsSection() {
       {reports.data.map((r, i) => (
         <li key={`${r.kind}-${r.created_at}-${i}`} className="p-3">
           <p className="truncate font-semibold">{r.subject}</p>
-          <p className="text-[0.8125rem] text-muted">{t(`rk.${r.kind}`)} · {new Date(r.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</p>
+          <p className="text-[0.8125rem] text-muted">{t(`rk.${r.kind}`)} · {new Date(r.created_at).toLocaleDateString(deviceLocale(), { day: 'numeric', month: 'short' })}</p>
           <p className="mt-1 text-[0.9375rem]" data-outcome={r.outcome}>{t(`ro.${r.outcome}`)}</p>
         </li>
       ))}
@@ -90,13 +91,9 @@ export function InviteSection() {
   const url = joinUrl(window.location.origin);
   async function share() {
     const text = inviteText(CAMPUS.name, url);
-    try {
-      if (typeof navigator.share === 'function') { await navigator.share({ text }); return; }
-      await navigator.clipboard.writeText(text);
-      toast({ title: t('inv.copied'), tone: 'success' });
-    } catch (e) {
-      if ((e as { name?: string }).name !== 'AbortError') toast({ title: t('inv.fail'), tone: 'info' });
-    }
+    const r = await shareOrCopy({ text }, text);
+    if (r === 'copied') toast({ title: t('inv.copied'), tone: 'success' });
+    else if (r === 'failed') toast({ title: t('inv.fail'), tone: 'info' });
   }
   return (
     <div className="card space-y-3 p-4">
@@ -104,7 +101,7 @@ export function InviteSection() {
       <p className="break-all text-[0.9375rem] font-semibold" data-testid="invite-url">{url}</p>
       <div className="flex flex-wrap gap-2">
         <Button icon={<Share2 className="h-4 w-4" aria-hidden />} onClick={() => void share()}>{t('inv.share')}</Button>
-        <Link to="/join"><Button icon={<QrCodeIcon className="h-4 w-4" aria-hidden />}>{t('inv.qr')}</Button></Link>
+        <ButtonLink to="/join" icon={<QrCodeIcon className="h-4 w-4" aria-hidden />}>{t('inv.qr')}</ButtonLink>
       </div>
     </div>
   );

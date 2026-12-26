@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../lib/api';
 import { forgetSayHi, SayHi } from './SayHi';
 
-const social = vi.hoisted(() => ({ connected: [] as unknown[], people: {} as Record<string, unknown> }));
+const social = vi.hoisted(() => ({ connected: [] as unknown[], people: {} as Record<string, unknown>, unread: {} as Record<string, number> }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ userId: 'me' }) }));
 vi.mock('../context/SocialContext', () => ({ useSocial: () => social }));
-afterEach(() => { vi.restoreAllMocks(); sessionStorage.clear(); forgetSayHi(); });
+afterEach(() => { vi.restoreAllMocks(); sessionStorage.clear(); forgetSayHi(); social.unread = {}; });
 
 const fresh = (id: string, hours = 5) => ({ id: `c-${id}`, requester_id: 'me', receiver_id: id, status: 'accepted', created_at: '', updated_at: new Date(Date.now() - hours * 3_600_000).toISOString() });
 const setup = (ids: string[], threads: Record<string, unknown[]>) => {
@@ -58,5 +58,30 @@ describe('SayHi', () => {
     await screen.findByText('Say hi to A');
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(await screen.findByText('Say hi to B')).toBeTruthy();
+  });
+  it('leaves at once when the other person writes first, and moves on', async () => {
+    setup(['a', 'b'], {});
+    const view = show();
+    await screen.findByText('Say hi to A');
+    social.unread = { a: 1 };
+    view.rerender(<MemoryRouter><SayHi /></MemoryRouter>);
+    expect(screen.queryByText('Say hi to A')).toBeNull();
+    expect(await screen.findByText('Say hi to B')).toBeTruthy();
+  });
+  it('does not crash when the suggested person is removed or blocked while showing', async () => {
+    setup(['a'], {});
+    const view = show();
+    await screen.findByText('Say hi to A');
+    social.connected = []; social.people = {};
+    view.rerender(<MemoryRouter><SayHi /></MemoryRouter>);
+    expect(screen.queryByTestId('say-hi')).toBeNull();
+  });
+  it('"Not now" hides the card immediately, before the next chat has loaded', async () => {
+    const list = setup(['a', 'b'], {});
+    show();
+    await screen.findByText('Say hi to A');
+    list.mockImplementation(() => new Promise<never>(() => {}));
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByTestId('say-hi')).toBeNull();
   });
 });
