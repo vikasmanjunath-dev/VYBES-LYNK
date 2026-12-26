@@ -43,6 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const off = api.auth.onChange((id, ev) => {
       if (id) claimSession(id); // before any page reads its drafts
       setUserId(id);
+      // in the same render as the new id: what belonged to the previous account must not be read as theirs
+      setProfile((p) => (p && p.id !== id ? null : p));
       if (ev === 'SIGNED_OUT') void dropDevicePush(); // also when the session expired
       if (ev === 'PASSWORD_RECOVERY') setStatus('recovery');
       else setStatus((s) => (s === 'recovery' && id ? s : id ? 'signedIn' : 'signedOut'));

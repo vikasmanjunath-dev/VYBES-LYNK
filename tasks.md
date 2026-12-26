@@ -190,14 +190,14 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 ### V. Things that break in real use
 - [x] V01 App left open across a deploy (old chunk fails to load)
 - [ ] V02 Slow or failing network: every button shows progress and recovers
-- [ ] V03 Double taps and repeated submits create one thing only
+- [x] V03 Double taps and repeated submits create one thing only
 - [ ] V04 Unhandled promise rejections and swallowed errors
-- [ ] V05 Session expiry while the app is open
-- [ ] V06 Two tabs, or account switched in another tab
+- [x] V05 Session expiry while the app is open
+- [x] V06 Two tabs, or account switched in another tab
 - [x] V07 Date edges: midnight, month and year end, other time zones
 
 ### W. Parity and safety
-- [ ] W01 Every input limit matches between SQL, real client, demo and form
+- [x] W01 Every input limit matches between SQL, real client, demo and form
 - [x] W02 Every error code raised in SQL has a friendly message in three languages
 - [ ] W03 Every RPC: throttled where it writes, blocked users filtered where it reads people
 - [x] W04 Data export and account deletion cover every table
@@ -209,5 +209,5 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 
 ### Y. Experience
 - [ ] Y01 Keyboard only pass
-- [ ] Y02 Focus returns to where it was after every dialog
-- [ ] Y03 Back button keeps list filters and scroll place
+- [x] Y02 Focus returns to where it was after every dialog
+- [x] Y03 Back button keeps list filters and scroll place

@@ -1,12 +1,12 @@
 import type { Key } from './lib/i18n';
 import { setRouteTitle, usePageTitle } from './lib/docTitle';
 import { useT } from './hooks/useT';
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { returnPath } from './lib/returnTo';
+import { Gate } from './components/Gate';
 import { AppShell } from './components/layout/AppShell';
 import { Spinner } from './components/ui/Feedback';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { useTheme } from './lib/theme';
 import DashboardPage from './pages/DashboardPage';
@@ -69,27 +69,6 @@ function NotFound() {
       </div>
     </main>
   );
-}
-
-/** Set once someone has been signed in: after a log-out the next person starts at the dashboard, not on the last one's page. */
-let hadSession = false;
-
-function Gate({ children, need, onboarding = false }: { children: ReactNode; need: 'in' | 'out'; onboarding?: boolean }) {
-  const { status, needsOnboarding } = useAuth();
-  const loc = useLocation();
-  if (status === 'loading') return <div className="grid h-dvh place-items-center"><Spinner /></div>;
-  // a password-recovery session is a real signed-in session (the user may continue into the app after resetting)
-  const signedIn = status === 'signedIn' || status === 'recovery';
-  if (signedIn) hadSession = true;
-  if (need === 'in' && !signedIn) return <Navigate to="/login" replace state={hadSession ? null : { from: loc.pathname + loc.search }} />;
-  if (need === 'out' && signedIn) return <Navigate to={returnPath(loc.state)} replace />;
-  if (need === 'in' && signedIn && status !== 'recovery') {
-    // a Google account must finish the onboarding form before it can use the app
-    if (needsOnboarding === null) return <div className="grid h-dvh place-items-center"><Spinner /></div>;
-    if (needsOnboarding && !onboarding) return <Navigate to="/onboarding" replace />;
-    if (!needsOnboarding && onboarding) return <Navigate to="/dashboard" replace />;
-  }
-  return <>{children}</>;
 }
 
 export default function App() {
