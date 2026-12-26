@@ -46,7 +46,7 @@ export function ShareCard() {
     if (!b) { toast({ title: t('sc.noPic'), tone: 'error' }); return; }
     const file = new File([b], cardFileName(model!.name), { type: 'image/png' });
     try {
-      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `Find me on Vybes Lynk: ${model!.url}` }); return; }
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: t('sc.shareText').replace('{url}', () => model!.url) }); return; }
       download(b); toast({ title: t('sc.savedGallery'), tone: 'success' });
     } catch (e) { if ((e as { name?: string }).name !== 'AbortError') toast({ title: t('sc.noShare'), tone: 'info' }); }
   }

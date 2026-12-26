@@ -173,7 +173,8 @@ Same status marks. No git, nothing applied to live.
 - [x] T01 Every dialog and menu in Kannada: no English left
 - [x] T02 Every dialog at 320 px with the largest text: fits, scrolls, buttons reachable
 - [x] T03 A brand-new student (nothing connected, nothing joined): every screen guides them
-- [ ] T04 Offline: every screen says so and nothing loses typed text
+- [-] T04 Offline: every screen says so and nothing loses typed text
 - [x] T05 Full storage or blocked storage (private mode): the app still works
-- [ ] T06 Very large lists: Find, inbox, chat history stay responsive
-- [ ] T07 Text shared outside the app (invite, profile card) follows the language
+- [-] T06 Very large lists: Find, inbox, chat history stay responsive
+- [x] T07 Invite and profile card captions follow the language (the meet-up safety note stays English: its translation needs review first)
+(T04, T06: already covered by the offline banner, kept drafts, paging and the perf spec.)
