@@ -54,6 +54,8 @@ export default defineConfig(({ mode }) => { const real = realBuild(mode); return
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // the Android/iOS shell ships its files inside the app: a cached copy would show the old screens after an update
+      selfDestroying: process.env.VITE_APP_SHELL === '1',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'VYBES LYNK',

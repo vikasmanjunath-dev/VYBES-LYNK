@@ -4,9 +4,9 @@
 
 | Layer | Files | Command |
 |---|---|---|
-| Unit and component (Vitest) | 167 | `npm test` |
+| Unit and component (Vitest) | 176 | `npm test` |
 | End to end (Playwright, demo mode) | 78 | `npm run test:e2e` |
-| SQL (Postgres harness) | 43 | `npm run test:sql` |
+| SQL (Postgres harness) | 44 | `npm run test:sql` |
 
 ## Unit and component
 
@@ -37,8 +37,10 @@
 | `src/components/VerificationQueue.test.tsx` | 2 |
 | `src/components/VerificationSection.test.tsx` | 6 |
 | `src/components/VerifyMark.test.tsx` | 2 |
+| `src/components/appShell.test.tsx` | 2 |
 | `src/components/dialogSending.test.tsx` | 5 |
 | `src/components/draftMarker.test.tsx` | 2 |
+| `src/components/freeTogether.test.tsx` | 1 |
 | `src/components/hiddenErrors.test.tsx` | 3 |
 | `src/components/loadErrors.test.tsx` | 2 |
 | `src/components/map/PersonSheet.test.tsx` | 6 |
@@ -49,6 +51,7 @@
 | `src/config/campus.test.ts` | 2 |
 | `src/config/releaseCheck.test.ts` | 15 |
 | `src/config/zones.test.ts` | 4 |
+| `src/context/SocialContext.wrap.test.tsx` | 1 |
 | `src/context/presenceLang.test.tsx` | 1 |
 | `src/context/toast.test.tsx` | 1 |
 | `src/hooks/useAsync.test.tsx` | 4 |
@@ -77,6 +80,7 @@
 | `src/lib/api/demoNoUsn.test.ts` | 3 |
 | `src/lib/api/demoReportMessage.test.ts` | 1 |
 | `src/lib/api/demoRestricted.test.ts` | 1 |
+| `src/lib/api/demoReviewFixes.test.ts` | 9 |
 | `src/lib/api/demoSaved.test.ts` | 4 |
 | `src/lib/api/demoScope.test.ts` | 2 |
 | `src/lib/api/demoStudy.test.ts` | 5 |
@@ -84,6 +88,7 @@
 | `src/lib/api/demoTeamups.test.ts` | 7 |
 | `src/lib/api/demoTrust.test.ts` | 4 |
 | `src/lib/api/demoVerification.test.ts` | 3 |
+| `src/lib/api/inPages.test.ts` | 3 |
 | `src/lib/api/rpcContract.test.ts` | 2 |
 | `src/lib/api/supabaseApi.test.ts` | 56 |
 | `src/lib/badgeText.test.ts` | 3 |
@@ -130,6 +135,7 @@
 | `src/lib/native.test.ts` | 4 |
 | `src/lib/nativeInit.test.ts` | 2 |
 | `src/lib/nativeLinks.test.tsx` | 2 |
+| `src/lib/nativeShare.test.ts` | 3 |
 | `src/lib/newConnection.test.ts` | 5 |
 | `src/lib/overlays.test.tsx` | 3 |
 | `src/lib/pinStore.test.ts` | 5 |
@@ -174,11 +180,14 @@
 | `src/lib/zones.test.ts` | 3 |
 | `src/pages/AdminPage.lang.test.tsx` | 2 |
 | `src/pages/AdminPage.photos.test.tsx` | 3 |
+| `src/pages/AdminPage.tabs.test.tsx` | 1 |
 | `src/pages/AdminPage.test.tsx` | 4 |
 | `src/pages/EventsPage.test.tsx` | 2 |
 | `src/pages/InboxPage.test.tsx` | 4 |
 | `src/pages/SignupPage.test.tsx` | 3 |
+| `src/pages/chatPoll.test.tsx` | 4 |
 | `src/pages/loadErrors.test.tsx` | 4 |
+| `src/pages/staleRefresh.test.tsx` | 11 |
 
 ## End to end
 
@@ -307,6 +316,7 @@
 | `supabase/tests/p40.sql` | Campus scope of announcement deletion and board photos (20261218000000); the demo mirrors the first |
 | `supabase/tests/p41.sql` | Campus isolation of the map and of confessions (20261226000000) |
 | `supabase/tests/p42.sql` | Moderator day figures follow the campus clock (20261227000000) |
+| `supabase/tests/p43.sql` | Review fixes, second round (20261228000000) |
 | `supabase/tests/p6.sql` | ======================================================================= |
 | `supabase/tests/p8.sql` | ======================================================================= |
 | `supabase/tests/p9.sql` | ======================================================================= |

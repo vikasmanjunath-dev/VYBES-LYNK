@@ -126,7 +126,7 @@ export function createCirclesApi<Db extends CircleStore>(env: CircleEnv<Db>): Pi
           ? (b.joined_at ?? '').localeCompare(a.joined_at ?? '')
           : Number(b.is_member) - Number(a.is_member) || b.member_count - a.member_count || b.created_at.localeCompare(a.created_at));
         const off = Math.min(Math.max(page.offset, 0), 300);
-        return rows.slice(off, off + Math.min(Math.max(page.limit, 1), 50));
+        return rows.slice(off, off + Math.min(Math.max(page.limit, 1), 500));
       },
       async get(id) {
         await env.delay();

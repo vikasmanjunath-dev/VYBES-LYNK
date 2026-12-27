@@ -72,6 +72,8 @@ const demoBoardPhotos = new Map<string, string>();   // post id -> fake storage 
 const demoMuted = new Set<string>();
 const demoPhotos = new Map<string, string>();   // fake storage path -> object URL (lives until reload)
 function demoStorePhoto(photo: Blob): string { const p = `demo/${demoPhotos.size + 1}-${Date.now()}.jpg`; demoPhotos.set(p, URL.createObjectURL(photo)); return p; }
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 export { DEMO_LOGIN_EMAIL, DEMO_PASSWORD };
 export const DEMO_ADMIN_EMAIL = 'admin@college.edu';
 const ADMIN_ID = '00000000-0000-4000-8000-000000009999';
@@ -225,6 +227,36 @@ function isRestricted(db: DemoDb, id: string): boolean {
 }
 function assertActive(db: DemoDb, id: string) {
   if (isRestricted(db, id)) throw new ApiError('account_restricted');
+}
+/** Same as private.group_member: circle members; event host and people going; team-up author and accepted people. */
+function isGroupMember(db: DemoDb, scope: string, id: string, userId: string): boolean {
+  if (scope === 'circle') return db.circles.some((c) => c.id === id && c.status === 'active') && db.circleMembers.some((x) => x.circle_id === id && x.user_id === userId);
+  if (scope === 'event') return db.events.some((e) => e.id === id && e.status !== 'hidden' && (e.host_id === userId || db.eventRsvps.some((r) => r.event_id === id && r.user_id === userId && r.status === 'going')));
+  if (scope === 'teamup') return db.teamups.some((t) => t.id === id && t.status !== 'hidden' && (t.author_id === userId || db.teamupResponses.some((r) => r.teamup_id === id && r.user_id === userId && r.status === 'accepted')));
+  return false;
+}
+function assertGroupMember(db: DemoDb, scope: string, id: string, userId: string) {
+  if (!isGroupMember(db, scope, id, userId)) throw new ApiError('forbidden');
+}
+function assertNotTooNew(u: DemoUser) {
+  if (Date.parse(u.created_at) > Date.now() - DAY_MS) throw new ApiError('too_new');
+}
+/** Same as private.check_photo: accounts at least a day old, 10 chat photos an hour across direct and group chats. */
+function assertCanSendPhoto(db: DemoDb, u: DemoUser) {
+  assertNotTooNew(u);
+  syncGroup();
+  const recent = (x: { sender_id: string; image_path?: string | null; created_at: string }) =>
+    x.sender_id === u.id && !!x.image_path && Date.parse(x.created_at) > Date.now() - HOUR_MS;
+  if (db.messages.filter(recent).length + demoGroup.filter(recent).length >= 10) throw new ApiError('rate_limited');
+}
+/** Counts one use of `kind` and refuses past `limit` in the window (same as private.circle_throttle). */
+function spendBudget(db: DemoDb, userId: string, kind: string, limit: number, windowMs: number) {
+  if (db.circleLog.filter((l) => l.user_id === userId && l.kind === kind && l.at > Date.now() - windowMs).length >= limit) throw new ApiError('rate_limited');
+  db.circleLog.push({ user_id: userId, kind, at: Date.now() });
+}
+function pushGroupMessage(senderId: string, scope: string, id: string, body: string, imagePath?: string) {
+  demoGroup.push({ id: `gm-${demoGroup.length + 1}-${Date.now()}`, scope, scope_id: id, sender_id: senderId, body, image_path: imagePath, created_at: new Date().toISOString(), deleted: false });
+  saveGroup();
 }
 function canSeeOnMap(db: DemoDb, viewer: string, owner: DemoUser): boolean {
   if (viewer === owner.id || owner.visibility === 'everyone') return true;
@@ -450,6 +482,8 @@ export function createDemoApi(): Api {
         await delay();
         const db = load();
         const u = me(db);
+        spendBudget(db, u.id, 'export', 5, HOUR_MS);
+        save();
         const conns = db.connections.filter((c) => c.requester_id === u.id || c.receiver_id === u.id);
         const ids = new Set(conns.map((c) => c.id));
         const { password: _pw, ...profile } = u;
@@ -530,7 +564,7 @@ export function createDemoApi(): Api {
         const usnById = new Map(pool.map((u) => [u.id, u.usn]));
         const rows = filterPeople(pool.map(toProfile), f, { usnOf: (p) => usnById.get(p.id) })
           .sort((a, b) => a.full_name.localeCompare(b.full_name) || a.id.localeCompare(b.id));
-        const limit = Math.min(Math.max(page.limit, 1), 60);
+        const limit = Math.min(Math.max(page.limit, 1), 500);   // the server pages at 60; the client asks for several pages at once
         return rows.slice(Math.max(page.offset, 0), Math.max(page.offset, 0) + limit);
       },
       async mutuals(id) {
@@ -578,10 +612,11 @@ export function createDemoApi(): Api {
         if (!u.location_consent_at) throw new ApiError('consent_required');
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new ApiError('invalid_location');
         const p = db.presence[u.id]!;
-        // same rules as the presence_expire trigger: a heartbeat never extends a timer; a stale end time never blocks a new session
+        // same rule as the presence_expire trigger: past the end time nobody is live until setTimer sets a new one
         if (p.live_until != null && p.live_until <= Date.now()) {
-          if (p.is_live) { Object.assign(p, { is_live: false, lat: null, lng: null }); save(); return 'ok'; }
-          p.live_until = null;
+          Object.assign(p, { is_live: false, lat: null, lng: null, last_seen: Date.now() });
+          save();
+          return p.ghost || insideBounds(lat, lng, CAMPUS.bounds) ? 'ok' : 'outside_campus';
         }
         const prev = p.is_live && p.lat != null && p.lng != null ? { lat: p.lat, lng: p.lng, seenAt: p.last_seen } : null;
         p.is_live = true;
@@ -830,6 +865,12 @@ export function createDemoApi(): Api {
         return { ...row };
       },
       async sendImage(toId, photo, caption) {
+        const before = load(); const m = me(before);
+        assertActive(before, m.id);
+        if (!acceptedConn(before, m.id, toId)) throw new ApiError('not_connected');
+        if (isBlockedPair(before, m.id, toId) || isRestricted(before, toId)) throw new ApiError('unavailable');
+        if ((caption?.trim().length ?? 0) > 300) throw new ApiError('invalid_message');
+        assertCanSendPhoto(before, m);
         const row = await (api as Api).chat.send(toId, caption?.trim() || '📷 Photo');
         const db = load();
         const stored = db.messages.find((x) => x.id === row.id);
@@ -904,6 +945,10 @@ export function createDemoApi(): Api {
       async setPhoto(id, photo) {
         const p = await boardsApi.boards.get(id);
         if (!p || !p.is_mine || p.status !== 'open' || (p.kind !== 'lost' && p.kind !== 'found')) throw new ApiError('unavailable');
+        const db = load(); const u = me(db);
+        assertNotTooNew(u);
+        spendBudget(db, u.id, 'board_photo', 10, DAY_MS);
+        save();
         demoBoardPhotos.set(id, demoStorePhoto(photo));
       },
       async removePhoto(id) {
@@ -1006,6 +1051,8 @@ export function createDemoApi(): Api {
       async list(scope, id, before) {
         await delay(); syncGroup();
         const db = load(); const m = me(db);
+        assertActive(db, m.id);
+        assertGroupMember(db, scope, id, m.id);
         return demoGroup.filter((g) => g.scope === scope && g.scope_id === id && (!before || g.created_at < before))
           .filter((g) => g.sender_id === m.id || (!demoMuted.has(g.sender_id) && !db.blocks.some((b) => (b.blocker_id === m.id && b.blocked_id === g.sender_id) || (b.blocker_id === g.sender_id && b.blocked_id === m.id))))
           .map((g) => {
@@ -1016,11 +1063,13 @@ export function createDemoApi(): Api {
       },
       async send(scope, id, body) {
         await delay(); syncGroup();
-        const m = me(load());
+        const db = load(); const m = me(db);
+        assertActive(db, m.id);
+        assertGroupMember(db, scope, id, m.id);
         const b = cleanText(body, true).trim();
         if (b.length < 1 || b.length > 1000) throw new ApiError('invalid_message');
-        demoGroup.push({ id: `gm-${demoGroup.length + 1}-${Date.now()}`, scope, scope_id: id, sender_id: m.id, body: b, created_at: new Date().toISOString(), deleted: false });
-        saveGroup();
+        if (demoGroup.filter((g) => g.sender_id === m.id && Date.parse(g.created_at) > Date.now() - 60_000).length >= 20) throw new ApiError('rate_limited');
+        pushGroupMessage(m.id, scope, id, b);
       },
       async remove(messageId) {
         await delay(); syncGroup();
@@ -1029,36 +1078,47 @@ export function createDemoApi(): Api {
         saveGroup();
       },
       async sendImage(scope, id, photo, caption) {
-        await this.send(scope, id, caption?.trim() || '📷 Photo');
-        const g = demoGroup[demoGroup.length - 1];
-        if (g) g.image_path = demoStorePhoto(photo);
-        saveGroup();
+        await delay(); syncGroup();
+        const db = load(); const m = me(db);
+        assertActive(db, m.id);
+        assertGroupMember(db, scope, id, m.id);
+        const text = cleanText(caption ?? '', true).trim();
+        if (text.length > 300) throw new ApiError('invalid_message');
+        assertCanSendPhoto(db, m);
+        pushGroupMessage(m.id, scope, id, text || '📷 Photo', demoStorePhoto(photo));
       },
       async unread() {
         await delay(); syncGroup();
         const db = load(); const m = me(db);
         assertActive(db, m.id);
-        const keys = new Set(db.circleMembers.filter((c) => c.user_id === m.id).map((c) => `circle:${c.circle_id}`));
-        for (const k of Object.keys(demoRead)) if (k.startsWith(`${m.id}:`)) keys.add(k.slice(m.id.length + 1));
-        return [...keys].flatMap((k) => {
-          const [scope, id] = k.split(':') as [GroupScope, string];
-          const name = scope === 'circle' ? db.circles.find((c) => c.id === id)?.name : scope === 'event' ? db.events.find((e) => e.id === id)?.title : db.teamups.find((t) => t.id === id)?.title;
-          if (name === undefined) return [];
-          const rows = demoGroup.filter((g) => g.scope === scope && g.scope_id === id && !g.deleted);
-          const since = demoRead[`${m.id}:${k}`] ?? '';
-          const unread = rows.filter((g) => g.sender_id !== m.id && g.created_at > since && !demoMuted.has(g.sender_id)
-            && !db.blocks.some((b) => (b.blocker_id === m.id && b.blocked_id === g.sender_id) || (b.blocker_id === g.sender_id && b.blocked_id === m.id))).length;
-          return [{ scope, scope_id: id, name, unread, last_at: rows[rows.length - 1]?.created_at ?? null, notify: !demoQuiet[`${m.id}:${k}`] }];
-        });
+        const groups: { scope: GroupScope; id: string; name: string }[] = [
+          ...db.circles.map((c) => ({ scope: 'circle' as const, id: c.id, name: c.name })),
+          ...db.events.map((e) => ({ scope: 'event' as const, id: e.id, name: e.title })),
+          ...db.teamups.map((t) => ({ scope: 'teamup' as const, id: t.id, name: t.title })),
+        ].filter((g) => isGroupMember(db, g.scope, g.id, m.id));
+        return groups.map(({ scope, id, name }) => {
+          const k = `${scope}:${id}`;
+          const rows = demoGroup.filter((g) => g.scope === scope && g.scope_id === id);
+          const since = demoRead[`${m.id}:${k}`] ?? new Date(Date.now() - 3 * DAY_MS).toISOString();   // never opened: the last 3 days
+          const unread = rows.filter((g) => !g.deleted && g.sender_id !== m.id && g.created_at > since && !demoMuted.has(g.sender_id)
+            && !isBlockedPair(db, m.id, g.sender_id)).length;
+          return { scope, scope_id: id, name, unread, last_at: rows[rows.length - 1]?.created_at ?? null, notify: !demoQuiet[`${m.id}:${k}`] };
+        }).sort((a, b) => (b.last_at ?? '').localeCompare(a.last_at ?? '')).slice(0, 100);
       },
       async markRead(scope, id) {
         await delay(); syncGroup();
-        demoRead[`${me(load()).id}:${scope}:${id}`] = new Date().toISOString();
+        const db = load(); const m = me(db);
+        assertActive(db, m.id);
+        assertGroupMember(db, scope, id, m.id);
+        demoRead[`${m.id}:${scope}:${id}`] = new Date().toISOString();
         saveGroup();
       },
       async setNotify(scope, id, notify) {
         await delay(); syncGroup();
-        const k = `${me(load()).id}:${scope}:${id}`;
+        const db = load(); const m = me(db);
+        assertActive(db, m.id);
+        assertGroupMember(db, scope, id, m.id);
+        const k = `${m.id}:${scope}:${id}`;
         demoRead[k] ??= new Date().toISOString();   // the SQL creates the read row, so the group counts as read from now
         if (notify) delete demoQuiet[k]; else demoQuiet[k] = true;
         saveGroup();

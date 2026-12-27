@@ -28,11 +28,15 @@ export default function TeamupPage() {
   const nav = useNavigate();
   const { toast } = useToast();
   const { t: tr } = useT();
-  const post = useLiveQuery(() => api.teamups.get(id), [id], { poll: POLL });
-  const t = post.data;
+  const post = useLiveQuery(async () => ({ id, post: await api.teamups.get(id) }), [id], { poll: POLL });
+  const loaded = post.data?.id === id;   // false while the data on hand still belongs to another post
+  const t = loaded ? post.data!.post : null;
   const state = t ? applyState(t) : null;
   const showTeam = !!t && (t.is_mine || t.my_response === 'accepted');
-  const responses = useLiveQuery(() => (t?.is_mine ? api.teamups.responses(id) : Promise.resolve([] as TeamupResponse[])), [id, !!t?.is_mine], { poll: POLL });
+  const responsesKey = `${id}:${!!t?.is_mine}`;
+  const responses = useLiveQuery(async () => ({ key: responsesKey, rows: t?.is_mine ? await api.teamups.responses(id) : ([] as TeamupResponse[]) }), [id, !!t?.is_mine], { poll: POLL });
+  const responsesLoaded = responses.data?.key === responsesKey;
+  const responseRows = responsesLoaded ? responses.data!.rows : [];
   const team = useLiveQuery(() => (showTeam ? api.teamups.team(id) : Promise.resolve([] as TeamupMember[])), [id, showTeam, t?.accepted_count], { poll: POLL });
   const [busy, setBusy] = useState<string | null>(null);
   const [dialog, setDialog] = useState<'edit' | 'apply' | 'report' | 'close' | null>(null);
@@ -46,8 +50,9 @@ export default function TeamupPage() {
     finally { setBusy(null); }
   }
 
-  if (post.error) return <Page title={tr('tp.title')}><ErrorState message={post.error} onRetry={post.reload} /></Page>;
-  if (post.loading && !t) return <Page title={tr('tp.title')}><Skeleton className="h-40 w-full" /></Page>;
+  // A failed background refresh leaves the loaded page (and any open editor or chat) alone.
+  if (post.error && !loaded) return <Page title={tr('tp.title')}><ErrorState message={post.error} onRetry={post.reload} /></Page>;
+  if (!loaded) return <Page title={tr('tp.title')}><Skeleton className="h-40 w-full" /></Page>;
   if (!t || !state) {
     return (
       <Page title={tr('tp.title')}>
@@ -105,11 +110,11 @@ export default function TeamupPage() {
       {t.is_mine && (
         <section className="mt-5" aria-label={tr('tp.answers')}>
           <h2 className="mb-2 px-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted">{tr('tp.answers')} {t.pending_count ? `(${tr('bg.waitingN').replace('{n}', String(t.pending_count))})` : ''}</h2>
-          {responses.error ? <ErrorState message={responses.error} onRetry={responses.reload} />
-            : (responses.data ?? []).length === 0 ? <p className="card p-4 text-[0.9375rem] text-muted">{tr('tp.noAnswers')}</p>
+          {responses.error && !responsesLoaded ? <ErrorState message={responses.error} onRetry={responses.reload} />
+            : responseRows.length === 0 ? <p className="card p-4 text-[0.9375rem] text-muted">{tr('tp.noAnswers')}</p>
             : (
               <ul className="card divide-y-[0.5px] divide-line" data-testid="teamup-responses">
-                {(responses.data ?? []).map((r) => (
+                {responseRows.map((r) => (
                   <li key={r.user_id} className="space-y-2 p-3" aria-label={tr('tp.answerFrom').replace('{name}', r.full_name)}>
                     <div className="flex items-center gap-3">
                       <Avatar name={r.full_name} id={r.user_id} url={r.avatar_url} size="md" />

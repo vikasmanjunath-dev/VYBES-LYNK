@@ -7,35 +7,47 @@ const B = 'ananya.kulkarni2@college.edu';
 const as = async (e: string) => { await api.auth.signIn(e, DEMO_PASSWORD); return (await api.auth.getUserId())!; };
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); resetDemoData(); });
 
+// a circle A owns and B has joined, leaving B signed out
+async function circleOfAandB() {
+  await as(A);
+  const id = await api.circles.create({ name: 'Chat Circle', description: 'd', topic: 'tech' });
+  await as(B);
+  await api.circles.join(id);
+  return id;
+}
+
 describe('demo group chat, mute and push', () => {
   it('sends, lists oldest first, and rejects empty messages', async () => {
+    const c1 = await circleOfAandB();
     await as(A);
-    await api.groupChat.send('circle', 'c1', 'first');
-    await api.groupChat.send('circle', 'c1', 'second');
-    await expect(api.groupChat.send('circle', 'c1', '   ')).rejects.toMatchObject({ code: 'invalid_message' });
-    const rows = await api.groupChat.list('circle', 'c1');
+    await api.groupChat.send('circle', c1, 'first');
+    await api.groupChat.send('circle', c1, 'second');
+    await expect(api.groupChat.send('circle', c1, '   ')).rejects.toMatchObject({ code: 'invalid_message' });
+    const rows = await api.groupChat.list('circle', c1);
     expect(rows.map((r) => r.body)).toEqual(['first', 'second']);
     expect(rows.every((r) => r.mine)).toBe(true);
-    expect(await api.groupChat.list('event', 'c1')).toEqual([]);
+    await expect(api.groupChat.list('event', c1)).rejects.toMatchObject({ code: 'forbidden' });
   });
   it('mute hides someone for the muter only; unmute brings them back', async () => {
+    const t1 = await circleOfAandB();
     const a = await as(A);
-    await api.groupChat.send('teamup', 't1', 'hello from A');
+    await api.groupChat.send('circle', t1, 'hello from A');
     await as(B);
-    expect((await api.groupChat.list('teamup', 't1')).length).toBe(1);
+    expect((await api.groupChat.list('circle', t1)).length).toBe(1);
     await api.safety.mute(a);
-    expect((await api.groupChat.list('teamup', 't1')).length).toBe(0);
+    expect((await api.groupChat.list('circle', t1)).length).toBe(0);
     expect((await api.safety.listMuted()).map((m) => m.id)).toEqual([a]);
     await api.safety.unmute(a);
-    expect((await api.groupChat.list('teamup', 't1')).length).toBe(1);
+    expect((await api.groupChat.list('circle', t1)).length).toBe(1);
   });
   it('deleted messages are blanked, reports need someone else\'s message', async () => {
+    const c2 = await circleOfAandB();
     await as(A);
-    await api.groupChat.send('circle', 'c2', 'oops');
-    const [m] = await api.groupChat.list('circle', 'c2');
+    await api.groupChat.send('circle', c2, 'oops');
+    const [m] = await api.groupChat.list('circle', c2);
     await expect(api.groupChat.report(m!.id, 'x')).rejects.toMatchObject({ code: 'self_request' });
     await api.groupChat.remove(m!.id);
-    const [d] = await api.groupChat.list('circle', 'c2');
+    const [d] = await api.groupChat.list('circle', c2);
     expect(d).toMatchObject({ deleted: true, body: '' });
   });
   it('self-mute is refused; appeals need a restriction; push register is a no-op', async () => {

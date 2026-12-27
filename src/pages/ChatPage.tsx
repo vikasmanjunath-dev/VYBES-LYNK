@@ -49,13 +49,17 @@ export default function ChatPage() {
   const connected = rel.kind === 'connected';
   const other = social.people[id];
 
-  const [messages, setMessages] = useState<ChatMessage[] | null>(null);
+  // Messages and errors carry the chat they belong to, so switching chats never shows the previous conversation.
+  const [thread, setThread] = useState<{ chat: string; rows: ChatMessage[] } | null>(null);
+  const messages = thread?.chat === id ? thread.rows : null;
+  const append = (chat: string, row: ChatMessage) => setThread((now) => (now && now.chat !== chat ? now : { chat, rows: [...(now?.rows ?? []), row] }));
   const [reactions, setReactions] = useState<ChatReaction[]>([]);
   const [picker, setPicker] = useState<string | null>(null);
   const [reportMsg, setReportMsg] = useState<ChatMessage | null>(null);
   const [reportWhy, setReportWhy] = useState<string>(REPORT_REASONS[0]!.label);
   const [reportBusy, setReportBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setError] = useState<{ chat: string; message: string } | null>(null);
+  const error = failure?.chat === id ? failure.message : null;
   const [text, setText] = useSessionState(`draft:chat:${id}`, '', isString, (v) => v === '');
   const idRef = useRef(id);
   idRef.current = id;
@@ -90,14 +94,14 @@ export default function ChatPage() {
         openedRef.current = id;
         setDivider({ chat: id, msg: firstUnreadId(rows, id) });
       }
-      setMessages(rows);
+      setThread({ chat: id, rows });
       setReactions(rx);
       setError(null);
       if (rows.some((m) => m.sender_id === id && !m.read_at)) {
         await api.chat.markRead(id);
         void social.reload();
       }
-    } catch (e) { setError(friendlyMessage(e)); }
+    } catch (e) { setError({ chat: id, message: friendlyMessage(e) }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -142,7 +146,7 @@ export default function ChatPage() {
       writeSession(key, clearSent(readSession(key, '', isString), sent), (v) => v === '');
       if (idRef.current !== sentTo) return;
       toLatest();
-      setMessages((m) => [...(m ?? []), row]);
+      append(sentTo, row);
       setText((now) => clearSent(now, sent));
     } catch (err) {
       toast({ title: friendlyMessage(err), tone: 'error' });
@@ -187,7 +191,7 @@ export default function ChatPage() {
 
       <div className="relative flex min-h-0 flex-1 flex-col">
       <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4" onScroll={(e) => checkAway(e.currentTarget)}>
-        {error ? <ErrorState message={error} onRetry={() => void load()} /> :
+        {error && messages === null ? <ErrorState message={error} onRetry={() => void load()} /> :
           messages === null ? <Spinner label={t('dm.loading')} /> :
           messages.length === 0 ? (
             <EmptyState title={t('dm.hi')}>
@@ -285,7 +289,7 @@ export default function ChatPage() {
       {!online && <p role="status" data-testid="send-offline" className="px-4 py-1 text-[0.8125rem] font-semibold text-muted">{t('dm.offline')}</p>}
       <CharsLeft length={text.length} max={MAX_LEN} />
       <form onSubmit={send} className="glass flex items-end gap-2 border-t-[0.5px] border-line p-2.5 pb-[max(env(safe-area-inset-bottom),10px)]" aria-label={t('dm.sendForm')}>
-        <PhotoSender onSend={async (photo, caption) => { const row = await api.chat.sendImage(id, photo, caption); stickRef.current = true; setMessages((m) => [...(m ?? []), row]); }} />
+        <PhotoSender onSend={async (photo, caption) => { const row = await api.chat.sendImage(id, photo, caption); stickRef.current = true; append(id, row); }} />
         <label className="sr-only" htmlFor="chat-input">{t('dm.msg')}</label>
         <textarea id="chat-input" rows={1} maxLength={MAX_LEN} value={text} onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}

@@ -1,5 +1,5 @@
 // Run after `npx cap add android` / `npx cap add ios` (and again any time; it is idempotent).
-// Adds what the app needs: location permission, the sign-in return link (com.vybeslynk.app://), and the iOS usage text.
+// Adds what the app needs: location and vibration permissions, the sign-in return link (com.vybeslynk.app://), and the iOS usage text.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const SCHEME = 'com.vybeslynk.app';
@@ -8,7 +8,7 @@ let touched = 0;
 const man = 'android/app/src/main/AndroidManifest.xml';
 if (existsSync(man)) {
   let s = readFileSync(man, 'utf8');
-  for (const perm of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']) {
+  for (const perm of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'VIBRATE']) {
     if (!s.includes(`android.permission.${perm}`)) { s = s.replace('</manifest>', `    <uses-permission android:name="android.permission.${perm}" />\n</manifest>`); touched++; }
   }
   if (!s.includes(`android:scheme="${SCHEME}"`)) {

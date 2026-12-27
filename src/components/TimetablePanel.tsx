@@ -1,5 +1,5 @@
 import { CalendarClock, CalendarPlus, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSocial } from '../context/SocialContext';
 import { useT } from '../hooks/useT';
@@ -27,11 +27,17 @@ function Overlap({ connections }: { connections: Person[] }) {
   const [who, setWho] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [res, setRes] = useState<FreeWindow[] | null>(null);
+  const asked = useRef(0);
   async function find(c: Person) {
+    const mine = ++asked.current;   // answers can arrive out of order: only the latest tap counts
     setBusy(c.id); setWho(c.id); setRes(null);
-    try { setRes(await api.timetable.overlap(c.id)); }
-    catch (e) { setWho(null); toast({ title: (e as { code?: string })?.code === 'unavailable' ? tr('tt.noShare').replace('{name}', c.full_name) : friendlyMessage(e), tone: 'error' }); }
-    finally { setBusy(null); }
+    try {
+      const windows = await api.timetable.overlap(c.id);
+      if (mine === asked.current) setRes(windows);
+    } catch (e) {
+      if (mine !== asked.current) return;
+      setWho(null); toast({ title: (e as { code?: string })?.code === 'unavailable' ? tr('tt.noShare').replace('{name}', c.full_name) : friendlyMessage(e), tone: 'error' });
+    } finally { if (mine === asked.current) setBusy(null); }
   }
   const person = connections.find((c) => c.id === who);
   return (
@@ -126,7 +132,7 @@ export function TimetablePanel() {
         </div>
         <p className="text-[0.75rem] text-muted">{tr('tt.range')}</p>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {slots.length > 0 && <Button variant="ghost" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => download(icsName('timetable'), icsFile(timetableToIcs(slots, tr('tt.class'))))}>{tr('tt.ics')}</Button>}
+          {slots.length > 0 && <Button variant="ghost" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => void download(icsName('timetable'), icsFile(timetableToIcs(slots, tr('tt.class'))))}>{tr('tt.ics')}</Button>}
           <Button loading={saving} disabled={!dirty} onClick={() => void save()}>{tr('tt.save')}</Button>
         </div>
         {slots.length > 0 && <p className="text-right text-[0.75rem] text-muted">{tr('tt.icsHint').replace('{n}', String(TIMETABLE_WEEKS))}</p>}

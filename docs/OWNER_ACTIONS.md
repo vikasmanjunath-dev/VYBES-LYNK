@@ -6,7 +6,7 @@ Classification: internal\
 Source of truth: this document for its topic; the code wins on behaviour; counts in [STATE](STATE.md)\
 Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
 
-**Start here:** `docs/ops/CAMPUS_LAUNCH.md` is the step-by-step launch guide. The hosted project was migrated, audited and smoke-tested up to 20261123 (2026-11-11). **Migrations 20261124 to 20261227 (34 files) are not applied**: say "apply it" (order in `docs/RELEASE_CHECKLIST.md`). The list below is what is left.
+**Start here:** `docs/ops/CAMPUS_LAUNCH.md` is the step-by-step launch guide. The hosted project was migrated, audited and smoke-tested up to 20261123 (2026-11-11). **Migrations 20261124 to 20261228 (35 files) are not applied**: say "apply it" (order in `docs/RELEASE_CHECKLIST.md`). The list below is what is left.
 0. **Before M1, run `bash scripts/ops/preflight.sh`** (read-only: checks pg 17 tools, deploy.env keys, a production build, Vercel link; never prints a value). Then **rotate the database password** that was pasted into a chat, and confirm which project is staging and which is production.
 
 **Blockers (nothing launches without these)**

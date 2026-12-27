@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { ConfessionCard, PollCard, StoryCard, type FeedActions } from '../components/FeedCards';
 import { FeedComposer } from '../components/FeedComposer';
@@ -27,8 +27,14 @@ export default function FeedPage() {
   const [reporting, setReporting] = useState<FeedPost | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  const list = useLiveQuery(() => api.feed.list(kind, { limit: 30, offset: 0 }), [kind], { poll: { activeMs: 30_000, idleMs: 120_000, idleAfterMs: 120_000 } });
-  const rows = list.data ?? [];
+  const list = useLiveQuery(async () => ({ kind, rows: await api.feed.list(kind, { limit: 30, offset: 0 }) }), [kind], { poll: { activeMs: 30_000, idleMs: 120_000, idleAfterMs: 120_000 } });
+  // Posts of this tab stay up when a refresh fails; another tab's posts are never shown as the answer to a failed request.
+  const fresh = list.data?.kind === kind;
+  const failedKind = useRef<FeedKind | null>(null);
+  if (list.error) failedKind.current = kind; else if (fresh) failedKind.current = null;
+  const error = fresh ? null : list.error;
+  const waiting = list.data === null || (!fresh && failedKind.current === kind);
+  const rows = list.data?.rows ?? [];
   const fail = (e: unknown) => toast({ title: friendlyMessage(e), tone: 'error' });
 
   const actions: FeedActions = {
@@ -53,8 +59,8 @@ export default function FeedPage() {
       <Segmented<FeedKind> label={t('fd.tabs')} value={kind} onChange={setKind}
         options={[{ value: 'story', label: t('fd.story') }, { value: 'poll', label: t('fd.poll') }, { value: 'confession', label: t('fd.confession') }]} />
       <div className="mt-4" aria-live="polite">
-        {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
-          : list.loading && list.data === null ? <CardSkeletons count={3} />
+        {error ? <ErrorState message={error} onRetry={list.reload} />
+          : waiting ? <CardSkeletons count={3} />
           : rows.length === 0 ? <EmptyState title={t('ev.nothing')} action={<Button size="sm" onClick={() => setComposing(true)}>{t(`fd.new.${kind}`)}</Button>}>{t(`fd.empty.${kind}`)}</EmptyState>
           : (
             <ul className="space-y-3" data-testid="feed-list">

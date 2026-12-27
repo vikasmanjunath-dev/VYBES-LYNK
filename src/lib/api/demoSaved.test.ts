@@ -63,6 +63,9 @@ describe('demo live timer', () => {
     await api.presence.heartbeat(c.lat, c.lng);
     expect((await api.presence.getMine()).is_live).toBe(false);
     await api.presence.heartbeat(c.lat, c.lng);
+    expect((await api.presence.getMine()).is_live).toBe(false);   // the next heartbeat cannot undo the expiry
+    await api.presence.setTimer(null);
+    await api.presence.heartbeat(c.lat, c.lng);
     const m = await api.presence.getMine();
     expect(m.is_live).toBe(true);
     expect(m.live_until).toBeNull();

@@ -203,7 +203,7 @@ export function adminReveal(env: FeedEnv, postId: string, note: string): { autho
   admin(env); const s = loadFeed(); const p = s.posts.find((x) => x.id === postId);
   const n = clean(note, true).slice(0, 300);
   if (n.length < 10) throw new ApiError('invalid_request');
-  if (!p || !env.can(p.author_id) || p.kind !== 'confession' || !s.reports.some((r) => r.post_id === postId)) throw new ApiError('not_found');
+  if (!p || !env.can(p.author_id) || p.kind !== 'confession' || !s.reports.some((r) => r.post_id === postId && r.reporter_id !== env.meId)) throw new ApiError('not_found');
   if (p.author_id === env.meId) throw new ApiError('forbidden');
   s.reveals.push({ post_id: postId, admin_id: env.meId, note: n, at: new Date().toISOString() }); saveFeed(s);
   return { author_id: p.author_id, author_name: env.users.find((u) => u.id === p.author_id)?.full_name ?? 'Unknown' };

@@ -119,7 +119,7 @@ export function createTeamupsApi<Db extends CircleStore & TeamupStore>(env: Team
         if (q) rows = rows.filter((r) => like(r.title, q) || like(r.subject, q));
         rows.sort((a, b) => Number(b.is_mine) - Number(a.is_mine) || Number(b.status === 'open') - Number(a.status === 'open') || b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id));
         const off = Math.min(Math.max(page.offset, 0), 300);
-        return rows.slice(off, off + Math.min(Math.max(page.limit, 1), 50));
+        return rows.slice(off, off + Math.min(Math.max(page.limit, 1), 500));
       },
       async get(id) {
         await env.delay();

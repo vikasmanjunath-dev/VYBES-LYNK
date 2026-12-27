@@ -11,7 +11,8 @@ import { cardFileName, cardModel, drawCard } from '../lib/shareCard';
 import { Button } from './ui/Button';
 import { ErrorState } from './ui/Feedback';
 import { Toggle } from './ui/Toggle';
-import { appOrigin } from '../lib/native';
+import { appOrigin, isNative } from '../lib/native';
+import { nativeShare } from '../lib/nativeShare';
 import { useDownload } from '../hooks/useDownload';
 
 /** Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. */
@@ -36,15 +37,20 @@ export function ShareCard() {
   async function save() {
     const b = await toBlob();
     if (!b) { toast({ title: t('sc.noPic'), tone: 'error' }); return; }
-    if (download(cardFileName(model!.name), b)) toast({ title: t('sc.saved'), tone: 'success' });
+    if (await download(cardFileName(model!.name), b) === 'saved') toast({ title: t('sc.saved'), tone: 'success' });
   }
   async function share() {
     const b = await toBlob();
     if (!b) { toast({ title: t('sc.noPic'), tone: 'error' }); return; }
     const file = new File([b], cardFileName(model!.name), { type: 'image/png' });
+    const text = t('sc.shareText').replace('{url}', () => model!.url);
+    if (isNative) {
+      if (await nativeShare({ text }, { name: file.name, blob: b }) === 'failed') toast({ title: t('sc.noShare'), tone: 'info' });
+      return;
+    }
     try {
-      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: t('sc.shareText').replace('{url}', () => model!.url) }); return; }
-      if (download(cardFileName(model!.name), b)) toast({ title: t('sc.savedGallery'), tone: 'success' });
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+      if (await download(cardFileName(model!.name), b) === 'saved') toast({ title: t('sc.savedGallery'), tone: 'success' });
     } catch (e) { if ((e as { name?: string }).name !== 'AbortError') toast({ title: t('sc.noShare'), tone: 'info' }); }
   }
   async function copy() {

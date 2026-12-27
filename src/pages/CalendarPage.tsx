@@ -27,7 +27,7 @@ export default function CalendarPage() {
   const clashes = clashingIds(held);
   return (
     <Page title={t('cal.title')} subtitle={t('cal.sub')}
-      action={held.length ? <Button size="sm" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => download(icsName('vybes-lynk-events'), icsFile(eventsToIcs(held, new Date(), t('ics.alarm'))))}>{t('cal.addAll')}</Button> : undefined}>
+      action={held.length ? <Button size="sm" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => void download(icsName('vybes-lynk-events'), icsFile(eventsToIcs(held, new Date(), t('ics.alarm'))))}>{t('cal.addAll')}</Button> : undefined}>
       {ev.error ? <ErrorState message={ev.error} onRetry={ev.reload} /> : ev.loading && !ev.data ? <Spinner /> :
         list.length === 0 ? <EmptyState title={t('cal.empty')}>{t('cal.emptyHint')} <Link to="/events" className="font-bold text-accent hover:underline">{t('cal.browse')}</Link></EmptyState> : (
           <div className="space-y-5" data-testid="calendar">

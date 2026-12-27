@@ -8,7 +8,7 @@ import { friendlyMessage } from '../lib/errors';
 import { Button } from './ui/Button';
 import { TextField } from './ui/Field';
 import { Modal } from './ui/Modal';
-import { appOrigin, isNative } from '../lib/native';
+import { useDownload } from '../hooks/useDownload';
 
 /** Download and delete: on the profile, and on the restricted screen, because a suspension does not take these rights away. */
 
@@ -16,16 +16,12 @@ export function ExportData() {
   const { t } = useT();
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
+  const download = useDownload();
   async function go() {
-    // the Android web view ignores file downloads, so say where the download works instead of doing nothing
-    if (isNative) { toast({ title: t('pr.exportWeb').replace('{url}', () => appOrigin()) }); return; }
     setBusy(true);
     try {
       const data = await api.auth.exportMyData();
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url; a.download = 'vybes-lynk-my-data.json'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await download('vybes-lynk-my-data.json', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     } catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); }
     finally { setBusy(false); }
   }

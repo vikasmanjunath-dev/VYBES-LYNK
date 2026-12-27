@@ -17,6 +17,7 @@ One codebase ships as an installable PWA and an Android app (Capacitor 8). Push 
 |---|---|
 | MOB-1 | PWA: manifest, icons, installable on Android and iOS Safari; service worker caches the shell; HTTPS required (geolocation, install). |
 | MOB-2 | Android shell: appId `com.vybeslynk.app`; native status bar, safe areas, back button handling, deep link `com.vybeslynk.app://auth-callback` for Google sign-in. |
+| MOB-2a | Android shell: links open the system share sheet; calendar files open in the calendar app; the profile card and data download are shared as files; Terms and Privacy open over the form; no service worker inside the app. |
 | MOB-3 | Push: device token registered per user (`device_tokens`), group and message pushes sent by the `push` Edge Function; users can mute groups; quiet hours mute in-app pop-ups. |
 | MOB-4 | Notifications carry no message content in the signal channel; push text is generic ("New message"). |
 | MOB-5 | Offline: app shows cached shell and a clear "offline" state; no data loss on send (retry). |

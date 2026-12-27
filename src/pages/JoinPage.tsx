@@ -4,7 +4,7 @@ import { Button, ButtonLink } from '../components/ui/Button';
 import { useT } from '../hooks/useT';
 import { CAMPUS } from '../config/campus';
 import { joinUrl } from '../lib/invite';
-import { appOrigin } from '../lib/native';
+import { appOrigin, isNative } from '../lib/native';
 
 const QrCode = lazy(() => import('../components/QrCode'));
 
@@ -33,7 +33,7 @@ export default function JoinPage() {
       </ol>
       <div className="flex flex-wrap justify-center gap-2 print:hidden">
         <Button icon={<Copy className="h-4 w-4" aria-hidden />} onClick={() => void copy()}>{t(copied ? 'share.copied' : 'jn.copy')}</Button>
-        <Button icon={<Printer className="h-4 w-4" aria-hidden />} onClick={() => window.print()}>{t('jn.print')}</Button>
+        {!isNative && <Button icon={<Printer className="h-4 w-4" aria-hidden />} onClick={() => window.print()}>{t('jn.print')}</Button>}
         <ButtonLink to="/signup" variant="primary">{t('su.signup')}</ButtonLink>
       </div>
     </main>

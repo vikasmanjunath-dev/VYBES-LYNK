@@ -55,3 +55,4 @@
 | 49 | `20261225000000_review_fixes.sql` | Fixes from the review of 20261219-24: reads a suspended account still had, reported photos lost on block and not visible | `private.report_photos` | 13 | yes |
 | 50 | `20261226000000_campus_isolation.sql` | P1 privacy (D-109): two listings ignored the campus boundary that private.is_blocked_pair() enforces everywhere else. | - | 2 | yes |
 | 51 | `20261227000000_campus_time.sql` | Moderator "per day" figures follow the campus clock. The database runs on UTC, so activity between | - | 0 | yes |
+| 52 | `20261228000000_review_fixes_2.sql` | Review fixes, second round: expired live timer stays expired, a moderator's own report does not unlock a confession author, | - | 6 | yes |

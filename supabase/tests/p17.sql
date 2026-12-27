@@ -14,6 +14,11 @@ select test.eq('and wipes coordinates', (select lat is null and lng is null from
 update public.presence set last_seen = now() where user_id = test.uid(1701);
 select test.eq('stale timer cleared when going live again', (select (is_live, live_until is null) from (select is_live, live_until from public.presence where user_id = test.uid(1701)) x)::text, '(f,f)');
 update public.presence set is_live = true where user_id = test.uid(1701);
+select test.eq('a later heartbeat cannot undo the expiry', (select is_live from public.presence where user_id = test.uid(1701)), false);
+select test.as_user(test.uid(1701));
+select test.eq('going live again starts with the new end time', public.set_live_timer(null) is null, true);
+reset role;
+update public.presence set is_live = true where user_id = test.uid(1701);
 select test.eq('fresh session has no old end time', (select live_until is null from public.presence where user_id = test.uid(1701)), true);
 select test.eq('is live again', (select is_live from public.presence where user_id = test.uid(1701)), true);
 update public.presence set live_until = now() - interval '1 minute', last_seen = now() where user_id = test.uid(1701);

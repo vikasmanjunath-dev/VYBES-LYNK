@@ -1,7 +1,7 @@
 import { ClearFilters } from '../components/ClearFilters';
 import { isOneOf, isOneOfOrNull, isString, useSessionState } from '../hooks/useSessionState';
 import { Plus, Search } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BoardCard } from '../components/BoardCard';
 import { BoardEditor } from '../components/BoardEditor';
 import { MentorMatches } from '../components/MentorMatches';
@@ -36,12 +36,20 @@ export default function BoardsPage() {
   const [reason, setReason] = useState('');
   const q = useDebounced(query, 300);
 
+  const key = JSON.stringify([q, kind, scope]);
   const list = useLiveQuery(
-    () => api.boards.list({ query: q, kind, scope }, { limit, offset: 0 }),
+    async () => ({ key, limit, rows: await api.boards.list({ query: q, kind, scope }, { limit, offset: 0 }) }),
     [q, kind, scope, limit],
     { poll: { activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 } },
   );
-  const rows = list.data ?? [];
+  // Rows loaded for these filters stay up when a refresh fails; rows of other filters are never shown as the answer to a failed request.
+  const fresh = list.data?.key === key;
+  const failedKey = useRef<string | null>(null);
+  if (list.error) failedKey.current = key; else if (fresh) failedKey.current = null;
+  const error = fresh ? null : list.error;
+  const waiting = list.data === null || (!fresh && failedKey.current === key);
+  const moreError = fresh && list.data!.limit !== limit ? list.error : null;   // "Show more" failed: the shorter list stays
+  const rows = list.data?.rows ?? [];
   const ids = rows.map((r) => r.id).join(',');
   // upvote counts for notes and photo paths for lost / found, fetched together once the list is known
   const extras = useAsync(async () => {
@@ -72,7 +80,7 @@ export default function BoardsPage() {
     <Page title={t('bd.title')} subtitle={t('bd.sub')}
       action={<Button size="sm" icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setCreating(true)}>{t('bd.new')}</Button>}>
       <GroupsSwitch current="boards" />
-      <MentorMatches reloadKey={list.data?.length} />
+      <MentorMatches reloadKey={list.data?.rows.length} />
       <Segmented<Scope> label={t('bd.show')} value={scope} onChange={(v) => { setScope(v); setLimit(PAGE); }} options={[{ value: 'all', label: t('bd.all') }, { value: 'mine', label: t('bd.mine') }]} />
 
       <div className="relative mt-3">
@@ -88,8 +96,8 @@ export default function BoardsPage() {
 
       <ClearFilters active={query !== '' || kind !== null} onClear={() => { setQuery(''); setKind(null); setLimit(PAGE); }} />
       <div className="mt-4" aria-live="polite">
-        {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
-          : list.loading && list.data === null ? <CardSkeletons count={3} />
+        {error ? <ErrorState message={error} onRetry={list.reload} />
+          : waiting ? <CardSkeletons count={3} />
           : rows.length === 0 ? (
             <EmptyState title={scope === 'all' ? t('bd.noMatch') : t('bd.noMine')}
               action={<Button size="sm" onClick={() => (scope === 'all' ? setCreating(true) : setScope('all'))}>{scope === 'all' ? t('bd.make') : t('bd.browse')}</Button>}>
@@ -108,7 +116,8 @@ export default function BoardsPage() {
                   </li>
                 ))}
               </ul>
-              {rows.length === limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
+              {moreError && <div className="mt-4"><ErrorState message={moreError} onRetry={list.reload} /></div>}
+              {!moreError && rows.length === list.data!.limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
             </>
           )}
       </div>

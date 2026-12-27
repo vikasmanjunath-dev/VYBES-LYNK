@@ -5,6 +5,7 @@ vi.mock('./native', () => ({ isNative: true, NATIVE_SCHEME: 'com.vybeslynk.app' 
 vi.mock('./api', () => ({ api: { auth: { handleAuthUrl: h.auth } } }));
 vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn(async (n: string, f: (e: never) => void) => { h.on[n] = f; }), exitApp: h.exit } }));
 vi.mock('@capacitor/browser', () => ({ Browser: { close: h.close } }));
+vi.mock('./shell', () => ({ Shell: { paint: vi.fn(async () => {}) } }));
 vi.mock('@capacitor/status-bar', () => ({ StatusBar: { setStyle: vi.fn(async () => {}) }, Style: { Dark: 'DARK', Light: 'LIGHT' } }));
 vi.mock('@capacitor/splash-screen', () => ({ SplashScreen: { hide: vi.fn(async () => {}) } }));
 

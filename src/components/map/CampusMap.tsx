@@ -6,6 +6,7 @@ import { CAMPUS } from '../../config/campus';
 import type { MapPin } from '../../lib/types';
 import type { ZoneCount } from '../../lib/zones';
 import { avatarGradient, initials, safeImageUrl } from '../ui/Avatar';
+import { destroyMap } from './destroyMap';
 
 /** me = blue dot, friend (connected) = green, requested = orange, other = no dot. */
 export type PinKind = 'me' | 'friend' | 'requested' | 'other';
@@ -185,7 +186,7 @@ export const CampusMap = forwardRef<MapHandle, Props>(function CampusMap(
     setZoom(m.getZoom());
     map.current = m;
     const store = markers.current;
-    return () => { m.remove(); map.current = null; boundary.current = null; store.clear(); };
+    return () => { destroyMap(m); map.current = null; boundary.current = null; store.clear(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

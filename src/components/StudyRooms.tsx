@@ -135,6 +135,7 @@ export function StudyRooms() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [joining, setJoining] = useState<string | null>(null);
   const rooms = list.data ?? [];
+  const error = list.data === null ? list.error : null;   // a failed refresh keeps the rooms (and an open room) on screen
   const open = rooms.find((r) => r.id === openId) ?? null;
 
   async function join(r: StudyRoom) {
@@ -150,7 +151,7 @@ export function StudyRooms() {
         <p className="text-sm text-muted">{tr('st.intro')}</p>
         <Button size="sm" icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setCreating(true)}>{tr('st.start')}</Button>
       </div>
-      {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
+      {error ? <ErrorState message={error} onRetry={list.reload} />
         : list.loading && list.data === null ? <CardSkeletons count={2} />
         : rooms.length === 0 ? <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title={tr('st.none')} action={<Button size="sm" onClick={() => setCreating(true)}>{tr('st.start')}</Button>}>{tr('st.noneH')}</EmptyState>
         : (

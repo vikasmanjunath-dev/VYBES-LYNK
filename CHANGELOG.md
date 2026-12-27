@@ -16,6 +16,13 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - A link opened while signed out survives moving between the log-in and sign-up screens.
 - A language, theme or text-size change in one tab applies in the others.
 - The timetable shows days and times in Hindi and Kannada.
+- Leaving the map while it was zooming threw an error.
+- Android app: in dark theme the status bar was a light strip with invisible icons.
+- A failed background refresh or chat poll no longer replaces what is on screen with an error; a late answer no longer overwrites a newer one.
+- Fixes to the live timer, confession reveal, event waitlist order, study room switching, the search limit and deleted group messages (migration 20261228); demo mode matches.
+- Android app: links open the phone's share sheet; "Add to calendar", the profile card and the data download go through it too.
+- Android app: opening Terms from the sign-up form no longer wipes it; a refused Google sign-in says why and the button no longer spins; no stale cached screens after an update; the Print button (which did nothing) is hidden; vibration permission added.
+- "Show more" on people, circles, events, team-ups and boards goes past the server's 50 or 60 row limit.
 - Android app: invite links, shared links, the check-in QR and the profile card QR now use the public website address. Before, they pointed at the app's own local address and did not work for anyone else.
 - Android app: "Add to calendar" and saving the profile card now say to use the website, instead of doing nothing (or claiming the picture was saved).
 - Study rooms have an opt-in "Keep screen on" switch for focus time (where the device supports it).

@@ -2,7 +2,7 @@ import { useT } from '../hooks/useT';
 import { ClearFilters } from '../components/ClearFilters';
 import { isOneOf, isOneOfOrNull, isString, useSessionState } from '../hooks/useSessionState';
 import { Plus, Search } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GroupsSwitch } from '../components/GroupsSwitch';
 import { Page } from '../components/layout/Page';
@@ -30,12 +30,20 @@ export default function TeamupsPage() {
   const [creating, setCreating] = useState(false);
   const q = useDebounced(query, 300);
 
+  const key = JSON.stringify([q, kind, tab]);
   const list = useLiveQuery(
-    () => api.teamups.list({ query: q, kind, mine: tab === 'mine' }, { limit, offset: 0 }),
+    async () => ({ key, limit, rows: await api.teamups.list({ query: q, kind, mine: tab === 'mine' }, { limit, offset: 0 }) }),
     [q, kind, tab, limit],
     { poll: { activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 } },
   );
-  const rows = list.data ?? [];
+  // Rows loaded for these filters stay up when a refresh fails; rows of other filters are never shown as the answer to a failed request.
+  const fresh = list.data?.key === key;
+  const failedKey = useRef<string | null>(null);
+  if (list.error) failedKey.current = key; else if (fresh) failedKey.current = null;
+  const error = fresh ? null : list.error;
+  const waiting = list.data === null || (!fresh && failedKey.current === key);
+  const moreError = fresh && list.data!.limit !== limit ? list.error : null;   // "Show more" failed: the shorter list stays
+  const rows = list.data?.rows ?? [];
 
   return (
     <Page title={t('ct.tTitle')} subtitle={t('ct.tSub')}
@@ -57,8 +65,8 @@ export default function TeamupsPage() {
 
       <ClearFilters active={query !== '' || kind !== null} onClear={() => { setQuery(''); setKind(null); setLimit(PAGE); }} />
       <div className="mt-4" aria-live="polite">
-        {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
-          : list.loading && list.data === null ? <CardSkeletons count={3} />
+        {error ? <ErrorState message={error} onRetry={list.reload} />
+          : waiting ? <CardSkeletons count={3} />
           : rows.length === 0 ? (
             <EmptyState title={tab === 'mine' ? t('ev.nothing') : t('ct.tNo')}
               action={<Button size="sm" onClick={() => (tab === 'mine' ? setTab('discover') : setCreating(true))}>{tab === 'mine' ? t('ct.tBrowse') : t('ct.tPost')}</Button>}>
@@ -69,7 +77,8 @@ export default function TeamupsPage() {
               <ul className="space-y-3" data-testid="teamup-list">
                 {rows.map((p, i) => <li key={p.id}><TeamupCard post={p} index={i} /></li>)}
               </ul>
-              {rows.length === limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
+              {moreError && <div className="mt-4"><ErrorState message={moreError} onRetry={list.reload} /></div>}
+              {!moreError && rows.length === list.data!.limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
             </>
           )}
       </div>

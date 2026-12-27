@@ -150,7 +150,7 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
         if (q) rows = rows.filter((r) => like(r.title, q) || like(r.venue, q));
         rows.sort((a, b) => (scope === 'mine' ? b.starts_at.localeCompare(a.starts_at) : a.starts_at.localeCompare(b.starts_at)) || a.id.localeCompare(b.id));
         const off = Math.min(Math.max(page.offset, 0), 300);
-        return rows.slice(off, off + Math.min(Math.max(page.limit, 1), 50));
+        return rows.slice(off, off + Math.min(Math.max(page.limit, 1), 500));
       },
       async get(id) {
         await env.delay();
@@ -221,13 +221,15 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
           return;
         }
         if (v.phase !== 'upcoming' && v.phase !== 'live') throw new ApiError('unavailable');
-        if (status === 'going' && (v.my_rsvp === 'going' || v.my_rsvp === 'waitlist')) return;   // already in; the waitlist keeps its order
+        promote(db, id);   // a seat may be free without anyone having left through here (deleted account)
+        const prev = db.eventRsvps.find((r) => r.event_id === id && r.user_id === me);
+        const mine = prev?.status;   // re-read: the promotion may have moved me up
+        if (status === 'going' && (mine === 'going' || mine === 'waitlist')) { env.save(); return; }   // already in; the waitlist keeps its order
         const next: RsvpStatus = status === 'going' && e.capacity != null && goingCount(db, id) >= e.capacity ? 'waitlist' : status;
         throttle(db, me, 'event_act', EVENT_RULES.actionsPerHour);
-        const prev = db.eventRsvps.find((r) => r.event_id === id && r.user_id === me);
-        if (prev) { prev.status = next; if (next !== 'going') prev.checked_in_at = null; }
+        if (prev) { if (next === 'waitlist' && prev.status !== 'waitlist') prev.created_at = new Date().toISOString(); prev.status = next; if (next !== 'going') prev.checked_in_at = null; }
         else db.eventRsvps.push({ event_id: id, user_id: me, status: next, created_at: new Date().toISOString() });
-        if (v.my_rsvp === 'going') promote(db, id);   // going -> interested frees a seat
+        if (mine === 'going') promote(db, id);   // going -> interested frees a seat
         env.save();
       },
       async report(id, reason) {

@@ -219,3 +219,26 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 - [x] X04 Contract test: every database call in the real client matches the SQL (names and arguments)
 - [x] X05 Tests for the Android back button, sign-in link and cross-tab settings
 - [x] X06 Android app: links and QR codes use the public address; file buttons explain themselves (verified in code and tests, not on a phone)
+
+## Run 2026-12-27: Android, then audits
+### AA. Android share sheet
+- [x] AA01 Share plugin: links open the phone's share sheet in the app
+- [x] AA02 Calendar, profile card and data export go through the share sheet in the app (no "use the website" dead end)
+- [x] AA03 `cap sync`, debug build, check the manifest the build produces
+### AB. Walk-through on an emulator (demo build, nothing touches the live database)
+- [ ] AB01 Sign up, log in, every tab; status and navigation bars clear of content (log in and every tab done; a full sign-up on the device not done)
+- [x] AB02 Back button: dialogs, sheets, history, exit
+- [ ] AB03 Keyboard: chat composer, forms, search stay visible (sign-up form done; chat composer and search not done)
+- [x] AB04 Share, add to calendar, photo picker, location permission
+- [x] AB05 Dark theme, large text, Kannada, rotate, offline
+### AC. Read-only audits (agents), then fix what is confirmed
+- [x] AC01 Behaviour that differs inside the Android web view
+- [x] AC02 Real client vs demo backend: same inputs, same results
+- [x] AC03 SQL of the unapplied migrations: access, privacy, rollback
+- [x] AC04 Race conditions and stale state in pages and contexts
+
+### AD. Confirmed by the audits
+Android: [ ] terms link keeps the form  [ ] Google button stops spinning  [ ] sign-in errors shown  [ ] no service worker in the app  [ ] print hidden  [ ] vibrate permission  [-] links open the app (needs signing fingerprint: owner)
+Stale state: [ ] error keeps loaded page  [ ] chat keeps messages  [ ] free-time under right name  [ ] admin tabs  [ ] state after accept/connect
+Database/demo: [ ] live timer expiry  [ ] confession reveal  [ ] waitlist order  [ ] room host  [ ] search budget  [ ] delete signal  [ ] demo parity (photos, group, export)
+Client: [ ] "Show more" past 50

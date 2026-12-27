@@ -1,5 +1,6 @@
 import { claimSession, clearSession } from '../lib/sessionState';
 import { dropDevicePush, forgetPush } from '../lib/push';
+import { clearShared } from '../lib/nativeShare';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
@@ -45,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUserId(id);
       // in the same render as the new id: what belonged to the previous account must not be read as theirs
       setProfile((p) => (p && p.id !== id ? null : p));
-      if (ev === 'SIGNED_OUT') void dropDevicePush(); // also when the session expired
+      if (ev === 'SIGNED_OUT') { void dropDevicePush(); void clearShared(); } // also when the session expired
       if (ev === 'PASSWORD_RECOVERY') setStatus('recovery');
       else setStatus((s) => (s === 'recovery' && id ? s : id ? 'signedIn' : 'signedOut'));
     });

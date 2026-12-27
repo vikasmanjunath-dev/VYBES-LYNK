@@ -2,7 +2,7 @@
 
 > Generated from supabase/migrations/*.sql by `npm run docs:gen`. Do not edit by hand; change the source and regenerate.
 
-169 public RPCs (callable by the app as `supabase.rpc(name)`) and 83 private helpers (not reachable from the API). The newest definition of each function is shown.
+169 public RPCs (callable by the app as `supabase.rpc(name)`) and 84 private helpers (not reachable from the API). The newest definition of each function is shown.
 
 ## Public RPCs
 
@@ -20,7 +20,7 @@
 | `admin_circle_official` | `p_circle uuid, p_on boolean` | `void` | yes | `20261217000000` |
 | `admin_circle_reports` | `p_status text default 'open', p_limit int default 50` | `table (id uuid, reason text, created_at timestamptz, status text, action text, admin_note text, reporter_id uuid, reporter_name text, circle_id uuid, circle_name text, circle_status text, member_count int, owner_id uuid, owner_name text, distinct_reporters bigint)` | yes | `20261217000000` |
 | `admin_client_errors` | `p_days int default 7` | `table (fingerprint text, kind text, name text, message text, route text, release text, components text[], total bigint, days_seen bigint, first_seen timestamptz, last_seen timestamptz)` | yes | `20261218000000` |
-| `admin_confession_reveal` | `p_post uuid, p_note text` | `jsonb` | yes | `20261217000000` |
+| `admin_confession_reveal` | `p_post uuid, p_note text` | `jsonb` | yes | `20261228000000` |
 | `admin_decide_appeal` | `p_id uuid, p_decision text, p_note text default null` | `void` | yes | `20261216000000` |
 | `admin_decide_verification` | `p_id uuid, p_approve boolean, p_note text default null` | `void` | yes | `20261216000000` |
 | `admin_event_act` | `p_report uuid, p_action text, p_note text default null` | `void` | yes | `20261217000000` |
@@ -82,7 +82,7 @@
 | `event_create` | `p_title text, p_category text, p_starts_at timestamptz, p_ends_at timestamptz default null, p_venue text default '', p_description text default '', p_capacity int default null` | `uuid` | yes | `20261117000000` |
 | `event_list` | `p_query text default null, p_category text default null, p_scope text default 'upcoming', p_limit int default 30, p_offset int default 0, p_id uuid default null` | `table (id uuid, title text, description text, category text, venue text, starts_at timestamptz, ends_at timestamptz, capacity int, phase text, created_at timestamptz, host_id uuid, host_name text, host_avatar text, is_mine boolean, going_count int, interested_count int, my_rsvp text, friends_going int, friend_names text[])` | yes | `20261117000000` |
 | `event_report` | `p_id uuid, p_reason text` | `void` | yes | `20261117000000` |
-| `event_rsvp` | `p_id uuid, p_status text` | `void` | yes | `20261201000000` |
+| `event_rsvp` | `p_id uuid, p_status text` | `void` | yes | `20261228000000` |
 | `event_set_club` | `p_event uuid, p_circle uuid` | `void` | yes | `20261201000000` |
 | `event_stats` | `p_id uuid` | `TABLE(going integer, interested integer, waitlist integer, checked_in integer, capacity integer, phase text)` | yes | `20261219000000` |
 | `event_update` | `p_id uuid, p_description text, p_venue text, p_starts_at timestamptz, p_ends_at timestamptz, p_capacity int` | `void` | yes | `20261201000000` |
@@ -136,14 +136,14 @@
 | `respond_request` | `p_id uuid, p_accept boolean` | `public.connections` | yes | `20260101000000` |
 | `room_close` | `p_id uuid` | `void` | yes | `20261206000000` |
 | `room_create` | `p_name text, p_subject text default '', p_focus int default 25, p_break int default 5` | `uuid` | yes | `20261206000000` |
-| `room_join` | `p_id uuid` | `void` | yes | `20261206000000` |
+| `room_join` | `p_id uuid` | `void` | yes | `20261228000000` |
 | `room_leave` | `p_id uuid` | `void` | yes | `20261206000000` |
 | `room_list` | `-` | `table (id uuid, name text, subject text, focus_min smallint, break_min smallint, started_at timestamptz, ends_at timestamptz, host_id uuid, host_name text, host_avatar text, member_count bigint, is_member boolean, is_host boolean)` | yes | `20261206000000` |
 | `room_members` | `p_id uuid` | `table (user_id uuid, full_name text, avatar_url text, branch text, year smallint, is_host boolean, is_me boolean)` | yes | `20261206000000` |
 | `saved_filter_delete` | `p_id uuid` | `void` | yes | `20261128000000` |
 | `saved_filter_list` | `-` | `table (id uuid, name text, filters jsonb, created_at timestamptz)` | yes | `20261128000000` |
 | `saved_filter_save` | `p_name text, p_filters jsonb` | `uuid` | yes | `20261128000000` |
-| `search_people` | `p_query text default null, p_branch text default null, p_course text default null, p_year int default null, p_age_min int default null, p_age_max int default null, p_interests text[] default null, p_vibes text[] default null, p_limit int default 30, p_offset int default 0` | `table ( id uuid, full_name text, branch text, course text, year smallint, age smallint, bio text, avatar_url text, interests text[], vibes text[], created_at timestamptz )` | yes | `20261112000100` |
+| `search_people` | `p_query text default null, p_branch text default null, p_course text default null, p_year int default null, p_age_min int default null, p_age_max int default null, p_interests text[] default null, p_vibes text[] default null, p_limit int default 30, p_offset int default 0` | `table ( id uuid, full_name text, branch text, course text, year smallint, age smallint, bio text, avatar_url text, interests text[], vibes text[], created_at timestamptz )` | yes | `20261228000000` |
 | `send_image_message` | `p_to uuid, p_path text, p_caption text default null` | `public.messages` | yes | `20261127000000` |
 | `send_message` | `p_to uuid, p_body text` | `public.messages` | yes | `20260101000000` |
 | `send_request` | `p_receiver uuid` | `public.connections` | yes | `20261113000000` |
@@ -220,6 +220,7 @@
 | `group_delete_media` | `-` | `trigger` | `20261127000000` |
 | `group_manager` | `p_scope text, p_id uuid, p_user uuid` | `boolean` | `20261218000000` |
 | `group_member` | `p_scope text, p_id uuid, p_user uuid` | `boolean` | `20261125000000` |
+| `group_on_delete` | `-` | `trigger` | `20261228000000` |
 | `group_on_message` | `-` | `trigger` | `20261126000000` |
 | `group_recipients` | `p_scope text, p_id uuid` | `setof uuid` | `20261126000000` |
 | `handle_new_user` | `-` | `trigger` | `20261123000000` |
@@ -233,7 +234,7 @@
 | `map_rows` | `p_viewer uuid, p_since timestamptz default null` | `table (user_id uuid, lat double precision, lng double precision, last_seen timestamptz, changed_at timestamptz, is_pin boolean)` | `20261226000000` |
 | `move_pepper_to_vault` | `-` | `text` | `20261120000000` |
 | `normalize_profile` | `-` | `trigger` | `20261113000000` |
-| `presence_expire` | `-` | `trigger` | `20261130000000` |
+| `presence_expire` | `-` | `trigger` | `20261228000000` |
 | `presence_guard` | `-` | `trigger` | `20261111000100` |
 | `presence_touch` | `-` | `trigger` | `20261112000000` |
 | `preserve_sanction_on_delete` | `-` | `trigger` | `20261111000000` |

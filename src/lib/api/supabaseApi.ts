@@ -2,6 +2,7 @@ import { cleanName, cleanText } from '../text';
 import { sanitizeFilters } from '../filters';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, toApiError } from '../errors';
+import { inPages } from './inPages';
 import {
   PROFILE_COLUMNS,
   type MentorMatch, type StudyRoom, type StudyRoomMember, type TimetableSlot,
@@ -227,7 +228,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         return unwrap<PrivateSettings>(res);
       },
       async search(f: Partial<PeopleFilters>, page = { limit: 30, offset: 0 }) {
-        const res = await sb.rpc('search_people', {
+        return inPages(page, 60, async (p_limit, p_offset) => unwrap<Profile[]>(await sb.rpc('search_people', {
           p_query: f.query?.trim() || null,
           p_branch: f.branch || null,
           p_course: f.course || null,
@@ -236,10 +237,9 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
           p_age_max: f.ageMax ?? null,
           p_interests: f.interests?.length ? f.interests : null,
           p_vibes: f.vibes?.length ? f.vibes : null,
-          p_limit: page.limit,
-          p_offset: page.offset,
-        });
-        return unwrap<Profile[]>(res) ?? [];
+          p_limit,
+          p_offset,
+        })) ?? []);
       },
       async suggestions(page = { limit: 10, offset: 0 }) {
         const res = await sb.rpc('suggested_people', { p_limit: page.limit, p_offset: page.offset });
@@ -422,9 +422,10 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     circles: {
       async list(filters = {}, page = { limit: 30, offset: 0 }) {
         const q = cleanName(filters.query ?? '');
-        return unwrap<Circle[]>(await sb.rpc('circle_list', {
-          p_query: q || null, p_topic: filters.topic ?? null, p_mine: !!filters.mine, p_limit: page.limit, p_offset: page.offset,
-        })) ?? [];
+        return inPages(page, 50, async (p_limit, p_offset) =>
+          unwrap<Circle[]>(await sb.rpc('circle_list', {
+          p_query: q || null, p_topic: filters.topic ?? null, p_mine: !!filters.mine, p_limit, p_offset,
+        })) ?? []);
       },
       async get(id) {
         const rows = found<Circle[]>(await sb.rpc('circle_list', { p_id: id, p_limit: 1 })) ?? [];
@@ -449,9 +450,10 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     teamups: {
       async list(filters = {}, page = { limit: 30, offset: 0 }) {
         const q = cleanName(filters.query ?? '');
-        return unwrap<Teamup[]>(await sb.rpc('teamup_list', {
-          p_query: q || null, p_kind: filters.kind ?? null, p_mine: !!filters.mine, p_limit: page.limit, p_offset: page.offset,
-        })) ?? [];
+        return inPages(page, 50, async (p_limit, p_offset) =>
+          unwrap<Teamup[]>(await sb.rpc('teamup_list', {
+          p_query: q || null, p_kind: filters.kind ?? null, p_mine: !!filters.mine, p_limit, p_offset,
+        })) ?? []);
       },
       async get(id) {
         const rows = found<Teamup[]>(await sb.rpc('teamup_list', { p_id: id, p_limit: 1 })) ?? [];
@@ -475,9 +477,10 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     events: {
       async list(filters = {}, page = { limit: 30, offset: 0 }) {
         const q = cleanName(filters.query ?? '');
-        return unwrap<CampusEvent[]>(await sb.rpc('event_list', {
-          p_query: q || null, p_category: filters.category ?? null, p_scope: filters.scope ?? 'upcoming', p_limit: page.limit, p_offset: page.offset,
-        })) ?? [];
+        return inPages(page, 50, async (p_limit, p_offset) =>
+          unwrap<CampusEvent[]>(await sb.rpc('event_list', {
+          p_query: q || null, p_category: filters.category ?? null, p_scope: filters.scope ?? 'upcoming', p_limit, p_offset,
+        })) ?? []);
       },
       async get(id) {
         const rows = found<CampusEvent[]>(await sb.rpc('event_list', { p_id: id, p_limit: 1 })) ?? [];
@@ -526,9 +529,10 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     boards: {
       async list(filters = {}, page = { limit: 30, offset: 0 }) {
         const q = cleanName(filters.query ?? '');
-        return unwrap<BoardPost[]>(await sb.rpc('board_list', {
-          p_kind: filters.kind ?? null, p_query: q || null, p_scope: filters.scope ?? 'all', p_limit: page.limit, p_offset: page.offset,
-        })) ?? [];
+        return inPages(page, 50, async (p_limit, p_offset) =>
+          unwrap<BoardPost[]>(await sb.rpc('board_list', {
+          p_kind: filters.kind ?? null, p_query: q || null, p_scope: filters.scope ?? 'all', p_limit, p_offset,
+        })) ?? []);
       },
       async get(id) {
         const rows = found<BoardPost[]>(await sb.rpc('board_list', { p_id: id, p_limit: 1 })) ?? [];

@@ -132,16 +132,22 @@ export function SocialProvider({ children }: { children: ReactNode }) {
   }, [userId]);
   useLiveTick(load, { enabled: !!userId, key: userId, signals: [api.connections.subscribe, api.chat.subscribe], poll: SOCIAL_POLL });
 
+  // A load already running may have read the lists before the change: let it finish, then read them again.
+  const refresh = useCallback(async () => {
+    await loadingRef.current;
+    await load();
+  }, [load]);
+
   const wrap = useCallback(async (fn: () => Promise<unknown>) => {
     try {
       await fn();
     } catch (e) {
       const code = toApiError(e).code;
-      if (code === 'invalid_transition' || code === 'not_found' || code === 'incoming_pending' || code === 'already_pending' || code === 'already_connected') await load();
+      if (code === 'invalid_transition' || code === 'not_found' || code === 'incoming_pending' || code === 'already_pending' || code === 'already_connected') await refresh();
       throw e;
     }
-    await load();
-  }, [load]);
+    await refresh();
+  }, [refresh]);
 
   const value = useMemo<SocialState>(() => {
     const me = userId ?? '';
@@ -152,13 +158,13 @@ export function SocialProvider({ children }: { children: ReactNode }) {
       connectedIds: new Set(connected.map((c) => (c.requester_id === me ? c.receiver_id : c.requester_id))),
       requestedIds: new Set(connections.filter((c) => c.status === 'pending' && c.requester_id === me).map((c) => c.receiver_id)),
       relation: (otherId) => relationFor(me, otherId, connections),
-      reload: load,
+      reload: refresh,
       send: (id) => wrap(() => api.connections.send(id)),
       respond: (id, accept) => wrap(() => api.connections.respond(id, accept)),
       cancel: (id) => wrap(() => api.connections.cancel(id)),
       unconnect: (id) => wrap(() => api.connections.unconnect(id)),
     };
-  }, [userId, connections, people, unread, loading, error, load, wrap]);
+  }, [userId, connections, people, unread, loading, error, refresh, wrap]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

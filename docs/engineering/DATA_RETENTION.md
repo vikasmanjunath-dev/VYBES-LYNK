@@ -44,6 +44,9 @@ All times are defaults in migrations; the owner and counsel set final values.
 ## Tab-only memory
 Chat, story, poll and feedback drafts and list filters live in sessionStorage (`vl-ss:`): gone when the tab closes, on log out, or via "Data on this device". Confessions are never stored.
 
+## Android app: shared files
+A file sent to the share sheet (calendar, profile card, data download) is first copied into the app's private cache. It is removed before the next one is written and on sign-out; Android may also clear the cache at any time.
+
 ## Document control
 | Version | Date | Author | Change |
 |---|---|---|---|

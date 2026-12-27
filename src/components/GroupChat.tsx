@@ -33,8 +33,11 @@ const fmt = (iso: string) => new Date(iso).toLocaleTimeString(deviceLocale(), { 
 /** Chat for the people in a circle, an event or an accepted team-up. Render it only for members. */
 export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: string; title?: string }) {
   const { toast } = useToast();
-  const [rows, setRows] = useState<GroupMessage[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Messages and errors carry the chat they belong to, so another chat's conversation is never shown in this one.
+  const [thread, setThread] = useState<{ key: string; rows: GroupMessage[] } | null>(null);
+  const rows = thread?.key === `${scope}:${id}` ? thread.rows : null;
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  const error = failure?.key === `${scope}:${id}` ? failure.message : null;
   const [text, setText] = useSessionState(`draft:${scope}:${id}`, '', isString, (v) => v === '');
   const [, setBusy] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -78,9 +81,9 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
         opened.current = `${scope}:${id}`;
         setDivider({ key: opened.current, msg: firstUnreadInGroup(list, unread?.find((g) => g.scope === scope && g.scope_id === id)?.unread ?? 0) });
       }
-      setRows(list); setError(null);
+      setThread({ key, rows: list }); setFailure(null);
     }
-    catch (e) { setError(friendlyMessage(e)); }
+    catch (e) { setFailure({ key: `${scope}:${id}`, message: friendlyMessage(e) }); }
   }, [scope, id]);
   useLiveTick(async () => { await load(); void api.groupChat.markRead(scope, id).catch(() => undefined); },
     { key: `${scope}:${id}`, poll: POLL, signals: [(cb) => api.groupChat.subscribe(scope, id, cb)] });
@@ -144,7 +147,7 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
       <div className="card overflow-hidden">
         <div className="relative">
         <div ref={scroller} className="max-h-80 min-h-24 overflow-y-auto p-3" onScroll={(e) => checkAway(e.currentTarget)}>
-          {error ? <p className="text-sm text-danger" role="alert">{error}</p>
+          {error && rows === null ? <p className="text-sm text-danger" role="alert">{error}</p>
             : rows === null ? <p className="text-sm text-muted">{t('gc.loading')}</p>
             : rows.length === 0 ? <p className="text-sm text-muted">{t('dm.groupEmpty')}</p>
             : (

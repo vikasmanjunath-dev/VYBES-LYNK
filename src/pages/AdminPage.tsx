@@ -44,7 +44,7 @@ export default function AdminPage() {
   if (kind === 'appeals') return <AppealsQueue toggle={<>{viewToggle}{toggle}</>} />;
   if (kind === 'feedback') return <FeedbackInbox toggle={<>{viewToggle}{toggle}</>} />;
   const both = <>{viewToggle}{toggle}</>;
-  return kind === 'people' ? <PeopleModeration toggle={both} /> : <ContentModeration toggle={both} kind={kind === 'circles' ? circleKind : kind === 'events' ? eventKind : kind === 'boards' ? boardKind : kind === 'feed' ? feedKind : teamupKind} before={kind === 'feed' ? <PendingConfessions /> : undefined} />;
+  return kind === 'people' ? <PeopleModeration toggle={both} /> : <ContentModeration key={kind} toggle={both} kind={kind === 'circles' ? circleKind : kind === 'events' ? eventKind : kind === 'boards' ? boardKind : kind === 'feed' ? feedKind : teamupKind} before={kind === 'feed' ? <PendingConfessions /> : undefined} />;
 }
 
 function PeopleModeration({ toggle }: { toggle: ReactNode }) {

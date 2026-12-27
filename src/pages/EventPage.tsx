@@ -35,8 +35,9 @@ export default function EventPage() {
   const { toast } = useToast();
   const { t, lang } = useT();
   const download = useDownload();
-  const ev = useLiveQuery(() => api.events.get(id), [id], { poll: POLL });
-  const e = ev.data;
+  const ev = useLiveQuery(async () => ({ id, event: await api.events.get(id) }), [id], { poll: POLL });
+  const loaded = ev.data?.id === id;   // false while the data on hand still belongs to another event
+  const e = loaded ? ev.data!.event : null;
   const [busy, setBusy] = useState<string | null>(null);
   const [dialog, setDialog] = useState<'edit' | 'cancel' | 'report' | null>(null);
   const [text, setText] = useState('');
@@ -57,8 +58,9 @@ export default function EventPage() {
     finally { setBusy(null); }
   }
 
-  if (ev.error) return <Page title={t('ep.title')}><ErrorState message={ev.error} onRetry={ev.reload} /></Page>;
-  if (ev.loading && !e) return <Page title={t('ep.title')}><Skeleton className="h-40 w-full" /></Page>;
+  // A failed background refresh leaves the loaded page (and any open editor or chat) alone.
+  if (ev.error && !loaded) return <Page title={t('ep.title')}><ErrorState message={ev.error} onRetry={ev.reload} /></Page>;
+  if (!loaded) return <Page title={t('ep.title')}><Skeleton className="h-40 w-full" /></Page>;
   if (!e) {
     return (
       <Page title={t('ep.title')}>
@@ -113,7 +115,7 @@ export default function EventPage() {
                 ? <Chip tone="accent">{t('bg.interested')}</Chip>
                 : e.my_rsvp !== 'going' && <Button variant="secondary" loading={busy === 'r'} onClick={() => rsvp('interested', t('ep.marked'))}>{t('bg.interested')}</Button>}
               {e.my_rsvp && <Button variant="ghost" loading={busy === 'r'} onClick={() => rsvp(null, t('ep.rsvpGone'))}>{t('ep.rsvpRm')}</Button>}
-              <Button variant="ghost" onClick={() => download(icsName(e.title), icsFile(eventsToIcs([e], new Date(), t('ics.alarm'))))}>{t('ep.addCal')}</Button>
+              <Button variant="ghost" onClick={() => void download(icsName(e.title), icsFile(eventsToIcs([e], new Date(), t('ics.alarm'))))}>{t('ep.addCal')}</Button>
             </>
           )}
           {state === 'ended' && <p className="text-[0.9375rem] text-muted">{t('ep.endedS')}</p>}

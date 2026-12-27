@@ -11,16 +11,16 @@ One line per module, from its leading comment where it has one.
 | `ActivityPage.tsx` | 59 | Pop-ups, club notices and event reminders, kept on this device so a missed or switched-off pop-up can still be found. |
 | `AdminPage.tsx` | 290 | refetched with every reload of the list: a photo can join a report that is already open |
 | `AuthLayout.tsx` | 25 |  |
-| `BoardsPage.tsx` | 133 | upvote counts for notes and photo paths for lost / found, fetched together once the list is known |
+| `BoardsPage.tsx` | 142 | Rows loaded for these filters stay up when a refresh fails; rows of other filters are never shown as the answer to a failed request. |
 | `CalendarPage.tsx` | 52 | My calendar: the events I am going to, by day, with one-tap export to the phone calendar. |
-| `ChatPage.tsx` | 298 | The divider is fixed when the chat is opened and stays put although the messages are marked read straight away. |
-| `CirclePage.tsx` | 204 |  |
-| `CirclesPage.tsx` | 98 | Silent on purpose: this list only adds the "official" badge to cards. |
+| `ChatPage.tsx` | 302 | Messages and errors carry the chat they belong to, so switching chats never shows the previous conversation. |
+| `CirclePage.tsx` | 212 | A failed background refresh leaves the loaded page (and any open editor or chat) alone. |
+| `CirclesPage.tsx` | 107 | Silent on purpose: this list only adds the "official" badge to cards. |
 | `DashboardPage.tsx` | 178 |  |
 | `DesignPage.tsx` | 131 | Every component in light and dark, side by side. Public so it can be reviewed without signing in. |
-| `EventPage.tsx` | 170 |  |
-| `EventsPage.tsx` | 99 |  |
-| `FeedPage.tsx` | 81 |  |
+| `EventPage.tsx` | 172 | A failed background refresh leaves the loaded page (and any open editor or chat) alone. |
+| `EventsPage.tsx` | 108 | Rows loaded for these filters stay up when a refresh fails; rows of other filters are never shown as the answer to a failed request. |
+| `FeedPage.tsx` | 87 | Posts of this tab stay up when a refresh fails; another tab's posts are never shown as the answer to a failed request. |
 | `FindPage.tsx` | 147 |  |
 | `ForgotPasswordPage.tsx` | 41 |  |
 | `InboxPage.tsx` | 104 | One place for everything waiting on you, built live from requests, chats, events you are going to, and your own verification. |
@@ -34,16 +34,16 @@ One line per module, from its leading comment where it has one.
 | `ResetPasswordPage.tsx` | 49 | Landing page of the emailed reset link (Supabase signs the user in with a recovery session). |
 | `SafetyPage.tsx` | 62 | Public page: who moderates, how fast they answer, and who to call when something cannot wait. |
 | `SearchPage.tsx` | 100 | One box over people, circles, events and teamups. Each area is its own request; one failing does not hide the rest. |
-| `SignupPage.tsx` | 108 |  |
+| `SignupPage.tsx` | 109 |  |
 | `StudyPage.tsx` | 20 |  |
-| `TeamupPage.tsx` | 192 |  |
-| `TeamupsPage.tsx` | 87 |  |
+| `TeamupPage.tsx` | 197 | A failed background refresh leaves the loaded page (and any open editor or chat) alone. |
+| `TeamupsPage.tsx` | 96 | Rows loaded for these filters stay up when a refresh fails; rows of other filters are never shown as the answer to a failed request. |
 
 ## `src/components`
 
 | File | Lines | Note |
 |---|---|---|
-| `AccountData.tsx` | 61 | Download and delete: on the profile, and on the restricted screen, because a suspension does not take these rights away. |
+| `AccountData.tsx` | 57 | Download and delete: on the profile, and on the restricted screen, because a suspension does not take these rights away. |
 | `AppealForm.tsx` | 42 | Shown on the "restricted" screen: ask a moderator to look again. |
 | `AppealsQueue.tsx` | 75 | Moderation > Appeals: people asking for a suspension or ban to be reviewed. Oldest first. |
 | `BoardCard.tsx` | 78 | A board post. Others contact the author through their profile (Connect); the author can close or reopen their own post. |
@@ -75,13 +75,14 @@ One line per module, from its leading comment where it has one.
 | `ForYou.tsx` | 45 | Ranked suggestions with reasons. `max` caps how many are shown (Dashboard shows 3). |
 | `FreeNow.tsx` | 73 | The answer is asked again this often, so someone who stops sharing drops off an open screen. |
 | `Gate.tsx` | 28 | Set once someone has been signed in: after a log-out the next person starts at the dashboard, not on the last one's page. |
-| `GoogleButton.tsx` | 24 | "Continue with Google" (hidden in demo mode, where there is no auth server). |
-| `GroupChat.tsx` | 220 | Chat for the people in a circle, an event or an accepted team-up. Render it only for members. |
+| `GoogleButton.tsx` | 36 | "Continue with Google" (hidden in demo mode, where there is no auth server). |
+| `GroupChat.tsx` | 223 | Chat for the people in a circle, an event or an accepted team-up. Render it only for members. |
 | `GroupsSwitch.tsx` | 20 | Circles, Team-ups, Events, Boards, Feed and Study share one tab: this switches between them. |
 | `Highlight.tsx` | 18 | The text with the searched words marked. Plain text when nothing is being searched. |
 | `InsightsPanel.tsx` | 82 | Bars for one metric. The numbers are also in the accessible name, so the chart is never the only way to read them. |
 | `InviteButton.tsx` | 12 | Invite a classmate: shares the public sign-up address only. No tracking id, no reward, nothing recorded. |
 | `JumpButton.tsx` | 24 | Floating "Jump to latest" button of a chat, with a count of the messages that arrived while you were scrolled up. |
+| `LegalLink.tsx` | 17 | Terms or Privacy from inside a form. A new tab keeps what was typed; the Android app has no tabs (the link would |
 | `MatchSheet.tsx` | 31 | Itemised "why this match?": every row is something both people can already see on each other's profile. No USN, email or phone. |
 | `MeetupShare.tsx` | 57 | Composes a safety note for the student to send themselves. Nothing is stored or sent from here. |
 | `MentorMatches.tsx` | 34 | Shown on Boards when one of my open mentor posts has a match on the same subject. Same branch and more senior people come first. |
@@ -98,14 +99,14 @@ One line per module, from its leading comment where it has one.
 | `SafetyActions.tsx` | 164 | Block + Report, available on every profile and card, behind one "More" button (each opens its own confirmation). |
 | `SavedSearches.tsx` | 62 | Saved people searches: tap to re-run, x to delete. Synced across devices, max 10. |
 | `SayHi.tsx` | 51 | "me:person" pairs already seen with messages in this page session. |
-| `ShareCard.tsx` | 73 | Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. |
+| `ShareCard.tsx` | 79 | Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. |
 | `ShareLink.tsx` | 20 | Share this page: the phone's share sheet, or copy the link. The link only opens for signed-in students of the campus. |
-| `StudyRooms.tsx` | 179 | Ticks once a second so every phone shows the same countdown (derived from the room's start time). |
+| `StudyRooms.tsx` | 180 | Ticks once a second so every phone shows the same countdown (derived from the room's start time). |
 | `SuggestionCard.tsx` | 50 | A suggested person with the reasons, so "why am I seeing this?" is always answered. Never shows USN, email or phone. |
 | `TagInput.tsx` | 56 | Free-text tag input with tappable suggestions. Tags are lower-cased and de-duplicated. |
 | `TeamupCard.tsx` | 39 | Browse-list card; the whole card is one link to the post. |
 | `TeamupEditor.tsx` | 79 | Create a post (no `post`) or edit one: the author can change the details and the number of places only. |
-| `TimetablePanel.tsx` | 139 |  |
+| `TimetablePanel.tsx` | 145 |  |
 | `TrustSections.tsx` | 110 | Daily window with no pop-ups. Stored on this device only; unread counts and badges still update. |
 | `VerificationQueue.tsx` | 118 | Moderation > Verify: students who asked a moderator to verify them. Oldest first; overdue ones are flagged. |
 | `VerificationSection.tsx` | 202 | Profile > Verification. Nothing here blocks anything: unverified students simply show a red "!" next to their name. |
@@ -146,9 +147,9 @@ One line per module, from its leading comment where it has one.
 
 | File | Lines | Note |
 |---|---|---|
-| `AuthContext.tsx` | 105 | null while unknown; true for a Google account that has not finished the onboarding form. |
+| `AuthContext.tsx` | 106 | null while unknown; true for a Google account that has not finished the onboarding form. |
 | `PresenceContext.tsx` | 192 | When going live ends on its own (ms), or null. |
-| `SocialContext.tsx` | 171 | Read at the moment the pop-up is shown, so a language change applies to the next one. |
+| `SocialContext.tsx` | 177 | Read at the moment the pop-up is shown, so a language change applies to the next one. |
 | `ToastContext.tsx` | 83 | one timer per toast, so a finger or pointer resting on one can hold it (WCAG 2.2.1) |
 
 ## `src/hooks`
@@ -157,7 +158,7 @@ One line per module, from its leading comment where it has one.
 |---|---|---|
 | `useActivity.ts` | 18 | The device's activity log for this person, newest first, plus how many entries are newer than the last visit to the Activity page. |
 | `useAsync.ts` | 50 | Runs `fn` on mount and whenever `deps` change; keeps the previous data while reloading. |
-| `useDownload.ts` | 20 | Saves a file from the browser. The Android app's web view ignores downloads, so there the person is told to use the website. |
+| `useDownload.ts` | 25 | Saves a file. The Android app's web view ignores downloads, so there the file goes to the share sheet (save, send, open in calendar). |
 | `useEarlier.ts` | 43 | Older pages first, then the live page; a message present in both is shown once. |
 | `useFeedEnabled.ts` | 8 | Null while unknown, so nothing flashes in and then disappears. |
 | `useGroupUnread.ts` | 19 | Groups (circle, event, team-up chats) with messages I have not read. Refreshes every minute while the app is open. |
@@ -179,6 +180,7 @@ One line per module, from its leading comment where it has one.
 | File | Lines | Note |
 |---|---|---|
 | `activity.ts` | 75 | Device-local activity log: pop-ups, club notices and event reminders, kept so a missed or switched-off pop-up can still be found. Last 30, t |
+| `authEvents.ts` | 3 | A sign-in that came back to the app from the browser and was refused. The login screen listens. |
 | `badgeText.ts` | 46 | Translation key for a card badge written by phaseBadge / statusBadge. |
 | `badges.ts` | 33 | For badges earned by count: how far along. |
 | `boards.ts` | 85 | Early feedback only: the server applies the same limits and is the authority. `year` = the author's study year (mentor offers need year 3+). |
@@ -205,9 +207,9 @@ One line per module, from its leading comment where it has one.
 | `followTabs.ts` | 17 | A setting changed in another tab or window of the app applies here too, without a reload. |
 | `freeNow.ts` | 23 | Less than this left is not enough to meet. |
 | `geo.ts` | 51 | ~10 m at campus latitudes. Mirrors round(x, 4) in the SQL. |
-| `i18n.hi.ts` | 70 |  |
-| `i18n.kn.ts` | 70 |  |
-| `i18n.ts` | 116 |  |
+| `i18n.hi.ts` | 71 |  |
+| `i18n.kn.ts` | 71 |  |
+| `i18n.ts` | 117 |  |
 | `i18nMod.ts` | 240 |  |
 | `ics.ts` | 57 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
 | `image.ts` | 50 | A photo problem the student can act on, in their language. |
@@ -218,7 +220,8 @@ One line per module, from its leading comment where it has one.
 | `motionFeatures.ts` | 3 |  |
 | `motionPref.ts` | 21 | In-app "Reduce motion" override. Off means follow the device setting (prefers-reduced-motion); on forces calm motion everywhere. |
 | `native.ts` | 24 | True inside the Android / iOS app (Capacitor shell), false in a normal browser. |
-| `nativeInit.ts` | 25 | One-time setup inside the mobile app: status bar, splash, Android back button, and the Google sign-in return link. No-op in a browser. |
+| `nativeInit.ts` | 26 | One-time setup inside the mobile app: status bar, splash, Android back button, and the Google sign-in return link. No-op in a browser. |
+| `nativeShare.ts` | 40 | The phone's share sheet inside the Android app, whose web view has neither `navigator.share` nor file downloads. |
 | `newConnection.ts` | 21 | True for a connection made in the last 48 hours (by `updated_at`, the accept time); false for older, future or unreadable times. |
 | `overlays.ts` | 10 | Closes whatever lies on top (dialog, menu, map card), the way Escape does. False when nothing is open. |
 | `pinStore.ts` | 36 | Client copy of the map: applies snapshots and deltas from `active_pins`. Pure, so it can be unit-tested. |
@@ -234,7 +237,7 @@ One line per module, from its leading comment where it has one.
 | `sayHi.ts` | 15 | Who I connected with in the last week, newest first, as the other person's id. Only these are worth a "say hi" check. |
 | `scrollMemory.ts` | 18 | Where each history entry was scrolled to, so Back returns you to the same spot. In memory only. |
 | `sessionState.ts` | 40 | Per-tab state that survives navigating away and back (drafts, Find filters). Cleared when the tab closes or the person logs out. |
-| `share.ts` | 12 | System share sheet, else (absent or refused) the clipboard. Closing the sheet is not a failure. |
+| `share.ts` | 18 | System share sheet, else (absent or refused) the clipboard. Closing the sheet is not a failure. |
 | `shareCard.ts` | 93 | Link a scanner opens: the person's profile (needs a college login, and follows their privacy settings). |
 | `shortcuts.ts` | 7 | "/" opens search, unless the person is typing, holding a modifier, or a dialog is open. |
 | `staleChunk.ts` | 17 | After a deploy, a tab opened earlier asks for page files that no longer exist. One reload fetches the new app. |
@@ -261,18 +264,19 @@ One line per module, from its leading comment where it has one.
 
 | File | Lines | Note |
 |---|---|---|
-| `demoApi.ts` | 1370 |  |
+| `demoApi.ts` | 1430 |  |
 | `demoBoards.ts` | 256 |  |
 | `demoCircles.ts` | 285 |  |
-| `demoEvents.ts` | 435 |  |
+| `demoEvents.ts` | 437 |  |
 | `demoFeed.ts` | 211 | The campus feed in demo mode: same rules as the SQL (see supabase/migrations/20261205000000_campus_feed.sql). State lives in localStorage so |
 | `demoLogin.ts` | 4 | The sample sign-in shown on the demo login screen. Kept apart so that screen never pulls the demo backend into a real build. |
 | `demoMatch.ts` | 69 |  |
 | `demoMonitor.ts` | 59 | Error monitoring and insights in demo mode (rules mirror supabase/migrations/20261209000000_monitoring.sql). No user id is ever stored. |
-| `demoStudy.ts` | 126 | Study rooms and timetables in demo mode (rules mirror supabase/migrations/20261206000000_study_timetable_mentor.sql). localStorage so two ta |
+| `demoStudy.ts` | 129 | Study rooms and timetables in demo mode (rules mirror supabase/migrations/20261206000000_study_timetable_mentor.sql). localStorage so two ta |
 | `demoTeamups.ts` | 294 |  |
 | `demoTrust.ts` | 51 |  |
 | `e2eFaults.ts` | 17 |  |
+| `inPages.ts` | 14 | The database returns at most `cap` rows per call; a longer list ("Show more") is read in several calls. |
 | `index.ts` | 19 | Plain comparisons only: the bundler must be able to work out isDemo at build time, or the demo backend (seeded students |
-| `supabaseApi.ts` | 716 | When this device last opened Google sign-in from the app; the return link is accepted only for a while after. |
+| `supabaseApi.ts` | 720 | When this device last opened Google sign-in from the app; the return link is accepted only for a while after. |
 | `types.ts` | 350 | Starts the Google OAuth redirect (supabase mode only). |

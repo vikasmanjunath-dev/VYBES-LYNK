@@ -2,7 +2,7 @@ import { ClearFilters } from '../components/ClearFilters';
 import { isOneOf, isOneOfOrNull, isString, useSessionState } from '../hooks/useSessionState';
 import { Plus, Search } from 'lucide-react';
 import { useT } from '../hooks/useT';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CircleCard } from '../components/CircleCard';
 import { CircleEditor } from '../components/CircleEditor';
@@ -35,12 +35,20 @@ export default function CirclesPage() {
   // Silent on purpose: this list only adds the "official" badge to cards.
   const officialQ = useAsync(() => api.clubs.official().catch(() => []), []);
   const officialIds = new Set((officialQ.data ?? []).map((c) => c.id));
+  const key = JSON.stringify([q, topic, tab]);
   const list = useLiveQuery(
-    () => api.circles.list({ query: q, topic, mine: tab === 'mine' }, { limit, offset: 0 }),
+    async () => ({ key, limit, rows: await api.circles.list({ query: q, topic, mine: tab === 'mine' }, { limit, offset: 0 }) }),
     [q, topic, tab, limit],
     { poll: { activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 } },
   );
-  const all = list.data ?? [];
+  // Rows loaded for these filters stay up when a refresh fails; rows of other filters are never shown as the answer to a failed request.
+  const fresh = list.data?.key === key;
+  const failedKey = useRef<string | null>(null);
+  if (list.error) failedKey.current = key; else if (fresh) failedKey.current = null;
+  const error = fresh ? null : list.error;
+  const waiting = list.data === null || (!fresh && failedKey.current === key);
+  const moreError = fresh && list.data!.limit !== limit ? list.error : null;   // "Show more" failed: the shorter list stays
+  const all = waiting || error ? [] : list.data!.rows;
   const shown = space ? all.filter((c) => !c.is_full || c.is_member) : all;
   const rows = big ? [...shown].sort((a, b) => b.member_count - a.member_count) : shown;
 
@@ -65,11 +73,11 @@ export default function CirclesPage() {
       </div>
 
       <ClearFilters active={query !== '' || topic !== null || space || big} onClear={() => { setQuery(''); setTopic(null); setSpace(false); setBig(false); setLimit(PAGE); }} />
-      <p role="status" className="sr-only" data-testid="result-count">{list.data ? t(rows.length === 1 ? 'res.count1' : 'res.count').replace('{n}', String(rows.length)) : ''}</p>
-      {(space || big) && all.length === limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
+      <p role="status" className="sr-only" data-testid="result-count">{!waiting && !error ? t(rows.length === 1 ? 'res.count1' : 'res.count').replace('{n}', String(rows.length)) : ''}</p>
+      {(space || big) && all.length > 0 && all.length === list.data!.limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
       <div className="mt-4" aria-live="polite">
-        {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
-          : list.loading && list.data === null ? <CardSkeletons count={3} />
+        {error ? <ErrorState message={error} onRetry={list.reload} />
+          : waiting ? <CardSkeletons count={3} />
           : rows.length === 0 ? (
             <EmptyState title={tab === 'mine' ? t('ct.noJoined') : t('ct.noMatch')}
               action={<Button size="sm" onClick={() => (tab === 'mine' ? setTab('discover') : setCreating(true))}>{tab === 'mine' ? t('ct.browse') : t('ct.start')}</Button>}>
@@ -82,7 +90,8 @@ export default function CirclesPage() {
               </ul>
             </>
           )}
-        {!list.error && list.data && all.length === limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
+        {moreError && <div className="mt-4"><ErrorState message={moreError} onRetry={list.reload} /></div>}
+        {!moreError && all.length > 0 && all.length === list.data!.limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
       </div>
 
       {creating && (

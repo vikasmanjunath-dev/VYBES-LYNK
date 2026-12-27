@@ -1,6 +1,5 @@
 import { Check } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { SelectField, TextField } from '../components/ui/Field';
 import { BRANCHES, COURSES, MAX_AGE, MIN_AGE, YEARS } from '../config/options';
@@ -12,6 +11,7 @@ import { useSignOut } from '../hooks/useSignOut';
 import type { OnboardingInput } from '../lib/types';
 import { validateOnboarding, type OnboardingErrors } from '../lib/validation';
 import { AuthLayout } from './AuthLayout';
+import { LegalLink } from '../components/LegalLink';
 
 /** Second step for accounts created with Google: the details the database needs before the account becomes visible. */
 export default function OnboardingPage() {
@@ -80,7 +80,7 @@ export default function OnboardingPage() {
             <span className="-m-2.5 grid h-11 w-11 shrink-0 place-items-center">
               <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} aria-invalid={!!errors.acceptedTerms} className="h-6 w-6 accent-[#0066d6]" />
             </span>
-            <span>I am {MIN_AGE} or older and I agree to the <Link to="/terms" target="_blank" className="font-bold text-accent hover:underline">Terms</Link> and <Link to="/privacy" target="_blank" className="font-bold text-accent hover:underline">Privacy Policy</Link>.</span>
+            <span>I am {MIN_AGE} or older and I agree to the <LegalLink to="/terms">Terms</LegalLink> and <LegalLink to="/privacy">Privacy Policy</LegalLink>.</span>
           </label>
           {errors.acceptedTerms && <p role="alert" className="mt-1 text-[0.8125rem] font-medium text-danger">{errors.acceptedTerms}</p>}
         </div>

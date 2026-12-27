@@ -82,9 +82,12 @@ export function roomJoin(env: StudyEnv, id: string): void {
   if (s.members.some((m) => m.room_id === id && m.user_id === env.meId)) return;
   if (s.members.filter((m) => m.room_id === id).length >= 12) throw new ApiError('room_full');
   throttle(s, env, 'room_join', 30, H);
-  s.members = s.members.filter((m) => m.user_id !== env.meId);
-  s.members.push({ room_id: id, user_id: env.meId, joined_at: new Date().toISOString() });
   saveStudy(s);
+  // one room at a time; leaving properly hands over (or closes) a room I host
+  for (const m of s.members.filter((x) => x.user_id === env.meId)) roomLeave(env, m.room_id);
+  const after = loadStudy();
+  after.members.push({ room_id: id, user_id: env.meId, joined_at: new Date().toISOString() });
+  saveStudy(after);
 }
 
 export function roomLeave(env: StudyEnv, id: string): void {
