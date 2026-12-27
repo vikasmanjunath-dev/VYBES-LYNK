@@ -73,6 +73,7 @@ test('a photo reported in a group chat reaches the moderator with the report', a
   await expect(p.getByRole('img', { name: 'Reported chat photo, full size' })).toBeVisible();
   // let the dialog finish opening: a half-faded title is not what anyone reads
   await p.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
+  await p.waitForTimeout(800);   // the dialog's own fade is driven by script, which getAnimations() does not list
   expect(await serious(p)).toEqual([]);
   expect(await overflow(p)).toBeLessThanOrEqual(0);
   await p.keyboard.press('Escape');
