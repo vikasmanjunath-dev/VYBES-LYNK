@@ -4,8 +4,8 @@
 
 | Layer | Files | Command |
 |---|---|---|
-| Unit and component (Vitest) | 176 | `npm test` |
-| End to end (Playwright, demo mode) | 78 | `npm run test:e2e` |
+| Unit and component (Vitest) | 185 | `npm test` |
+| End to end (Playwright, demo mode) | 79 | `npm run test:e2e` |
 | SQL (Postgres harness) | 44 | `npm run test:sql` |
 
 ## Unit and component
@@ -38,12 +38,14 @@
 | `src/components/VerificationSection.test.tsx` | 6 |
 | `src/components/VerifyMark.test.tsx` | 2 |
 | `src/components/appShell.test.tsx` | 2 |
+| `src/components/createForms.test.tsx` | 2 |
 | `src/components/dialogSending.test.tsx` | 5 |
 | `src/components/draftMarker.test.tsx` | 2 |
 | `src/components/freeTogether.test.tsx` | 1 |
 | `src/components/hiddenErrors.test.tsx` | 3 |
 | `src/components/loadErrors.test.tsx` | 2 |
 | `src/components/map/PersonSheet.test.tsx` | 6 |
+| `src/components/map/destroyMap.test.ts` | 1 |
 | `src/components/map/pins.test.ts` | 9 |
 | `src/components/map/sheet.test.ts` | 4 |
 | `src/components/ui/Avatar.test.tsx` | 2 |
@@ -52,6 +54,7 @@
 | `src/config/releaseCheck.test.ts` | 15 |
 | `src/config/zones.test.ts` | 4 |
 | `src/context/SocialContext.wrap.test.tsx` | 1 |
+| `src/context/ToastContext.roles.test.tsx` | 1 |
 | `src/context/presenceLang.test.tsx` | 1 |
 | `src/context/toast.test.tsx` | 1 |
 | `src/hooks/useAsync.test.tsx` | 4 |
@@ -72,12 +75,14 @@
 | `src/lib/api/demoCircles.test.ts` | 9 |
 | `src/lib/api/demoEvents.test.ts` | 14 |
 | `src/lib/api/demoFeed.test.ts` | 7 |
+| `src/lib/api/demoFeedShape.test.ts` | 1 |
 | `src/lib/api/demoFeedSwitch.test.ts` | 1 |
 | `src/lib/api/demoFeedback.test.ts` | 1 |
 | `src/lib/api/demoGroup.test.ts` | 5 |
 | `src/lib/api/demoMatch.test.ts` | 5 |
 | `src/lib/api/demoMonitor.test.ts` | 4 |
 | `src/lib/api/demoNoUsn.test.ts` | 3 |
+| `src/lib/api/demoPhotoRevoke.test.ts` | 1 |
 | `src/lib/api/demoReportMessage.test.ts` | 1 |
 | `src/lib/api/demoRestricted.test.ts` | 1 |
 | `src/lib/api/demoReviewFixes.test.ts` | 9 |
@@ -97,6 +102,7 @@
 | `src/lib/boards.test.ts` | 6 |
 | `src/lib/boardsExpiry.test.ts` | 1 |
 | `src/lib/browserNotify.test.ts` | 3 |
+| `src/lib/buttonNames.test.ts` | 1 |
 | `src/lib/calendar.test.ts` | 2 |
 | `src/lib/career.test.ts` | 4 |
 | `src/lib/chatSearch.test.ts` | 4 |
@@ -129,13 +135,13 @@
 | `src/lib/image.test.ts` | 3 |
 | `src/lib/invite.test.ts` | 3 |
 | `src/lib/labelsLang.test.ts` | 3 |
-| `src/lib/match.test.ts` | 9 |
+| `src/lib/match.test.ts` | 10 |
 | `src/lib/meetup.test.ts` | 5 |
 | `src/lib/motionPref.test.ts` | 1 |
 | `src/lib/native.test.ts` | 4 |
 | `src/lib/nativeInit.test.ts` | 2 |
 | `src/lib/nativeLinks.test.tsx` | 2 |
-| `src/lib/nativeShare.test.ts` | 3 |
+| `src/lib/nativeShare.test.ts` | 4 |
 | `src/lib/newConnection.test.ts` | 5 |
 | `src/lib/overlays.test.tsx` | 3 |
 | `src/lib/pinStore.test.ts` | 5 |
@@ -150,9 +156,10 @@
 | `src/lib/requestAge.test.ts` | 6 |
 | `src/lib/requestMachine.test.ts` | 18 |
 | `src/lib/returnTo.test.ts` | 2 |
+| `src/lib/revealFocused.test.ts` | 1 |
 | `src/lib/route.test.ts` | 1 |
 | `src/lib/sayHi.test.ts` | 3 |
-| `src/lib/scrollMemory.test.ts` | 2 |
+| `src/lib/scrollMemory.test.ts` | 3 |
 | `src/lib/sendLoss.test.tsx` | 13 |
 | `src/lib/sessionOwner.test.ts` | 2 |
 | `src/lib/sessionState.test.ts` | 2 |
@@ -167,6 +174,7 @@
 | `src/lib/textSize.test.ts` | 2 |
 | `src/lib/theme.test.ts` | 2 |
 | `src/lib/theme.test.tsx` | 2 |
+| `src/lib/themeNative.test.ts` | 1 |
 | `src/lib/throttle.test.ts` | 8 |
 | `src/lib/toastTime.test.ts` | 2 |
 | `src/lib/transitions.test.ts` | 1 |
@@ -188,6 +196,7 @@
 | `src/pages/chatPoll.test.tsx` | 4 |
 | `src/pages/loadErrors.test.tsx` | 4 |
 | `src/pages/staleRefresh.test.tsx` | 11 |
+| `src/test/routes.test.tsx` | 4 |
 
 ## End to end
 
@@ -210,6 +219,7 @@
 | `e2e/circlemembers.spec.ts` | 1 |
 | `e2e/circles.spec.ts` | 1 |
 | `e2e/composerdraft.spec.ts` | 1 |
+| `e2e/composerfocus.spec.ts` | 2 |
 | `e2e/csp.spec.ts` | 1 |
 | `e2e/deletetraces.spec.ts` | 1 |
 | `e2e/dialogkeys.spec.ts` | 2 |

@@ -10,10 +10,10 @@ One line per module, from its leading comment where it has one.
 |---|---|---|
 | `ActivityPage.tsx` | 59 | Pop-ups, club notices and event reminders, kept on this device so a missed or switched-off pop-up can still be found. |
 | `AdminPage.tsx` | 290 | refetched with every reload of the list: a photo can join a report that is already open |
-| `AuthLayout.tsx` | 25 |  |
+| `AuthLayout.tsx` | 27 |  |
 | `BoardsPage.tsx` | 142 | Rows loaded for these filters stay up when a refresh fails; rows of other filters are never shown as the answer to a failed request. |
 | `CalendarPage.tsx` | 52 | My calendar: the events I am going to, by day, with one-tap export to the phone calendar. |
-| `ChatPage.tsx` | 302 | Messages and errors carry the chat they belong to, so switching chats never shows the previous conversation. |
+| `ChatPage.tsx` | 303 | Messages and errors carry the chat they belong to, so switching chats never shows the previous conversation. |
 | `CirclePage.tsx` | 212 | A failed background refresh leaves the loaded page (and any open editor or chat) alone. |
 | `CirclesPage.tsx` | 107 | Silent on purpose: this list only adds the "official" badge to cards. |
 | `DashboardPage.tsx` | 178 |  |
@@ -76,7 +76,7 @@ One line per module, from its leading comment where it has one.
 | `FreeNow.tsx` | 73 | The answer is asked again this often, so someone who stops sharing drops off an open screen. |
 | `Gate.tsx` | 28 | Set once someone has been signed in: after a log-out the next person starts at the dashboard, not on the last one's page. |
 | `GoogleButton.tsx` | 36 | "Continue with Google" (hidden in demo mode, where there is no auth server). |
-| `GroupChat.tsx` | 223 | Chat for the people in a circle, an event or an accepted team-up. Render it only for members. |
+| `GroupChat.tsx` | 224 | Chat for the people in a circle, an event or an accepted team-up. Render it only for members. |
 | `GroupsSwitch.tsx` | 20 | Circles, Team-ups, Events, Boards, Feed and Study share one tab: this switches between them. |
 | `Highlight.tsx` | 18 | The text with the searched words marked. Plain text when nothing is being searched. |
 | `InsightsPanel.tsx` | 82 | Bars for one metric. The numbers are also in the accessible name, so the chart is never the only way to read them. |
@@ -139,8 +139,9 @@ One line per module, from its leading comment where it has one.
 
 | File | Lines | Note |
 |---|---|---|
-| `CampusMap.tsx` | 299 | me = blue dot, friend (connected) = green, requested = orange, other = no dot. |
+| `CampusMap.tsx` | 300 | me = blue dot, friend (connected) = green, requested = orange, other = no dot. |
 | `PersonSheet.tsx` | 152 | Reports the visible fraction of the sheet so map controls can sit above it. |
+| `destroyMap.ts` | 8 | `map.remove()` leaves Leaflet's zoom-animation timer running; when it fires it reads the removed map pane and throws. |
 | `sheet.ts` | 17 | Bottom-sheet detents as fractions of the visible map height. |
 
 ## `src/context`
@@ -207,21 +208,22 @@ One line per module, from its leading comment where it has one.
 | `followTabs.ts` | 17 | A setting changed in another tab or window of the app applies here too, without a reload. |
 | `freeNow.ts` | 23 | Less than this left is not enough to meet. |
 | `geo.ts` | 51 | ~10 m at campus latitudes. Mirrors round(x, 4) in the SQL. |
-| `i18n.hi.ts` | 71 |  |
-| `i18n.kn.ts` | 71 |  |
-| `i18n.ts` | 117 |  |
+| `i18n.hi.ts` | 72 |  |
+| `i18n.kn.ts` | 72 |  |
+| `i18n.ts` | 118 |  |
 | `i18nMod.ts` | 240 |  |
 | `ics.ts` | 57 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
 | `image.ts` | 50 | A photo problem the student can act on, in their language. |
 | `invite.ts` | 6 | The address people scan or share: the sign-up page of this deployment. No tracking parameters. |
-| `match.ts` | 81 | function replacements keep user text containing "$&" literal |
+| `keepKeyboard.ts` | 5 | For a Send button beside a message box: tapping it must not take focus, or the phone's keyboard closes after every message. |
+| `match.ts` | 84 | function replacements keep user text containing "$&" literal |
 | `meetup.ts` | 56 |  |
 | `motion.tsx` | 57 | Motion tokens (spec). Only transform + opacity are animated. |
 | `motionFeatures.ts` | 3 |  |
 | `motionPref.ts` | 21 | In-app "Reduce motion" override. Off means follow the device setting (prefers-reduced-motion); on forces calm motion everywhere. |
 | `native.ts` | 24 | True inside the Android / iOS app (Capacitor shell), false in a normal browser. |
-| `nativeInit.ts` | 26 | One-time setup inside the mobile app: status bar, splash, Android back button, and the Google sign-in return link. No-op in a browser. |
-| `nativeShare.ts` | 40 | The phone's share sheet inside the Android app, whose web view has neither `navigator.share` nor file downloads. |
+| `nativeInit.ts` | 29 | One-time setup inside the mobile app: status bar, splash, Android back button, and the Google sign-in return link. No-op in a browser. |
+| `nativeShare.ts` | 46 | The phone's share sheet inside the Android app, whose web view has neither `navigator.share` nor file downloads. |
 | `newConnection.ts` | 21 | True for a connection made in the last 48 hours (by `updated_at`, the accept time); false for older, future or unreadable times. |
 | `overlays.ts` | 10 | Closes whatever lies on top (dialog, menu, map card), the way Escape does. False when nothing is open. |
 | `pinStore.ts` | 36 | Client copy of the map: applies snapshots and deltas from `active_pins`. Pure, so it can be unit-tested. |
@@ -233,12 +235,14 @@ One line per module, from its leading comment where it has one.
 | `requestAge.ts` | 17 | Whole days a request has waited for an answer. Pass `updated_at`: sending again after a decline reuses the row and only moves updated_at. |
 | `requestMachine.ts` | 109 |  |
 | `returnTo.ts` | 7 | Where to go after logging in: the page a signed-out visitor asked for, and only ever a path inside the app. |
+| `revealFocused.ts` | 10 | Inside the app the web view shrinks when the keyboard opens and can leave the box being typed in half under it. |
 | `route.ts` | 10 | The last screen the person was on before the current one (tab switches included), so "Send feedback" can say where it happened. |
 | `sayHi.ts` | 15 | Who I connected with in the last week, newest first, as the other person's id. Only these are worth a "say hi" check. |
-| `scrollMemory.ts` | 18 | Where each history entry was scrolled to, so Back returns you to the same spot. In memory only. |
+| `scrollMemory.ts` | 19 | Where each history entry was scrolled to, so Back returns you to the same spot. In memory only. |
 | `sessionState.ts` | 40 | Per-tab state that survives navigating away and back (drafts, Find filters). Cleared when the tab closes or the person logs out. |
 | `share.ts` | 18 | System share sheet, else (absent or refused) the clipboard. Closing the sheet is not a failure. |
 | `shareCard.ts` | 93 | Link a scanner opens: the person's profile (needs a college login, and follows their privacy settings). |
+| `shell.ts` | 11 | Small native helpers of the Android app (android/app/src/main/java/com/vybeslynk/app/ShellPlugin.java). Absent on |
 | `shortcuts.ts` | 7 | "/" opens search, unless the person is typing, holding a modifier, or a dialog is open. |
 | `staleChunk.ts` | 17 | After a deploy, a tab opened earlier asks for page files that no longer exist. One reload fetches the new app. |
 | `startsIn.ts` | 10 | The dashboard card's countdown wording, for event cards and pages: only for something starting within two days. |
@@ -246,7 +250,7 @@ One line per module, from its leading comment where it has one.
 | `teamups.ts` | 53 | Early feedback only: the server applies the same limits and is the authority. |
 | `text.ts` | 35 |  |
 | `textSize.ts` | 25 | Device-local text size. Every size in the app is in rem, so scaling the root size scales the whole interface. |
-| `theme.ts` | 45 | Inside the app, the clock and battery icons follow the theme chosen here, not the phone's. |
+| `theme.ts` | 47 | Inside the app, the clock and battery icons and the strip behind them follow the theme chosen here, not the phone's. |
 | `throttle.ts` | 61 | Leading + trailing throttle: runs at once, then at most once per `ms`. Unlike a trailing debounce it cannot starve under a steady stream of  |
 | `timetable.ts` | 47 | Free-time windows are looked for Mon-Sat, 08:00-19:00, 30 minutes or longer (same as the SQL). |
 | `toastTime.ts` | 7 | How long a toast stays: reading time for its text (about 15 characters a second) on top of a floor; errors stay longer. |
@@ -264,11 +268,11 @@ One line per module, from its leading comment where it has one.
 
 | File | Lines | Note |
 |---|---|---|
-| `demoApi.ts` | 1430 |  |
+| `demoApi.ts` | 1434 |  |
 | `demoBoards.ts` | 256 |  |
 | `demoCircles.ts` | 285 |  |
 | `demoEvents.ts` | 437 |  |
-| `demoFeed.ts` | 211 | The campus feed in demo mode: same rules as the SQL (see supabase/migrations/20261205000000_campus_feed.sql). State lives in localStorage so |
+| `demoFeed.ts` | 217 | The campus feed in demo mode: same rules as the SQL (see supabase/migrations/20261205000000_campus_feed.sql). State lives in localStorage so |
 | `demoLogin.ts` | 4 | The sample sign-in shown on the demo login screen. Kept apart so that screen never pulls the demo backend into a real build. |
 | `demoMatch.ts` | 69 |  |
 | `demoMonitor.ts` | 59 | Error monitoring and insights in demo mode (rules mirror supabase/migrations/20261209000000_monitoring.sql). No user id is ever stored. |

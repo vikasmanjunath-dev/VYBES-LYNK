@@ -33,6 +33,7 @@ import { icebreakers } from '../lib/trust';
 import { myReaction, reactionCounts, withMyReaction } from '../lib/reactions';
 import { MESSAGE_REACTIONS, type ChatMessage, type ChatReaction, type MessageReaction } from '../lib/types';
 import { useLiveTick } from '../hooks/useLiveQuery';
+import { keepKeyboard } from '../lib/keepKeyboard';
 
 const MAX_LEN = 1000;
 const CHAT_POLL = { activeMs: 5000, idleMs: 30_000, idleAfterMs: 120_000 } as const;
@@ -294,7 +295,7 @@ export default function ChatPage() {
         <textarea id="chat-input" rows={1} maxLength={MAX_LEN} value={text} onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
           placeholder={t('chat.placeholder')} className="input max-h-32 min-h-11 flex-1 resize-none rounded-[22px] py-2.5" />
-        <Button type="submit" variant="primary" loading={busy} disabled={!text.trim() || !online} aria-label={t('dm.send')} className="!h-11 !w-11 !rounded-full !px-0" icon={<ArrowUp className="h-5 w-5" strokeWidth={2.6} aria-hidden />} />
+        <Button type="submit" {...keepKeyboard} variant="primary" loading={busy} disabled={!text.trim() || !online} aria-label={t('dm.send')} className="!h-11 !w-11 !rounded-full !px-0" icon={<ArrowUp className="h-5 w-5" strokeWidth={2.6} aria-hidden />} />
       </form>
     </div>
   );

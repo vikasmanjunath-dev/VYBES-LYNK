@@ -26,6 +26,7 @@ import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
 import { TextAreaField } from './ui/Field';
 import { Modal } from './ui/Modal';
+import { keepKeyboard } from '../lib/keepKeyboard';
 
 const POLL = { activeMs: 5000, idleMs: 30_000, idleAfterMs: 120_000 } as const;
 const fmt = (iso: string) => new Date(iso).toLocaleTimeString(deviceLocale(), { hour: 'numeric', minute: '2-digit' });
@@ -205,7 +206,7 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
           <textarea id={`gc-${id}`} rows={1} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
             placeholder={t('dm.groupPh')} className="input max-h-28 min-h-11 flex-1 resize-none rounded-[22px] py-2.5" />
-          <Button type="submit" variant="primary" disabled={!text.trim() || !online} aria-label={t('dm.send')} className="!h-11 !w-11 !rounded-full !px-0" icon={<ArrowUp className="h-5 w-5" strokeWidth={2.6} aria-hidden />} />
+          <Button type="submit" {...keepKeyboard} variant="primary" disabled={!text.trim() || !online} aria-label={t('dm.send')} className="!h-11 !w-11 !rounded-full !px-0" icon={<ArrowUp className="h-5 w-5" strokeWidth={2.6} aria-hidden />} />
         </form>
       </div>
       <Modal open={!!reporting} onClose={() => setReporting(null)} title={t('dm.report')}>

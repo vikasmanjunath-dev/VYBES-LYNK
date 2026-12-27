@@ -226,9 +226,9 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 - [x] AA02 Calendar, profile card and data export go through the share sheet in the app (no "use the website" dead end)
 - [x] AA03 `cap sync`, debug build, check the manifest the build produces
 ### AB. Walk-through on an emulator (demo build, nothing touches the live database)
-- [ ] AB01 Sign up, log in, every tab; status and navigation bars clear of content (log in and every tab done; a full sign-up on the device not done)
+- [x] AB01 Sign up, log in, every tab; status and navigation bars clear of content
 - [x] AB02 Back button: dialogs, sheets, history, exit
-- [ ] AB03 Keyboard: chat composer, forms, search stay visible (sign-up form done; chat composer and search not done)
+- [x] AB03 Keyboard: chat composer, forms, search stay visible
 - [x] AB04 Share, add to calendar, photo picker, location permission
 - [x] AB05 Dark theme, large text, Kannada, rotate, offline
 ### AC. Read-only audits (agents), then fix what is confirmed
