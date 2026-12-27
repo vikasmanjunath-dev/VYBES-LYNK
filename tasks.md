@@ -203,8 +203,8 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 - [x] W04 Data export and account deletion cover every table
 
 ### X. Code quality
-- [ ] X01 Review the largest files for bugs
-- [ ] X02 Unit coverage gaps in pure logic
+- [-] X01 Review the largest files for bugs
+- [x] X02 Unit coverage gaps in pure logic
 - [x] X03 Re-render and memory: timers, subscriptions and listeners all cleaned up
 
 ### Y. Experience
@@ -216,3 +216,5 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 - [x] F01 Timetable to phone calendar (.ics, weekly)
 - [x] F02 "Draft" marker on a connection with an unsent message (already there)
 - [x] F03 Study room: keep the screen on during focus (opt-in)
+- [x] X04 Contract test: every database call in the real client matches the SQL (names and arguments)
+- [x] X05 Tests for the Android back button, sign-in link and cross-tab settings
