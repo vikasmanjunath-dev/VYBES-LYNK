@@ -77,6 +77,10 @@ None of these is applied to the live database (32 files, checked 2026-12-26). Ap
 33. `20261226000000_campus_isolation.sql` (map and confessions stay inside the campus)
 34. `20261227000000_campus_time.sql` (moderator day figures follow campus time)
 35. `20261228000000_review_fixes_2.sql` (live timer, confession reveal, waitlist order, study rooms, search budget, chat delete signal)
+36. `20261229000000_admin_history_order.sql` (newest moderator decisions stay visible)
+37. `20261229000100_running_event_edit.sql` (a running event can be edited)
+38. `20261229000200_past_meet_edit.sql` (a circle with a past meet-up can be edited)
+39. `20261229000300_report_decided_once.sql` (a decided report cannot be re-decided)
 
 ## Added by Group 3 (owner items)
 - [ ] Choose the **chat retention period** with counsel (`chat_retention_days`; 365 is a proposal).

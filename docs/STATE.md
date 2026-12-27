@@ -8,15 +8,15 @@ Current as of: 240c99c, 2026-12-27
 ## Counts (dated per row, macOS)
 | Fact | Value | Command | Result state |
 |---|---|---|---|
-| Unit and component tests (Vitest) | 943 pass, 202 test files (2026-12-27) | `npm test` | Unit-tested |
+| Unit and component tests (Vitest) | 1131 pass, 232 test files (2026-12-27) | `npm test` | Unit-tested |
 | TypeScript | 0 errors (2026-12-26) | `npx tsc --noEmit` | Built |
 | Initial JS, gzip | 150.0 KB of 250 KB budget (2026-12-27) | `npm run build && npm run size` | Built |
-| Playwright (demo mode, Chrome) | 184 tests in 78 files; full run 183 of 184 on 2026-12-27, the one failure (map left mid-zoom) fixed and re-run (tests time out when the machine is heavily loaded) | `npx playwright test` | Unit-tested |
-| SQL tests | 41 `p*.sql` (p1-p43, no p5, p7) + g1-g3; full run passed 2026-12-27 on local Postgres 16 | `PGBIN=/opt/homebrew/opt/postgresql@16/bin LC_ALL=en_US.UTF-8 npm run test:sql` | local shim, not live |
-| Migrations / rollbacks | 52 / 51 (init has none, by design) | `ls supabase/migrations supabase/rollbacks` | count only |
+| Playwright (demo mode, Chrome) | 191 tests in 79 files; full run 183 of 184 on 2026-12-27, the one failure (map left mid-zoom) fixed and re-run (tests time out when the machine is heavily loaded) | `npx playwright test` | Unit-tested |
+| SQL tests | 45 `p*.sql` (p1-p47, no p5, p7) + g1-g3; full run passed 2026-12-27 on local Postgres 16 | `PGBIN=/opt/homebrew/opt/postgresql@16/bin LC_ALL=en_US.UTF-8 npm run test:sql` | local shim, not live |
+| Migrations / rollbacks | 56 / 55 (init has none, by design) | `ls supabase/migrations supabase/rollbacks` | count only |
 | Generated reference | 55 tables, 169 public RPCs, 83 private fns, 68 error codes | `npm run docs:gen && npm run docs:catalog` | regenerated 2026-12-27 |
-| Latest migration | `20261228000000_review_fixes_2.sql` | | NOT applied to live |
-| Next SQL test number | p44 | | |
+| Latest migration | `20261229000300_report_decided_once.sql` | | NOT applied to live |
+| Next SQL test number | p48 | | |
 
 ## Environments
 | Environment | State |
