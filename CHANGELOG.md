@@ -16,6 +16,8 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - A link opened while signed out survives moving between the log-in and sign-up screens.
 - A language, theme or text-size change in one tab applies in the others.
 - The timetable shows days and times in Hindi and Kannada.
+- Android app: invite links, shared links, the check-in QR and the profile card QR now use the public website address. Before, they pointed at the app's own local address and did not work for anyone else.
+- Android app: "Add to calendar" and saving the profile card now say to use the website, instead of doing nothing (or claiming the picture was saved).
 - Study rooms have an opt-in "Keep screen on" switch for focus time (where the device supports it).
 - Your timetable can be added to the phone calendar as weekly repeating classes.
 - A search that fails (offline or server error) says so with a retry, instead of "nothing found".

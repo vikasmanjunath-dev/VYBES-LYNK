@@ -11,6 +11,8 @@ import { cardFileName, cardModel, drawCard } from '../lib/shareCard';
 import { Button } from './ui/Button';
 import { ErrorState } from './ui/Feedback';
 import { Toggle } from './ui/Toggle';
+import { appOrigin } from '../lib/native';
+import { useDownload } from '../hooks/useDownload';
 
 /** Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. */
 export function ShareCard() {
@@ -24,22 +26,17 @@ export function ShareCard() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const model = useMemo(() => profile ? cardModel(profile, vibe.data ?? null, { showVibe, showInterests },
-    { origin: window.location.origin, campus: CAMPUS.name, verified: !!ver.data && ver.data.verification !== 'none' }) : null, [profile, vibe.data, ver.data, showVibe, showInterests]);
+    { origin: appOrigin(), campus: CAMPUS.name, verified: !!ver.data && ver.data.verification !== 'none' }) : null, [profile, vibe.data, ver.data, showVibe, showInterests]);
   const qr = useMemo(() => model ? qrMatrix(model.url) : null, [model]);
   useEffect(() => { if (canvas.current && model && qr) drawCard(canvas.current, model, qr); }, [model, qr]);
+  const download = useDownload();
   if (!profile || !model) return null;
 
   const toBlob = () => new Promise<Blob | null>((res) => canvas.current ? canvas.current.toBlob((b) => res(b), 'image/png') : res(null));
-  function download(b: Blob) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(b); a.download = cardFileName(model!.name);
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-  }
   async function save() {
     const b = await toBlob();
     if (!b) { toast({ title: t('sc.noPic'), tone: 'error' }); return; }
-    download(b); toast({ title: t('sc.saved'), tone: 'success' });
+    if (download(cardFileName(model!.name), b)) toast({ title: t('sc.saved'), tone: 'success' });
   }
   async function share() {
     const b = await toBlob();
@@ -47,7 +44,7 @@ export function ShareCard() {
     const file = new File([b], cardFileName(model!.name), { type: 'image/png' });
     try {
       if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: t('sc.shareText').replace('{url}', () => model!.url) }); return; }
-      download(b); toast({ title: t('sc.savedGallery'), tone: 'success' });
+      if (download(cardFileName(model!.name), b)) toast({ title: t('sc.savedGallery'), tone: 'success' });
     } catch (e) { if ((e as { name?: string }).name !== 'AbortError') toast({ title: t('sc.noShare'), tone: 'info' }); }
   }
   async function copy() {

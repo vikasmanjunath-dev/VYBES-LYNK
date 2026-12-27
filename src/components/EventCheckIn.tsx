@@ -9,6 +9,7 @@ import { friendlyMessage } from '../lib/errors';
 import { checkinPath, type CampusEvent } from '../lib/types';
 import { Button } from './ui/Button';
 import { TextField } from './ui/Field';
+import { appOrigin } from '../lib/native';
 
 const QrCode = lazy(() => import('./QrCode'));
 const HOUR = 3_600_000;
@@ -28,7 +29,7 @@ export function HostCheckIn({ event }: { event: CampusEvent }) {
   const code = useLiveQuery(() => api.events.checkinCode(event.id), [event.id], { poll: { activeMs: 600_000, idleMs: 600_000, idleAfterMs: 60_000 } });
   const stats = useLiveQuery(() => api.events.stats(event.id), [event.id], { poll: POLL });
   const s = stats.data;
-  const url = code.data ? `${window.location.origin}${checkinPath(event.id, code.data)}` : null;
+  const url = code.data ? `${appOrigin()}${checkinPath(event.id, code.data)}` : null;
   const open = checkinOpen(event);
   return (
     <section className="card space-y-4 p-4" aria-label={t('ci.aria')} data-testid="host-checkin">

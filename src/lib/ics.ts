@@ -52,10 +52,5 @@ export function timetableToIcs(slots: TimetableSlot[], label: string, now = new 
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
-export function downloadIcs(name: string, ics: string): void {
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url; a.download = `${name.replace(/[^\w-]+/g, '-').slice(0, 40) || 'events'}.ics`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+export const icsFile = (ics: string): Blob => new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+export const icsName = (name: string): string => `${name.replace(/[^\w-]+/g, '-').slice(0, 40) || 'events'}.ics`;

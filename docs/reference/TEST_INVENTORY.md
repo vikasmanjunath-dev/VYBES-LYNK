@@ -4,7 +4,7 @@
 
 | Layer | Files | Command |
 |---|---|---|
-| Unit and component (Vitest) | 166 | `npm test` |
+| Unit and component (Vitest) | 167 | `npm test` |
 | End to end (Playwright, demo mode) | 78 | `npm run test:e2e` |
 | SQL (Postgres harness) | 43 | `npm run test:sql` |
 
@@ -129,6 +129,7 @@
 | `src/lib/motionPref.test.ts` | 1 |
 | `src/lib/native.test.ts` | 4 |
 | `src/lib/nativeInit.test.ts` | 2 |
+| `src/lib/nativeLinks.test.tsx` | 2 |
 | `src/lib/newConnection.test.ts` | 5 |
 | `src/lib/overlays.test.tsx` | 3 |
 | `src/lib/pinStore.test.ts` | 5 |

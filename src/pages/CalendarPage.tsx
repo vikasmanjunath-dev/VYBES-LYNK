@@ -9,11 +9,13 @@ import { Chip } from '../components/ui/Chip';
 import { dateLocale } from '../lib/badgeText';
 import { useT } from '../hooks/useT';
 import { clashingIds, dayHeading } from '../lib/calendar';
-import { downloadIcs, eventsToIcs } from '../lib/ics';
+import { icsFile, icsName, eventsToIcs } from '../lib/ics';
+import { useDownload } from '../hooks/useDownload';
 
 /** My calendar: the events I am going to, by day, with one-tap export to the phone calendar. */
 export default function CalendarPage() {
   const { t, lang } = useT();
+  const download = useDownload();
   const ev = useAsync(() => api.events.list({ scope: 'going' }, { limit: 50, offset: 0 }), []);
   const list = (ev.data ?? []).filter((e) => e.phase !== 'ended' && e.phase !== 'cancelled').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const days = new Map<string, typeof list>();
@@ -25,7 +27,7 @@ export default function CalendarPage() {
   const clashes = clashingIds(held);
   return (
     <Page title={t('cal.title')} subtitle={t('cal.sub')}
-      action={held.length ? <Button size="sm" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => downloadIcs('vybes-lynk-events', eventsToIcs(held, new Date(), t('ics.alarm')))}>{t('cal.addAll')}</Button> : undefined}>
+      action={held.length ? <Button size="sm" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => download(icsName('vybes-lynk-events'), icsFile(eventsToIcs(held, new Date(), t('ics.alarm'))))}>{t('cal.addAll')}</Button> : undefined}>
       {ev.error ? <ErrorState message={ev.error} onRetry={ev.reload} /> : ev.loading && !ev.data ? <Spinner /> :
         list.length === 0 ? <EmptyState title={t('cal.empty')}>{t('cal.emptyHint')} <Link to="/events" className="font-bold text-accent hover:underline">{t('cal.browse')}</Link></EmptyState> : (
           <div className="space-y-5" data-testid="calendar">

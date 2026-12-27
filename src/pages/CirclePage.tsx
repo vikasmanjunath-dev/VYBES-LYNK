@@ -20,10 +20,11 @@ import { useAsync } from '../hooks/useAsync';
 import { whenText } from '../lib/events';
 import { dateLocale } from '../lib/badgeText';
 import { api } from '../lib/api';
-import { downloadIcs, eventsToIcs } from '../lib/ics';
+import { icsFile, icsName, eventsToIcs } from '../lib/ics';
 import { filterMembers, MEMBER_SEARCH_FROM, canManage, formatMeet, meetIsPast } from '../lib/circles';
 import { friendlyMessage } from '../lib/errors';
 import type { CircleMember } from '../lib/types';
+import { useDownload } from '../hooks/useDownload';
 
 const POLL = { activeMs: 45_000, idleMs: 180_000, idleAfterMs: 120_000 } as const;
 
@@ -32,6 +33,7 @@ export default function CirclePage() {
   const nav = useNavigate();
   const { toast } = useToast();
   const { t, lang } = useT();
+  const download = useDownload();
   const circle = useLiveQuery(() => api.circles.get(id), [id], { poll: POLL });
   const c = circle.data;
   const isMember = !!c?.is_member;
@@ -93,7 +95,7 @@ export default function CirclePage() {
             <div className="min-w-0 flex-1">
               {meet ? (<><p className="font-semibold">{t(past ? 'cp.lastMeet' : 'cp.nextMeet')}{meet}</p>{c.meet_note && <p className="text-[0.9375rem] text-muted">{c.meet_note}</p>}
                 {!past && c.meet_at && <Button size="sm" variant="ghost" className="!min-h-11 !px-0" icon={<CalendarPlus className="h-4 w-4" aria-hidden />}
-                  onClick={() => downloadIcs(c.name, eventsToIcs([{ id: c.id, title: c.name, description: c.meet_note ?? '', venue: '', starts_at: c.meet_at!, ends_at: null }], new Date(), t('ics.alarm')))}>{t('cm.add')}</Button>}</>)
+                  onClick={() => download(icsName(c.name), icsFile(eventsToIcs([{ id: c.id, title: c.name, description: c.meet_note ?? '', venue: '', starts_at: c.meet_at!, ends_at: null }], new Date(), t('ics.alarm'))))}>{t('cm.add')}</Button>}</>)
                 : <p className="text-muted">{t('cp.noMeet')}</p>}
             </div>
             {manage && <Button size="sm" variant="secondary" icon={<Pencil className="h-4 w-4" aria-hidden />} onClick={() => setDialog('edit')}>{t('tp.edit')}</Button>}

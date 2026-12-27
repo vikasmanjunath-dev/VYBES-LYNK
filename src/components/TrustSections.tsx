@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
 import { loadNotify, loadQuiet, NOTIFY_KINDS, saveNotify, saveQuiet, type NotifyKind, type NotifyPrefs, type QuietHours } from '../lib/trust';
+import { appOrigin } from '../lib/native';
 
 /** Daily window with no pop-ups. Stored on this device only; unread counts and badges still update. */
 export function QuietHoursSection() {
@@ -88,7 +89,7 @@ export function MyReportsSection() {
 export function InviteSection() {
   const { toast } = useToast();
   const { t } = useT();
-  const url = joinUrl(window.location.origin);
+  const url = joinUrl(appOrigin());
   async function share() {
     const text = inviteText(CAMPUS.name, url);
     const r = await shareOrCopy({ text }, text);

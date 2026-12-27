@@ -72,7 +72,7 @@ Specs are matched by a literal address, so a spec that loops over a list of rout
 - Browser specs that open it: a11y-new.spec.ts, boards.spec.ts
 
 ## CalendarPage
-- File: `src/pages/CalendarPage.tsx` (49 lines)
+- File: `src/pages/CalendarPage.tsx` (51 lines)
 - Routes: `/calendar`
 - States handled in the page: loading, empty, error
 - Server calls made here: `events.list`
@@ -90,7 +90,7 @@ Specs are matched by a literal address, so a spec that loops over a list of rout
 - Browser specs that open it: a11y-detail.spec.ts, chatpolish.spec.ts, chatsearch.spec.ts, draftmark.spec.ts
 
 ## CirclePage
-- File: `src/pages/CirclePage.tsx` (201 lines)
+- File: `src/pages/CirclePage.tsx` (203 lines)
 - Routes: `/circles/:id`
 - States handled in the page: loading, empty, error, live refresh
 - Server calls made here: `circles.get`, `circles.join`, `circles.leave`, `circles.members`, `circles.removeMember`, `circles.report`, `circles.setRole`, `circles.update`, `clubs.events`, `clubs.official`, `clubs.setOfficial`, `moderation.amIAdmin`
@@ -126,7 +126,7 @@ Specs are matched by a literal address, so a spec that loops over a list of rout
 - Browser specs that open it: none opens it by address
 
 ## EventPage
-- File: `src/pages/EventPage.tsx` (167 lines)
+- File: `src/pages/EventPage.tsx` (169 lines)
 - Routes: `/events/:id`
 - States handled in the page: loading, empty, error, live refresh
 - Server calls made here: `circles.list`, `clubs.official`, `events.cancel`, `events.clubsOf`, `events.get`, `events.report`, `events.rsvp`, `events.setClub`, `events.update`, `events.waitlistPosition`
@@ -180,7 +180,7 @@ Specs are matched by a literal address, so a spec that loops over a list of rout
 - Browser specs that open it: inboxempty.spec.ts, language.spec.ts
 
 ## JoinPage
-- File: `src/pages/JoinPage.tsx` (40 lines)
+- File: `src/pages/JoinPage.tsx` (41 lines)
 - Routes: `/join`
 - States handled in the page: loading
 - Server calls made here: none directly (through its components)

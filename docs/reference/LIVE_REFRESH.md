@@ -10,8 +10,8 @@ Times are in milliseconds. A named value is a constant in the same file. Behavio
 | Where | Cadence | Also woken by a signal (same line) |
 |---|---|---|
 | `src/components/ClubNotices.tsx:13` | `{ activeMs: 120_000, idleMs: 600_000, idleAfterMs: 120_000 }` | no |
-| `src/components/EventCheckIn.tsx:28` | `{ activeMs: 600_000, idleMs: 600_000, idleAfterMs: 60_000 }` | no |
-| `src/components/EventCheckIn.tsx:29` | `POLL` | no |
+| `src/components/EventCheckIn.tsx:29` | `{ activeMs: 600_000, idleMs: 600_000, idleAfterMs: 60_000 }` | no |
+| `src/components/EventCheckIn.tsx:30` | `POLL` | no |
 | `src/components/EventsSoon.tsx:14` | `{ activeMs: 60_000, idleMs: 300_000, idleAfterMs: 120_000 }` | no |
 | `src/components/FeedCards.tsx:74` | `vote` | no |
 | `src/components/ForYou.tsx:19` | `{ activeMs: 120_000, idleMs: 300_000, idleAfterMs: 120_000 }` | no |
@@ -23,11 +23,11 @@ Times are in milliseconds. A named value is a constant in the same file. Behavio
 | `src/hooks/useLivePins.ts:46` | `PIN_POLL` | no |
 | `src/pages/BoardsPage.tsx:42` | `{ activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 }` | no |
 | `src/pages/ChatPage.tsx:104` | `CHAT_POLL` | yes |
-| `src/pages/CirclePage.tsx:35` | `POLL` | no |
-| `src/pages/CirclePage.tsx:39` | `POLL` | no |
+| `src/pages/CirclePage.tsx:37` | `POLL` | no |
+| `src/pages/CirclePage.tsx:41` | `POLL` | no |
 | `src/pages/CirclesPage.tsx:41` | `{ activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 }` | no |
 | `src/pages/DashboardPage.tsx:50` | `{ activeMs: 30_000, idleMs: 120_000, idleAfterMs: 120_000 }` | no |
-| `src/pages/EventPage.tsx:36` | `POLL` | no |
+| `src/pages/EventPage.tsx:38` | `POLL` | no |
 | `src/pages/EventsPage.tsx:41` | `{ activeMs: 60_000, idleMs: 180_000, idleAfterMs: 120_000 }` | no |
 | `src/pages/FeedPage.tsx:30` | `{ activeMs: 30_000, idleMs: 120_000, idleAfterMs: 120_000 }` | no |
 | `src/pages/TeamupPage.tsx:31` | `POLL` | no |

@@ -1,7 +1,7 @@
 import { venueMapUrl } from '../lib/venueUrl';
 import { CountdownChip } from '../components/CountdownChip';
 import { ArrowLeft, CalendarClock, Flag, MapPin, Pencil, Users } from 'lucide-react';
-import { downloadIcs, eventsToIcs } from '../lib/ics';
+import { icsFile, icsName, eventsToIcs } from '../lib/ics';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EventEditor } from '../components/EventEditor';
@@ -25,6 +25,7 @@ import { useAsync } from '../hooks/useAsync';
 import { friendlyMessage } from '../lib/errors';
 import { isFull, rsvpState, whenText } from '../lib/events';
 import type { RsvpStatus } from '../lib/types';
+import { useDownload } from '../hooks/useDownload';
 
 const POLL = { activeMs: 45_000, idleMs: 180_000, idleAfterMs: 120_000 } as const;
 
@@ -33,6 +34,7 @@ export default function EventPage() {
   const nav = useNavigate();
   const { toast } = useToast();
   const { t, lang } = useT();
+  const download = useDownload();
   const ev = useLiveQuery(() => api.events.get(id), [id], { poll: POLL });
   const e = ev.data;
   const [busy, setBusy] = useState<string | null>(null);
@@ -111,7 +113,7 @@ export default function EventPage() {
                 ? <Chip tone="accent">{t('bg.interested')}</Chip>
                 : e.my_rsvp !== 'going' && <Button variant="secondary" loading={busy === 'r'} onClick={() => rsvp('interested', t('ep.marked'))}>{t('bg.interested')}</Button>}
               {e.my_rsvp && <Button variant="ghost" loading={busy === 'r'} onClick={() => rsvp(null, t('ep.rsvpGone'))}>{t('ep.rsvpRm')}</Button>}
-              <Button variant="ghost" onClick={() => downloadIcs(e.title, eventsToIcs([e], new Date(), t('ics.alarm')))}>{t('ep.addCal')}</Button>
+              <Button variant="ghost" onClick={() => download(icsName(e.title), icsFile(eventsToIcs([e], new Date(), t('ics.alarm'))))}>{t('ep.addCal')}</Button>
             </>
           )}
           {state === 'ended' && <p className="text-[0.9375rem] text-muted">{t('ep.endedS')}</p>}

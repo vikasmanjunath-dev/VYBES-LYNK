@@ -218,3 +218,4 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 - [x] F03 Study room: keep the screen on during focus (opt-in)
 - [x] X04 Contract test: every database call in the real client matches the SQL (names and arguments)
 - [x] X05 Tests for the Android back button, sign-in link and cross-tab settings
+- [x] X06 Android app: links and QR codes use the public address; file buttons explain themselves (verified in code and tests, not on a phone)

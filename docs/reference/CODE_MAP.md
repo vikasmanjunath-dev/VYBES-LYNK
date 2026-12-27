@@ -12,19 +12,19 @@ One line per module, from its leading comment where it has one.
 | `AdminPage.tsx` | 290 | refetched with every reload of the list: a photo can join a report that is already open |
 | `AuthLayout.tsx` | 25 |  |
 | `BoardsPage.tsx` | 133 | upvote counts for notes and photo paths for lost / found, fetched together once the list is known |
-| `CalendarPage.tsx` | 50 | My calendar: the events I am going to, by day, with one-tap export to the phone calendar. |
+| `CalendarPage.tsx` | 52 | My calendar: the events I am going to, by day, with one-tap export to the phone calendar. |
 | `ChatPage.tsx` | 298 | The divider is fixed when the chat is opened and stays put although the messages are marked read straight away. |
-| `CirclePage.tsx` | 202 |  |
+| `CirclePage.tsx` | 204 |  |
 | `CirclesPage.tsx` | 98 | Silent on purpose: this list only adds the "official" badge to cards. |
 | `DashboardPage.tsx` | 178 |  |
 | `DesignPage.tsx` | 131 | Every component in light and dark, side by side. Public so it can be reviewed without signing in. |
-| `EventPage.tsx` | 168 |  |
+| `EventPage.tsx` | 170 |  |
 | `EventsPage.tsx` | 99 |  |
 | `FeedPage.tsx` | 81 |  |
 | `FindPage.tsx` | 147 |  |
 | `ForgotPasswordPage.tsx` | 41 |  |
 | `InboxPage.tsx` | 104 | One place for everything waiting on you, built live from requests, chats, events you are going to, and your own verification. |
-| `JoinPage.tsx` | 41 | Public poster page: scan to open sign-up. Print it for orientation day. The code holds the app address only, no tracking id. |
+| `JoinPage.tsx` | 42 | Public poster page: scan to open sign-up. Print it for orientation day. The code holds the app address only, no tracking id. |
 | `LegalPage.tsx` | 169 |  |
 | `LoginPage.tsx` | 61 | AuthProvider picks up the new session and the route guard redirects. |
 | `MapPage.tsx` | 321 | refetch right after my own live state changes so my pin appears/disappears promptly |
@@ -64,7 +64,7 @@ One line per module, from its leading comment where it has one.
 | `EarlierButton.tsx` | 21 | Loads the previous page and keeps the messages you were looking at where they are. |
 | `ErrorBoundary.tsx` | 33 | Last-resort screen: an uncaught render error must never leave a blank page. |
 | `EventCard.tsx` | 39 | Browse-list card; the whole card is one link to the event. |
-| `EventCheckIn.tsx` | 90 | Check-in opens an hour before the start and closes an hour after the end (same window as the server). |
+| `EventCheckIn.tsx` | 91 | Check-in opens an hour before the start and closes an hour after the end (same window as the server). |
 | `EventEditor.tsx` | 81 | Create an event (no `event`) or edit one: the host can change everything except the title and category. |
 | `EventsSoon.tsx` | 40 | Dashboard card for events I am going to that start within 3 hours or are on now. In-app only, nothing is sent; hidden when empty. |
 | `FeedAdmin.tsx` | 86 | Moderation > Feed: confessions are checked here before anyone sees them. Text only: no author is shown. |
@@ -80,7 +80,7 @@ One line per module, from its leading comment where it has one.
 | `GroupsSwitch.tsx` | 20 | Circles, Team-ups, Events, Boards, Feed and Study share one tab: this switches between them. |
 | `Highlight.tsx` | 18 | The text with the searched words marked. Plain text when nothing is being searched. |
 | `InsightsPanel.tsx` | 82 | Bars for one metric. The numbers are also in the accessible name, so the chart is never the only way to read them. |
-| `InviteButton.tsx` | 11 | Invite a classmate: shares the public sign-up address only. No tracking id, no reward, nothing recorded. |
+| `InviteButton.tsx` | 12 | Invite a classmate: shares the public sign-up address only. No tracking id, no reward, nothing recorded. |
 | `JumpButton.tsx` | 24 | Floating "Jump to latest" button of a chat, with a count of the messages that arrived while you were scrolled up. |
 | `MatchSheet.tsx` | 31 | Itemised "why this match?": every row is something both people can already see on each other's profile. No USN, email or phone. |
 | `MeetupShare.tsx` | 57 | Composes a safety note for the student to send themselves. Nothing is stored or sent from here. |
@@ -98,15 +98,15 @@ One line per module, from its leading comment where it has one.
 | `SafetyActions.tsx` | 164 | Block + Report, available on every profile and card, behind one "More" button (each opens its own confirmation). |
 | `SavedSearches.tsx` | 62 | Saved people searches: tap to re-run, x to delete. Synced across devices, max 10. |
 | `SayHi.tsx` | 51 | "me:person" pairs already seen with messages in this page session. |
-| `ShareCard.tsx` | 76 | Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. |
-| `ShareLink.tsx` | 19 | Share this page: the phone's share sheet, or copy the link. The link only opens for signed-in students of the campus. |
+| `ShareCard.tsx` | 73 | Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. |
+| `ShareLink.tsx` | 20 | Share this page: the phone's share sheet, or copy the link. The link only opens for signed-in students of the campus. |
 | `StudyRooms.tsx` | 179 | Ticks once a second so every phone shows the same countdown (derived from the room's start time). |
 | `SuggestionCard.tsx` | 50 | A suggested person with the reasons, so "why am I seeing this?" is always answered. Never shows USN, email or phone. |
 | `TagInput.tsx` | 56 | Free-text tag input with tappable suggestions. Tags are lower-cased and de-duplicated. |
 | `TeamupCard.tsx` | 39 | Browse-list card; the whole card is one link to the post. |
 | `TeamupEditor.tsx` | 79 | Create a post (no `post`) or edit one: the author can change the details and the number of places only. |
-| `TimetablePanel.tsx` | 137 |  |
-| `TrustSections.tsx` | 109 | Daily window with no pop-ups. Stored on this device only; unread counts and badges still update. |
+| `TimetablePanel.tsx` | 139 |  |
+| `TrustSections.tsx` | 110 | Daily window with no pop-ups. Stored on this device only; unread counts and badges still update. |
 | `VerificationQueue.tsx` | 118 | Moderation > Verify: students who asked a moderator to verify them. Oldest first; overdue ones are flagged. |
 | `VerificationSection.tsx` | 202 | Profile > Verification. Nothing here blocks anything: unverified students simply show a red "!" next to their name. |
 | `VerifyMark.tsx` | 37 |  |
@@ -157,6 +157,7 @@ One line per module, from its leading comment where it has one.
 |---|---|---|
 | `useActivity.ts` | 18 | The device's activity log for this person, newest first, plus how many entries are newer than the last visit to the Activity page. |
 | `useAsync.ts` | 50 | Runs `fn` on mount and whenever `deps` change; keeps the previous data while reloading. |
+| `useDownload.ts` | 20 | Saves a file from the browser. The Android app's web view ignores downloads, so there the person is told to use the website. |
 | `useEarlier.ts` | 43 | Older pages first, then the live page; a message present in both is shown once. |
 | `useFeedEnabled.ts` | 8 | Null while unknown, so nothing flashes in and then disappears. |
 | `useGroupUnread.ts` | 19 | Groups (circle, event, team-up chats) with messages I have not read. Refreshes every minute while the app is open. |
@@ -204,11 +205,11 @@ One line per module, from its leading comment where it has one.
 | `followTabs.ts` | 17 | A setting changed in another tab or window of the app applies here too, without a reload. |
 | `freeNow.ts` | 23 | Less than this left is not enough to meet. |
 | `geo.ts` | 51 | ~10 m at campus latitudes. Mirrors round(x, 4) in the SQL. |
-| `i18n.hi.ts` | 69 |  |
-| `i18n.kn.ts` | 69 |  |
-| `i18n.ts` | 115 |  |
+| `i18n.hi.ts` | 70 |  |
+| `i18n.kn.ts` | 70 |  |
+| `i18n.ts` | 116 |  |
 | `i18nMod.ts` | 240 |  |
-| `ics.ts` | 62 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
+| `ics.ts` | 57 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
 | `image.ts` | 50 | A photo problem the student can act on, in their language. |
 | `invite.ts` | 6 | The address people scan or share: the sign-up page of this deployment. No tracking parameters. |
 | `match.ts` | 81 | function replacements keep user text containing "$&" literal |

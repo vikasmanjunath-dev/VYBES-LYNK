@@ -4,12 +4,13 @@ import { Button, ButtonLink } from '../components/ui/Button';
 import { useT } from '../hooks/useT';
 import { CAMPUS } from '../config/campus';
 import { joinUrl } from '../lib/invite';
+import { appOrigin } from '../lib/native';
 
 const QrCode = lazy(() => import('../components/QrCode'));
 
 /** Public poster page: scan to open sign-up. Print it for orientation day. The code holds the app address only, no tracking id. */
 export default function JoinPage() {
-  const url = joinUrl(window.location.origin);
+  const url = joinUrl(appOrigin());
   const { t } = useT();
   const [copied, setCopied] = useState(false);
   async function copy() {
