@@ -16,7 +16,7 @@ export default function SyllabusTool() {
             <progress className="w-full" max={100} value={covered(c.modules)} aria-label={c.subject}>{covered(c.modules)}%</progress>
             {c.modules.map((m, i) => (
               <div key={m.id} className="flex w-full items-center gap-2">
-                <input type="checkbox" className="h-5 w-5" aria-label={tt('sy_module', { n: i + 1 })} checked={m.done} onChange={() => change(c.id, m.id, { done: !m.done })} />
+                <label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center" data-testid="tick-hit"><input type="checkbox" className="h-5 w-5" aria-label={tt('sy_module', { n: i + 1 })} checked={m.done} onChange={() => change(c.id, m.id, { done: !m.done })} /></label>
                 <input className="min-h-11 flex-1 rounded-lg bg-transparent px-2" aria-label={`${tt('sy_name')} ${i + 1}`} maxLength={80} value={m.name} placeholder={tt('sy_module', { n: i + 1 })} onChange={(e) => change(c.id, m.id, { name: e.target.value })} />
               </div>
             ))}

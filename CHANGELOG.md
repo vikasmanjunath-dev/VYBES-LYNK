@@ -40,6 +40,7 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - A link opened while signed out survives moving between the log-in and sign-up screens.
 - A language, theme or text-size change in one tab applies in the others.
 - The timetable shows days and times in Hindi and Kannada.
+- The syllabus tool's checkboxes have a full-size tap target.
 - The keyboard stays open after Send in chats, and in the Android app the box being typed in is no longer left half under it.
 - Error messages interrupt screen readers, and the Hindi Connect button can be named by voice control.
 - Leaving the map while it was zooming threw an error.

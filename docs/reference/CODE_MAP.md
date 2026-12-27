@@ -9,7 +9,7 @@ One line per module, from its leading comment where it has one.
 | File | Lines | Note |
 |---|---|---|
 | `ActivityPage.tsx` | 60 | Pop-ups, club notices and event reminders, kept on this device so a missed or switched-off pop-up can still be found. |
-| `AdminPage.tsx` | 291 | refetched with every reload of the list: a photo can join a report that is already open |
+| `AdminPage.tsx` | 341 | Open reports per queue. A queue this person may not read, or that failed, simply has no number. |
 | `AuthLayout.tsx` | 27 |  |
 | `BoardsPage.tsx` | 162 | a link from search or a shared post: show it whatever was filtered before |
 | `CalendarPage.tsx` | 52 | My calendar: the events I am going to, by day, with one-tap export to the phone calendar. |
@@ -18,7 +18,7 @@ One line per module, from its leading comment where it has one.
 | `CirclesPage.tsx` | 107 | Silent on purpose: this list only adds the "official" badge to cards. |
 | `DashboardPage.tsx` | 188 |  |
 | `DesignPage.tsx` | 131 | Every component in light and dark, side by side. Public so it can be reviewed without signing in. |
-| `EventPage.tsx` | 181 | A failed background refresh leaves the loaded page (and any open editor or chat) alone. |
+| `EventPage.tsx` | 182 | A failed background refresh leaves the loaded page (and any open editor or chat) alone. |
 | `EventsPage.tsx` | 110 | Rows loaded for these filters stay up when a refresh fails; rows of other filters are never shown as the answer to a failed request. |
 | `FeedPage.tsx` | 91 | Posts of this tab stay up when a refresh fails; another tab's posts are never shown as the answer to a failed request. |
 | `FindPage.tsx` | 165 | tapped on a profile: that interest is the only filter; the address is then plain so Back and reload keep later changes |
@@ -63,7 +63,8 @@ One line per module, from its leading comment where it has one.
 | `DailyPrompt.tsx` | 50 | One light question a day. Answering adds that interest to your profile, which improves your suggestions. |
 | `DayMark.tsx` | 9 |  |
 | `DeviceDataSection.tsx` | 24 | Shows how much the app remembers on this device (drafts, filters, recent searches) and wipes it in one tap. |
-| `DueToday.tsx` | 20 | Dashboard card: renders nothing when nothing is due. |
+| `DueCard.tsx` | 15 |  |
+| `DueToday.tsx` | 13 | Dashboard card: renders nothing, and loads no tool words, when nothing is due. |
 | `EarlierButton.tsx` | 21 | Loads the previous page and keeps the messages you were looking at where they are. |
 | `ErrorBoundary.tsx` | 33 | Last-resort screen: an uncaught render error must never leave a blank page. |
 | `EventCard.tsx` | 39 | Browse-list card; the whole card is one link to the event. |
@@ -217,7 +218,7 @@ One line per module, from its leading comment where it has one.
 | `i18n.hi.ts` | 86 |  |
 | `i18n.kn.ts` | 86 |  |
 | `i18n.ts` | 132 |  |
-| `i18nMod.ts` | 240 |  |
+| `i18nMod.ts` | 249 |  |
 | `i18nTools.ts` | 479 | Words of the student tools as [EN, HI, KN], kept out of i18n.ts so the first download does not grow. |
 | `ics.ts` | 57 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
 | `image.ts` | 50 | A photo problem the student can act on, in their language. |

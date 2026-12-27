@@ -10,7 +10,7 @@ export async function sizes(page: Page) {
       const st = getComputedStyle(el);
       if (r.width === 0 || r.height === 0 || st.visibility === 'hidden' || st.display === 'none') continue;
       if (el.classList.contains('sr-only') || el.closest('.sr-only') || (r.width <= 1 && r.height <= 1)) continue; // visually hidden (skip link, screen-reader list)
-      if (el.closest('[data-testid="terms-hit"], [data-testid="no-usn-hit"]')) continue; // asserted separately through its 44 px wrapper
+      if (el.closest('[data-testid="terms-hit"], [data-testid="no-usn-hit"], [data-testid="tick-hit"]')) continue; // asserted separately through its 44 px wrapper
       if (el.closest('[aria-hidden="true"], .leaflet-control-attribution')) continue;
       if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') continue; // inline links in prose are exempt (WCAG 2.5.8)
       let w = r.width, h = r.height;

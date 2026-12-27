@@ -78,5 +78,5 @@ export function Empty({ when }: { when: boolean }) {
 }
 export const Stat = ({ children }: { children: ReactNode }) => <p className="card p-4 text-title3" role="status">{children}</p>;
 export function Tick({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
-  return <label className="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={checked} onChange={onChange} />{label}</label>;
+  return <label className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2" data-testid="tick-hit"><input type="checkbox" className="h-5 w-5" checked={checked} onChange={onChange} />{label}</label>;
 }

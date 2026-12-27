@@ -4,8 +4,8 @@
 
 | Layer | Files | Command |
 |---|---|---|
-| Unit and component (Vitest) | 207 | `npm test` |
-| End to end (Playwright, demo mode) | 79 | `npm run test:e2e` |
+| Unit and component (Vitest) | 208 | `npm test` |
+| End to end (Playwright, demo mode) | 80 | `npm run test:e2e` |
 | SQL (Postgres harness) | 48 | `npm run test:sql` |
 
 ## Unit and component
@@ -211,6 +211,7 @@
 | `src/pages/ideas2.test.tsx` | 3 |
 | `src/pages/ideas3.test.tsx` | 5 |
 | `src/pages/ideas4.test.tsx` | 7 |
+| `src/pages/ideas5.test.tsx` | 7 |
 | `src/pages/loadErrors.test.tsx` | 4 |
 | `src/pages/staleRefresh.test.tsx` | 11 |
 | `src/test/routes.test.tsx` | 4 |
@@ -298,6 +299,7 @@
 | `e2e/targets.spec.ts` | 1 |
 | `e2e/teamups.spec.ts` | 1 |
 | `e2e/textsize.spec.ts` | 2 |
+| `e2e/tools.spec.ts` | 2 |
 | `e2e/trust.spec.ts` | 1 |
 | `e2e/verification.spec.ts` | 1 |
 | `e2e/verifyqueue.spec.ts` | 1 |
