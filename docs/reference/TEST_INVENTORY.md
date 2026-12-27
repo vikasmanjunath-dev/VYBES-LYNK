@@ -4,7 +4,7 @@
 
 | Layer | Files | Command |
 |---|---|---|
-| Unit and component (Vitest) | 161 | `npm test` |
+| Unit and component (Vitest) | 166 | `npm test` |
 | End to end (Playwright, demo mode) | 78 | `npm run test:e2e` |
 | SQL (Postgres harness) | 43 | `npm run test:sql` |
 
@@ -22,6 +22,7 @@
 | `src/components/FeedComposer.test.tsx` | 2 |
 | `src/components/ForYou.test.tsx` | 3 |
 | `src/components/FreeNow.test.tsx` | 5 |
+| `src/components/Gate.test.tsx` | 1 |
 | `src/components/GroupsSwitch.test.tsx` | 2 |
 | `src/components/Highlight.test.tsx` | 8 |
 | `src/components/InsightsPanel.test.tsx` | 2 |
@@ -52,6 +53,7 @@
 | `src/context/toast.test.tsx` | 1 |
 | `src/hooks/useAsync.test.tsx` | 4 |
 | `src/hooks/useEarlier.test.ts` | 2 |
+| `src/hooks/useKeepAwake.test.tsx` | 2 |
 | `src/hooks/useLivePins.test.tsx` | 6 |
 | `src/hooks/useLiveQuery.test.tsx` | 7 |
 | `src/hooks/useSessionState.test.ts` | 2 |
@@ -82,6 +84,7 @@
 | `src/lib/api/demoTeamups.test.ts` | 7 |
 | `src/lib/api/demoTrust.test.ts` | 4 |
 | `src/lib/api/demoVerification.test.ts` | 3 |
+| `src/lib/api/rpcContract.test.ts` | 2 |
 | `src/lib/api/supabaseApi.test.ts` | 56 |
 | `src/lib/badgeText.test.ts` | 3 |
 | `src/lib/badges.test.ts` | 4 |
@@ -112,11 +115,12 @@
 | `src/lib/events.test.ts` | 11 |
 | `src/lib/feed.test.ts` | 2 |
 | `src/lib/filters.test.ts` | 12 |
+| `src/lib/followTabs.test.ts` | 1 |
 | `src/lib/freeNow.test.ts` | 3 |
 | `src/lib/geo.test.ts` | 10 |
 | `src/lib/i18n.test.ts` | 4 |
 | `src/lib/i18nPlaceholders.test.ts` | 2 |
-| `src/lib/ics.test.ts` | 7 |
+| `src/lib/ics.test.ts` | 10 |
 | `src/lib/image.test.ts` | 3 |
 | `src/lib/invite.test.ts` | 3 |
 | `src/lib/labelsLang.test.ts` | 3 |
@@ -124,6 +128,7 @@
 | `src/lib/meetup.test.ts` | 5 |
 | `src/lib/motionPref.test.ts` | 1 |
 | `src/lib/native.test.ts` | 4 |
+| `src/lib/nativeInit.test.ts` | 2 |
 | `src/lib/newConnection.test.ts` | 5 |
 | `src/lib/overlays.test.tsx` | 3 |
 | `src/lib/pinStore.test.ts` | 5 |
@@ -172,7 +177,7 @@
 | `src/pages/EventsPage.test.tsx` | 2 |
 | `src/pages/InboxPage.test.tsx` | 4 |
 | `src/pages/SignupPage.test.tsx` | 3 |
-| `src/pages/loadErrors.test.tsx` | 3 |
+| `src/pages/loadErrors.test.tsx` | 4 |
 
 ## End to end
 

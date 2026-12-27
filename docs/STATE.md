@@ -1,28 +1,28 @@
 # STATE What is true today
-Version: 1.6   Date: 2026-12-26   Status: REVIEW\
+Version: 1.7   Date: 2026-12-27   Status: REVIEW\
 Owner: product owner   Reader: owner, builder, reviewer   Answers: What are the current versions, counts and verification state?\
 Classification: internal\
 Source of truth: the commands in the table below; other docs link here for counts\
-Current as of: d0c6f7f plus uncommitted work from several sessions, 2026-12-26
+Current as of: 240c99c, 2026-12-27
 
 ## Counts (dated per row, macOS)
 | Fact | Value | Command | Result state |
 |---|---|---|---|
-| Unit and component tests (Vitest) | 861 pass, 180 test files (2026-12-26) | `npm test` | Unit-tested |
+| Unit and component tests (Vitest) | 903 pass, 190 test files (2026-12-27) | `npm test` | Unit-tested |
 | TypeScript | 0 errors (2026-12-26) | `npx tsc --noEmit` | Built |
-| Initial JS, gzip | 149.9 KB of 250 KB budget (2026-12-26) | `npm run build && npm run size` | Built |
-| Playwright (demo mode, Chrome) | 161 of 161 (2026-12-26, 16.5 min; tests time out when the machine is heavily loaded) | `npx playwright test` | Unit-tested |
-| SQL tests | 37 `p*.sql` (p1-p39, no p5, p7) + g1-g3; last recorded full run passed 2026-12-25 (not rerun 2026-12-26) on local Postgres 16 | `PGBIN=/opt/homebrew/opt/postgresql@16/bin LC_ALL=en_US.UTF-8 npm run test:sql` | local shim, not live |
-| Migrations / rollbacks | 49 / 48 (init has none, by design) | `ls supabase/migrations supabase/rollbacks` | count only |
-| Generated reference | 54 tables, 168 public RPCs, 80 private fns, 68 error codes; 32 route paths | `npm run docs:gen && npm run docs:catalog` | regenerated 2026-12-25 |
-| Latest migration | `20261225000000_review_fixes.sql` | | NOT applied to live |
-| Next SQL test number | p40 | | |
+| Initial JS, gzip | 150.0 KB of 250 KB budget (2026-12-27) | `npm run build && npm run size` | Built |
+| Playwright (demo mode, Chrome) | 184 tests in 78 files; full run 184 of 184 on 2026-12-26 (tests time out when the machine is heavily loaded) | `npx playwright test` | Unit-tested |
+| SQL tests | 40 `p*.sql` (p1-p42, no p5, p7) + g1-g3; full run passed 2026-12-27 on local Postgres 16 | `PGBIN=/opt/homebrew/opt/postgresql@16/bin LC_ALL=en_US.UTF-8 npm run test:sql` | local shim, not live |
+| Migrations / rollbacks | 51 / 50 (init has none, by design) | `ls supabase/migrations supabase/rollbacks` | count only |
+| Generated reference | 55 tables, 169 public RPCs, 83 private fns, 68 error codes | `npm run docs:gen && npm run docs:catalog` | regenerated 2026-12-27 |
+| Latest migration | `20261227000000_campus_time.sql` | | NOT applied to live |
+| Next SQL test number | p43 | | |
 
 ## Environments
 | Environment | State |
 |---|---|
-| Demo mode (`npm run dev:demo`) | Seen working by the owner; e2e full run 2026-12-23, see Counts |
-| Live: https://vybes-lynk.vercel.app + Supabase `xqsuwixrvujqpkrmuofq` | Migrations 20261124 to 20261225 NOT applied; owner must type "apply it" |
+| Demo mode (`npm run dev:demo`) | Seen working by the owner; e2e full run 2026-12-26, see Counts |
+| Live: https://vybes-lynk.vercel.app + Supabase `xqsuwixrvujqpkrmuofq` | Migrations 20261124 to 20261227 NOT applied; owner must type "apply it" |
 | Real phones, push Edge Function, Realtime on real Supabase | NOT VERIFIED |
 
 ## Open blockers

@@ -33,7 +33,7 @@ One line per module, from its leading comment where it has one.
 | `ProfilePage.tsx` | 366 | Unsaved edits survive moving to another screen (this tab only, per account, cleared at log out). |
 | `ResetPasswordPage.tsx` | 49 | Landing page of the emailed reset link (Supabase signs the user in with a recovery session). |
 | `SafetyPage.tsx` | 62 | Public page: who moderates, how fast they answer, and who to call when something cannot wait. |
-| `SearchPage.tsx` | 95 | One box over people, circles, events and teamups. Each area is its own request; one failing does not hide the rest. |
+| `SearchPage.tsx` | 100 | One box over people, circles, events and teamups. Each area is its own request; one failing does not hide the rest. |
 | `SignupPage.tsx` | 108 |  |
 | `StudyPage.tsx` | 20 |  |
 | `TeamupPage.tsx` | 192 |  |
@@ -74,6 +74,7 @@ One line per module, from its leading comment where it has one.
 | `FeedbackSection.tsx` | 44 | Profile > Send feedback. The screen the person came from is attached so a bug report says where it happened. |
 | `ForYou.tsx` | 45 | Ranked suggestions with reasons. `max` caps how many are shown (Dashboard shows 3). |
 | `FreeNow.tsx` | 73 | The answer is asked again this often, so someone who stops sharing drops off an open screen. |
+| `Gate.tsx` | 28 | Set once someone has been signed in: after a log-out the next person starts at the dashboard, not on the last one's page. |
 | `GoogleButton.tsx` | 24 | "Continue with Google" (hidden in demo mode, where there is no auth server). |
 | `GroupChat.tsx` | 220 | Chat for the people in a circle, an event or an accepted team-up. Render it only for members. |
 | `GroupsSwitch.tsx` | 20 | Circles, Team-ups, Events, Boards, Feed and Study share one tab: this switches between them. |
@@ -99,12 +100,12 @@ One line per module, from its leading comment where it has one.
 | `SayHi.tsx` | 51 | "me:person" pairs already seen with messages in this page session. |
 | `ShareCard.tsx` | 76 | Profile > Share my card: a picture of your profile with a QR code, made on this phone. Only the parts you switch on are drawn. |
 | `ShareLink.tsx` | 19 | Share this page: the phone's share sheet, or copy the link. The link only opens for signed-in students of the campus. |
-| `StudyRooms.tsx` | 159 | Ticks once a second so every phone shows the same countdown (derived from the room's start time). |
+| `StudyRooms.tsx` | 179 | Ticks once a second so every phone shows the same countdown (derived from the room's start time). |
 | `SuggestionCard.tsx` | 50 | A suggested person with the reasons, so "why am I seeing this?" is always answered. Never shows USN, email or phone. |
 | `TagInput.tsx` | 56 | Free-text tag input with tappable suggestions. Tags are lower-cased and de-duplicated. |
 | `TeamupCard.tsx` | 39 | Browse-list card; the whole card is one link to the post. |
 | `TeamupEditor.tsx` | 79 | Create a post (no `post`) or edit one: the author can change the details and the number of places only. |
-| `TimetablePanel.tsx` | 132 |  |
+| `TimetablePanel.tsx` | 137 |  |
 | `TrustSections.tsx` | 109 | Daily window with no pop-ups. Stored on this device only; unread counts and badges still update. |
 | `VerificationQueue.tsx` | 118 | Moderation > Verify: students who asked a moderator to verify them. Oldest first; overdue ones are flagged. |
 | `VerificationSection.tsx` | 202 | Profile > Verification. Nothing here blocks anything: unverified students simply show a red "!" next to their name. |
@@ -145,7 +146,7 @@ One line per module, from its leading comment where it has one.
 
 | File | Lines | Note |
 |---|---|---|
-| `AuthContext.tsx` | 103 | null while unknown; true for a Google account that has not finished the onboarding form. |
+| `AuthContext.tsx` | 105 | null while unknown; true for a Google account that has not finished the onboarding form. |
 | `PresenceContext.tsx` | 192 | When going live ends on its own (ms), or null. |
 | `SocialContext.tsx` | 171 | Read at the moment the pop-up is shown, so a language change applies to the next one. |
 | `ToastContext.tsx` | 83 | one timer per toast, so a finger or pointer resting on one can hold it (WCAG 2.2.1) |
@@ -159,6 +160,7 @@ One line per module, from its leading comment where it has one.
 | `useEarlier.ts` | 43 | Older pages first, then the live page; a message present in both is shown once. |
 | `useFeedEnabled.ts` | 8 | Null while unknown, so nothing flashes in and then disappears. |
 | `useGroupUnread.ts` | 19 | Groups (circle, event, team-up chats) with messages I have not read. Refreshes every minute while the app is open. |
+| `useKeepAwake.ts` | 25 | Holds a screen wake lock while `on`. The system drops it when the app is hidden, so it is asked for again on return. |
 | `useLivePins.ts` | 51 | A full snapshot at least this often: it also picks up people who hid from me, blocked me or were sanctioned (deltas cannot say so without le |
 | `useLiveQuery.ts` | 74 | Poll cadence: fast while the person is using the app, slow when idle, none while the tab is hidden. |
 | `useMinuteTick.ts` | 27 | One timer for the whole app, however many cards show a countdown; it stops when none do. |
@@ -202,11 +204,11 @@ One line per module, from its leading comment where it has one.
 | `followTabs.ts` | 17 | A setting changed in another tab or window of the app applies here too, without a reload. |
 | `freeNow.ts` | 23 | Less than this left is not enough to meet. |
 | `geo.ts` | 51 | ~10 m at campus latitudes. Mirrors round(x, 4) in the SQL. |
-| `i18n.hi.ts` | 67 |  |
-| `i18n.kn.ts` | 67 |  |
-| `i18n.ts` | 113 |  |
+| `i18n.hi.ts` | 69 |  |
+| `i18n.kn.ts` | 69 |  |
+| `i18n.ts` | 115 |  |
 | `i18nMod.ts` | 240 |  |
-| `ics.ts` | 42 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
+| `ics.ts` | 62 | RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. |
 | `image.ts` | 50 | A photo problem the student can act on, in their language. |
 | `invite.ts` | 6 | The address people scan or share: the sign-up page of this deployment. No tracking parameters. |
 | `match.ts` | 81 | function replacements keep user text containing "$&" literal |
