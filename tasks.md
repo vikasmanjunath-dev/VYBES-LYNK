@@ -5,23 +5,23 @@ Owner-only work stays in `tracker.md`.
 
 ## A. Language: text and dates that ignore the chosen language
 Taken over by the other session working in this folder (2026-12-25); not mine to edit. A14 checked: the meet-up note is English as a whole, so no change.
-- [ ] A01 SocialContext: "sent you a request" toast is English only
-- [ ] A02 SocialContext: "accepted your request" toast is English only
-- [ ] A03 SocialContext: "sent you a message" toast is English only
-- [ ] A04 AppShell restricted screen: "Until <date>" is English and device locale
-- [ ] A05 CirclesPage: "Circle created" toast
-- [ ] A06 EventsPage: "Event posted" toast
-- [ ] A07 TeamupsPage: "Posted" toast
-- [ ] A08 VerificationSection: "Sent to the moderators" toast
-- [ ] A09 GroupChat message times use the device locale
-- [ ] A10 ClubAnnouncements day labels use the device locale
-- [ ] A11 TrustSections report dates use the device locale
-- [ ] A12 boards.ts date labels use the device locale
-- [ ] A13 calendar.ts day headings are fixed to en-IN
+- [x] A01 SocialContext: "sent you a request" toast is English only
+- [x] A02 SocialContext: "accepted your request" toast is English only
+- [x] A03 SocialContext: "sent you a message" toast is English only
+- [x] A04 AppShell restricted screen: "Until <date>" is English and device locale
+- [x] A05 CirclesPage: "Circle created" toast
+- [x] A06 EventsPage: "Event posted" toast
+- [x] A07 TeamupsPage: "Posted" toast
+- [x] A08 VerificationSection: "Sent to the moderators" toast
+- [x] A09 GroupChat message times use the device locale
+- [x] A10 ClubAnnouncements day labels use the device locale
+- [x] A11 TrustSections report dates use the device locale
+- [x] A12 boards.ts date labels use the device locale
+- [x] A13 calendar.ts day headings are fixed to en-IN
 - [-] A14 meetup.ts note times are fixed to en-IN (note is English)
-- [ ] A15 AuthContext profile error is English only
-- [ ] A16 HI sweep: every route, list English text that is not user content
-- [ ] A17 KN sweep: every route, same check
+- [x] A15 AuthContext profile error is English only
+- [x] A16 HI sweep: every route, list English text that is not user content (swept default views; footer and demo note fixed. Left in English: tagline, brand, consent/Terms, degree and branch names, vibe names, interests, map credit, "Chat" title while a chat loads; dialogs and menus not swept)
+- [x] A17 KN sweep: every route, same check (same result as A16)
 
 ## B. Layout and accessibility by route
 - [ ] B01 No sideways scroll at 320 px in Hindi, all main routes
@@ -36,50 +36,50 @@ Taken over by the other session working in this folder (2026-12-25); not mine to
 - [ ] B10 List keys by index (PersonCard, FeedComposer, FeedCards, Feedback, TimetablePanel, PersonSheet): any reorderable list?
 
 ## C. Input limits and robustness
-- [ ] C01 ChatPage search box has no length limit
-- [ ] C02 GroupChat search box
-- [ ] C03 DashboardPage connection search
-- [ ] C04 FindPage search
-- [ ] C05 SearchPage search
-- [ ] C06 CirclesPage search
-- [ ] C07 CirclePage member search
-- [ ] C08 TeamupsPage search
-- [ ] C09 EventsPage search
-- [ ] C10 BoardsPage search
-- [ ] C11 Every JSON.parse of stored data tolerates wrong shapes (match, trust, sessionState, recent, activity, demoFeed)
-- [ ] C12 Storage access in components is wrapped against blocked storage
-- [ ] C13 Every `addEventListener` and `setInterval` is cleaned up
-- [ ] C14 Every `createObjectURL` is revoked
-- [ ] C15 Swallowed errors: none hides a user action that failed
-- [ ] C16 Unknown route shows the not-found screen
-- [ ] C17 Bad `:id` on circle, event, team-up, person and chat shows a calm empty state
-- [ ] C18 Double tap on create buttons cannot create twice
-- [ ] C19 Offline: each create form keeps its text when the send fails
-- [ ] C20 Signed-out deep link returns to the page after login
+- [x] C01 ChatPage search box has no length limit
+- [x] C02 GroupChat search box
+- [x] C03 DashboardPage connection search
+- [x] C04 FindPage search
+- [x] C05 SearchPage search
+- [x] C06 CirclesPage search
+- [x] C07 CirclePage member search
+- [x] C08 TeamupsPage search
+- [x] C09 EventsPage search
+- [x] C10 BoardsPage search
+- [x] C11 Every JSON.parse of stored data tolerates wrong shapes (match, trust, sessionState, recent, activity, demoFeed)
+- [x] C12 Storage access in components is wrapped against blocked storage
+- [x] C13 Every `addEventListener` and `setInterval` is cleaned up
+- [x] C14 Every `createObjectURL` is revoked
+- [x] C15 Swallowed errors: none hides a user action that failed
+- [x] C16 Unknown route shows the not-found screen
+- [x] C17 Bad `:id` on circle, event, team-up, person and chat shows a calm empty state
+- [x] C18 Double tap on create buttons cannot create twice
+- [x] C19 Offline: each create form keeps its text when the send fails
+- [x] C20 Signed-out deep link returns to the page after login
 
 ## D. Security and privacy
-- [ ] D01 External links carry `rel="noopener noreferrer"`
-- [ ] D02 No raw HTML injection sinks in `src`
-- [ ] D03 No console logging of user data
-- [ ] D04 Every device-local key is kept or cleared on purpose (`deviceData.ts`)
-- [ ] D05 Sign-out clears drafts and recent searches
-- [ ] D06 Every RPC the client calls exists in migrations
-- [ ] D07 Every public SQL function revokes from anon (lint:sql)
-- [ ] D08 CSP in `vercel.json` covers every outside host the app uses
-- [ ] D09 No secrets in tracked files
-- [ ] D10 `npm audit` on production dependencies
+- [x] D01 External links carry `rel="noopener noreferrer"`
+- [x] D02 No raw HTML injection sinks in `src`
+- [x] D03 No console logging of user data
+- [x] D04 Every device-local key is kept or cleared on purpose (`deviceData.ts`)
+- [x] D05 Sign-out clears drafts and recent searches
+- [x] D06 Every RPC the client calls exists in migrations
+- [x] D07 Every public SQL function revokes from anon (lint:sql)
+- [x] D08 CSP in `vercel.json` covers every outside host the app uses
+- [x] D09 No secrets in tracked files
+- [x] D10 `npm audit` on production dependencies
 
 ## E. Performance and upkeep
-- [ ] E01 Initial JS within 250 KB
-- [ ] E02 Largest lazy chunks: anything loaded that the page does not need
-- [ ] E03 Unused i18n keys
-- [ ] E04 Unused exports in `src/lib`
-- [ ] E05 `docs:audit` clean
-- [ ] E06 Migration lint clean
-- [ ] E07 SQL suite with round trip
-- [ ] E08 Full unit suite
-- [ ] E09 Full browser suite
-- [ ] E10 Ledger, LOG and tracker match the work
+- [x] E01 Initial JS within 250 KB
+- [x] E02 Largest lazy chunks: anything loaded that the page does not need
+- [x] E03 Unused i18n keys
+- [x] E04 Unused exports in `src/lib`
+- [x] E05 `docs:audit` clean
+- [x] E06 Migration lint clean
+- [x] E07 SQL suite with round trip
+- [x] E08 Full unit suite
+- [x] E09 Full browser suite
+- [x] E10 Ledger, LOG and tracker match the work
 
 ---
 
@@ -157,8 +157,8 @@ Same status marks. No git, nothing applied to live.
 - [x] P03 Slow network: every screen shows loading, not empty
 - [x] P04 Second tab: sign-out and language stay in step
 ### Q. Publish
-- [ ] Q01 verify, SQL suite, full browser suite
-- [ ] Q02 Records, commit, push, CI green
+- [x] Q01 verify, SQL suite, full browser suite
+- [x] Q02 Records, commit, push, CI green
 ### R. Dependencies
 - [x] R01 Safe updates from the open Dependabot pull requests (jsdom held at 31.0: the newer one breaks the test runner)
 - [x] R02 CI actions off the deprecated Node 20

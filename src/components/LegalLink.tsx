@@ -6,7 +6,7 @@ import { appOrigin, isNative } from '../lib/native';
  *  replace the form), so there the public page opens in a browser sheet over it. */
 export function LegalLink({ to, children }: { to: '/terms' | '/privacy'; children: ReactNode }) {
   return (
-    <Link to={to} target="_blank" className="font-bold text-accent hover:underline"
+    <Link to={to} target="_blank" rel="noopener noreferrer" className="font-bold text-accent hover:underline"
       onClick={(e) => {
         if (!isNative) return;
         e.preventDefault();

@@ -71,7 +71,9 @@ const demoVotes = new Map<string, Set<string>>();   // note id -> voter ids
 const demoBoardPhotos = new Map<string, string>();   // post id -> fake storage path
 const demoMuted = new Set<string>();
 const demoPhotos = new Map<string, string>();   // fake storage path -> object URL (lives until reload)
-function demoStorePhoto(photo: Blob): string { const p = `demo/${demoPhotos.size + 1}-${Date.now()}.jpg`; demoPhotos.set(p, URL.createObjectURL(photo)); return p; }
+let demoPhotoSeq = 0;
+function demoStorePhoto(photo: Blob): string { const p = `demo/${++demoPhotoSeq}-${Date.now()}.jpg`; demoPhotos.set(p, URL.createObjectURL(photo)); return p; }
+function demoDropPhoto(path: string | undefined) { const u = path ? demoPhotos.get(path) : undefined; if (u) { URL.revokeObjectURL(u); demoPhotos.delete(path!); } }
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 export { DEMO_LOGIN_EMAIL, DEMO_PASSWORD };
@@ -949,11 +951,13 @@ export function createDemoApi(): Api {
         assertNotTooNew(u);
         spendBudget(db, u.id, 'board_photo', 10, DAY_MS);
         save();
+        const old = demoBoardPhotos.get(id);
         demoBoardPhotos.set(id, demoStorePhoto(photo));
+        demoDropPhoto(old);
       },
       async removePhoto(id) {
         const p = await boardsApi.boards.get(id);
-        if (p?.is_mine) demoBoardPhotos.delete(id);
+        if (p?.is_mine) { demoDropPhoto(demoBoardPhotos.get(id)); demoBoardPhotos.delete(id); }
       },
       async photoUrl(path) { return demoPhotos.get(path) ?? null; },
       async mentorMatches() {

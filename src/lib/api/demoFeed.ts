@@ -21,8 +21,14 @@ const KEY = 'vl-demo-feed';
 const H = 3_600_000, D = 24 * H;
 export const emptyFeed = (): FeedState => ({ posts: [], votes: [], hearts: [], reports: [], reveals: [], log: [], seeded: false });
 export function loadFeed(): FeedState {
-  try { const o = JSON.parse(localStorage.getItem(KEY) ?? '') as FeedState; if (Array.isArray(o.posts)) return o; } catch { /* empty */ }
-  return emptyFeed();
+  const s = emptyFeed();
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) ?? '') as Record<string, unknown>;
+    const rows = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'object' && x !== null) : []) as never[];
+    for (const k of ['posts', 'votes', 'hearts', 'reports', 'reveals', 'log'] as const) s[k] = rows(o[k]);
+    s.seeded = o.seeded === true;
+  } catch { /* empty */ }
+  return s;
 }
 // the 'off' switch shares the key: a late write must not turn the feed back on
 export function saveFeed(s: FeedState): void { try { if (localStorage.getItem(KEY) === 'off') return; localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* quota */ } }

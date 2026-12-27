@@ -69,7 +69,10 @@ export function profileMatchPercent(me: Pick<Profile, 'interests' | 'vibes'> | n
 const KEY = (userId: string) => `vl-suggest-dismissed:${userId}`;
 const CAP = 200;
 export function loadDismissed(userId: string): Set<string> {
-  try { return new Set(JSON.parse(localStorage.getItem(KEY(userId)) ?? '[]') as string[]); } catch { return new Set(); }
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(KEY(userId)) ?? '[]');
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  } catch { return new Set(); }
 }
 export function addDismissed(userId: string, otherId: string): Set<string> {
   const s = loadDismissed(userId);

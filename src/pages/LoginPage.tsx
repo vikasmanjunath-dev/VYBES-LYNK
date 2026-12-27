@@ -40,11 +40,11 @@ export default function LoginPage() {
     >
       {isDemo && (
         <div className="mb-4 rounded-[14px] bg-accent/10 p-3 text-[0.8125rem] text-ink" data-testid="demo-banner">
-          <strong>Demo mode</strong> - runs entirely in your browser with fake students. Try{' '}
+          <strong>{t('au.demo')}</strong> - {t('au.demoBody')}{' '}
           <button type="button" className="hit44 font-bold text-ink underline" onClick={() => { setEmail(DEMO_LOGIN_EMAIL); setPassword(DEMO_PASSWORD); }}>
             {DEMO_LOGIN_EMAIL}
           </button>{' '}
-          / <code>{DEMO_PASSWORD}</code>, or sign up.
+          / <code>{DEMO_PASSWORD}</code>{t('au.demoOr')}
         </div>
       )}
       <GoogleButton label={t('au.google')} onError={setError} />

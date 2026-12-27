@@ -2,6 +2,11 @@
 Nothing below "Unreleased" says it is live: the database stops at 20261123.
 
 ## Unreleased (2026-12-25)
+### Fixed (2026-12-27, language and robustness)
+- The footer and demo note on the sign-in screens follow Hindi or Kannada.
+- A damaged saved "Not now" list or demo feed is ignored.
+- Going Back no longer leaves scroll listeners behind.
+- Demo mode releases a board photo when it is replaced or removed.
 ### Fixed (2026-12-26, language, names, alerts, sign-in link)
 - Every error message, profile badge, filter chip, text-size and feedback option, profile fact, story colour, reaction name and theme button follows Hindi or Kannada (not yet checked by a native speaker).
 - Background alerts now appear on Android browsers, and tapping one brings the app forward.

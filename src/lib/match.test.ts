@@ -51,3 +51,11 @@ describe('matchBreakdown', () => {
     expect(matchBreakdown({ shared_interests: [], shared_vibes: [], shared_circles: [], mutuals: 0, cross_branch: true, year: 1 }, 3)).toEqual([]);
   });
 });
+
+describe('dismissed suggestions with stored data of the wrong shape', () => {
+  it.each(['"abc"', '{"a":1}', 'null', '7', '[1,null,{}]', 'not json'])('reads %s as nobody dismissed', (raw) => {
+    localStorage.setItem('vl-suggest-dismissed:me', raw);
+    expect([...loadDismissed('me')]).toEqual([]);
+    expect([...addDismissed('me', 'x')]).toEqual(['x']);
+  });
+});

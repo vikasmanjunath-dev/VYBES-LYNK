@@ -13,6 +13,13 @@ describe('scrollMemory', () => {
     expect(el.scrollTop).toBe(300);
     vi.useRealTimers();
   });
+  it('takes its wheel and touch listeners off again when cancelled', () => {
+    const on = new Set<string>();
+    const el = { scrollTop: 0, scrollHeight: 100, clientHeight: 100,
+      addEventListener: (t: string) => { on.add(t); }, removeEventListener: (t: string) => { on.delete(t); } };
+    restoreScroll(el as never, 'never')();
+    expect([...on]).toEqual([]);
+  });
   it('does nothing for an unknown page', () => {
     const el = { scrollTop: 5, scrollHeight: 1000, clientHeight: 100 };
     restoreScroll(el, 'never');
