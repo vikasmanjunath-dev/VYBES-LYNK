@@ -1,5 +1,6 @@
 import { Bell, CalendarClock, Check, Megaphone, MessageCircle, UserPlus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { isOneOf, useSessionState } from '../hooks/useSessionState';
 import { Link } from 'react-router-dom';
 import { Page } from '../components/layout/Page';
 import { Segmented } from '../components/ui/Chip';
@@ -19,7 +20,7 @@ export default function ActivityPage() {
   const verbs = { request: t('act.request'), accept: t('act.accept'), message: t('act.message'), notice: t('act.notice'), reminder: t('act.reminder') };
   const ago = { now: t('time.now'), min: t('time.min'), hour: t('time.hour') };
   const { items } = useActivity(userId);
-  const [filter, setFilter] = useState<ActivityFilter>('all');
+  const [filter, setFilter] = useSessionState<ActivityFilter>('filter:activity', 'all', isOneOf<ActivityFilter>(['all', 'people', 'message', 'campus'] as const));
   const shown = filterActivity(items, filter);
   // Entries newer than the previous visit are marked "New"; the visit itself then resets the dashboard badge.
   const seenBefore = userId ? loadSeen(userId) : null;

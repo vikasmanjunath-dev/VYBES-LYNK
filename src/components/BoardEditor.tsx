@@ -5,19 +5,19 @@ import { useAuth } from '../context/AuthContext';
 import { hasBoardErrors, kindMeta, validateBoardForm, type BoardForm } from '../lib/boards';
 import { friendlyMessage } from '../lib/errors';
 import { fromLocalInput } from '../lib/events';
-import { BOARD_GROUPS, BOARD_KINDS, BOARD_LIMITS, type BoardDraft, type BoardKind } from '../lib/types';
+import { BOARD_GROUPS, BOARD_KINDS, BOARD_LIMITS, type BoardDraft, type BoardKind, type BoardPost } from '../lib/types';
 import { Button } from './ui/Button';
 import { SelectField, TextAreaField, TextField } from './ui/Field';
 import { Modal } from './ui/Modal';
 
 /** New board post. Contact happens through Connect, so there is no phone or email field. */
-export function BoardEditor({ open, onClose, onCreate, initialKind = 'lost' }: { open: boolean; onClose: () => void; onCreate: (d: BoardDraft) => Promise<void>; initialKind?: BoardKind }) {
+export function BoardEditor({ open, onClose, onCreate, initialKind = 'lost', copy }: { copy?: BoardPost; open: boolean; onClose: () => void; onCreate: (d: BoardDraft) => Promise<void>; initialKind?: BoardKind }) {
   const { t } = useT();
   const { profile } = useAuth();
   const year = profile?.year ?? 1;
-  const blank: BoardForm = { kind: initialKind, title: '', details: '', place: '', subject: '', when: '', days: String(BOARD_LIMITS.daysDefault) };
+  const blank: BoardForm = { kind: copy?.kind ?? initialKind, title: copy?.title ?? '', details: copy?.details ?? '', place: copy?.place ?? '', subject: copy?.subject ?? '', when: '', days: String(BOARD_LIMITS.daysDefault) };
   // A half-written post survives closing the dialog (this tab only).
-  const [f, setF] = useSessionState<BoardForm>('draft:new:board', blank, isSameShape(blank), (v) => v.title === '' && v.details === '');
+  const [f, setF] = useSessionState<BoardForm>(copy ? 'draft:again:board' : 'draft:new:board', blank, isSameShape(blank), (v) => !!copy || (v.title === '' && v.details === ''));
   const set = (k: keyof BoardForm) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

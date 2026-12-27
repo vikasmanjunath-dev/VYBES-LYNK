@@ -1,10 +1,10 @@
 import type { CampusEvent, TimetableSlot } from './types';
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[;,]/g, (c) => '\\' + c).replace(/\r\n|[\r\n]/g, '\\n'); // a lone CR must not start a new calendar line
+export const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[;,]/g, (c) => '\\' + c).replace(/\r\n|[\r\n]/g, '\\n'); // a lone CR must not start a new calendar line
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 /** RFC 5545 lines are folded at 75 octets of UTF-8, between characters: Kannada, Hindi and emoji are several bytes each. */
-function fold(line: string): string {
+export function fold(line: string): string {
   const bytes = (c: string) => { const n = c.codePointAt(0)!; return n < 0x80 ? 1 : n < 0x800 ? 2 : n < 0x10000 ? 3 : 4; };
   const out: string[] = [];
   let part = '', size = 0;

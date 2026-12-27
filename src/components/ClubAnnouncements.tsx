@@ -1,4 +1,5 @@
 import { clearSent } from '../lib/sessionState';
+import { Linkify } from '../lib/linkify';
 import { deviceLocale } from '../lib/badgeText';
 import { Megaphone, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -42,7 +43,7 @@ export function ClubAnnouncements({ circleId, canPost }: { circleId: string; can
             <li key={a.id} className="flex items-start gap-3 p-3" data-testid="announcement">
               <div className="min-w-0 flex-1">
                 {a.pinned && <p className="mb-0.5 inline-flex items-center gap-1 text-[0.8125rem] font-bold text-accent"><Pin className="h-3.5 w-3.5" aria-hidden /> {t('an.pinned')}</p>}
-                <p className="whitespace-pre-line text-[1rem] leading-relaxed">{a.body}</p>
+                <p className="whitespace-pre-line text-[1rem] leading-relaxed"><Linkify text={a.body} /></p>
                 <p className="mt-1 text-[0.8125rem] text-muted">{a.author_name} · {dayLabel(a.created_at)}</p>
               </div>
               {a.can_delete && (

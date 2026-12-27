@@ -1,4 +1,5 @@
 import { CheckCircle2, QrCode as QrIcon } from 'lucide-react';
+import { ErrorState } from './ui/Feedback';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useT } from '../hooks/useT';
@@ -42,6 +43,7 @@ export function HostCheckIn({ event }: { event: CampusEvent }) {
         </dl>
       )}
       {s && s.capacity != null && <p className="text-[0.8125rem] text-muted">{t('ci.seats').replace('{p}', String(Math.round((s.going / s.capacity) * 100))).replace('{c}', String(s.capacity))}{s.going > 0 && ` · ${t('ci.ofThose').replace('{p}', String(Math.round((s.checked_in / s.going) * 100)))}`}.</p>}
+      {code.error && !code.data && <ErrorState message={code.error} onRetry={code.reload} />}
       {code.data && url && (
         <div className="flex flex-col items-center gap-2">
           <Suspense fallback={<div className="h-[200px] w-[200px]" />}><QrCode value={url} size={200} label={t('ci.qr')} /></Suspense>

@@ -39,6 +39,19 @@ export default function InboxPage() {
   const failed = error ?? events.error ?? ver.error ?? gu.error;
   const retry = () => { if (error) void reload(); events.reload(); ver.reload(); gu.reload(); };
 
+  const [marking, setMarking] = useState(false);
+  const [markFailed, setMarkFailed] = useState<string | null>(null);
+  async function markAll() {
+    setMarking(true); setMarkFailed(null);
+    const done = await Promise.allSettled([
+      ...unreadList.map(([id]) => api.chat.markRead(id)),
+      ...gu.groups.map((g) => api.groupChat.markRead(g.scope, g.scope_id)),
+    ]);
+    const bad = done.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+    if (bad) setMarkFailed(friendlyMessage(bad.reason));
+    await reload(); gu.reload(); setMarking(false);
+  }
+
   const answering = useRef(new Set<string>());   // a second tap (or Accept then Decline) must not answer twice
   async function answer(id: string, accept: boolean) {
     if (answering.current.has(id)) return;
@@ -50,6 +63,8 @@ export default function InboxPage() {
   return (
     <Page title={t('inbox.title')} subtitle={t('inbox.sub')}
       action={perm === 'default' ? <Button size="sm" icon={<Bell className="h-4 w-4" aria-hidden />} onClick={async () => setPerm(await requestNotify())}>{t('inbox.alert')}</Button> : undefined}>
+      {markFailed && <div className="mb-3"><ErrorState message={markFailed} onRetry={() => void markAll()} /></div>}
+      {(unreadList.length > 0 || gu.groups.length > 0) && <div className="mb-2 flex justify-end"><Button size="sm" variant="ghost" className="!min-h-11" loading={marking} onClick={() => void markAll()}>{t('inbox.readAll')}</Button></div>}
       {failed && <div className="mb-3"><ErrorState message={failed} onRetry={retry} /></div>}
       {nothing && failed ? null : nothing && pending ? <Spinner /> : nothing ? (
         <EmptyState icon={<Bell className="h-6 w-6" aria-hidden />} title={t('inbox.clear')}
@@ -74,13 +89,14 @@ export default function InboxPage() {
           {incoming.map((c) => { const p = people[c.requester_id]; return (
             <li key={c.id} className="card flex items-center gap-3 p-4">
               <Avatar name={p?.full_name ?? '?'} id={c.requester_id} url={p?.avatar_url} size="sm" />
-              <p className="min-w-0 flex-1 truncate text-sm"><UserPlus className="mr-1 inline h-4 w-4 text-accent" aria-hidden /><b>{p?.full_name ?? t('inbox.someone')}</b> {t('inbox.wants')}</p>
+              <p className="min-w-0 flex-1 text-sm"><UserPlus className="mr-1 inline h-4 w-4 text-accent" aria-hidden /><Link to={`/u/${c.requester_id}`} className="-my-3 inline-block py-3 font-bold hover:text-accent">{p?.full_name ?? t('inbox.someone')}</Link> {t('inbox.wants')}
+                {p && <span className="block truncate text-[0.8125rem] text-muted">{p.branch} · {t('find.s.year').replace('{n}', String(p.year))}</span>}</p>
               <Button size="sm" variant="primary" aria-label={t('inbox.accept')} icon={<Check className="h-4 w-4" aria-hidden />} onClick={() => void answer(c.id, true)} />
               <Button size="sm" aria-label={t('inbox.decline')} icon={<X className="h-4 w-4" aria-hidden />} onClick={() => void answer(c.id, false)} />
             </li>); })}
           {unreadList.map(([id, n]) => (
             <li key={id}><Link to={`/chat/${id}`} className="card flex items-center gap-3 p-4">
-              <MessageCircle className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+              <Avatar name={people[id]?.full_name ?? '?'} id={id} url={people[id]?.avatar_url} size="sm" />
               <span className="flex-1 truncate text-sm"><b>{people[id]?.full_name ?? t('inbox.someone')}</b> · {count(n)}</span>
             </Link></li>
           ))}

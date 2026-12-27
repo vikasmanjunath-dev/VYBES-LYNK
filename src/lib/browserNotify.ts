@@ -14,3 +14,12 @@ export function deviceNotify(title: string, body?: string): void {
     void navigator.serviceWorker?.getRegistration().then((r) => r?.showNotification(title, options)).catch(() => undefined);
   }
 }
+
+/** A sample alert on request, shown even while the app is in front. */
+export function testNotify(title: string, body: string): void {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const options = { body, tag: 'vl-test', icon: '/pwa-192.png' };
+  try { new Notification(title, options); } catch {
+    void navigator.serviceWorker?.getRegistration().then((r) => r?.showNotification(title, options)).catch(() => undefined);
+  }
+}

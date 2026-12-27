@@ -44,3 +44,21 @@ export function freeWindows(a: TimetableSlot[], b: TimetableSlot[]): FreeWindow[
   }
   return out;
 }
+
+/** The class running now, or the next one starting later today. Nothing once the last class has ended. */
+export function nowOrNext(slots: TimetableSlot[], at: Date = new Date()): { slot: TimetableSlot; now: boolean } | null {
+  const day = (at.getDay() + 6) % 7, min = at.getHours() * 60 + at.getMinutes();
+  const slot = sortSlots(slots).find((s) => s.day === day && s.end > min);
+  return slot ? { slot, now: slot.start <= min } : null;
+}
+
+/** One day's classes added to another: overlapping ones are left out, and the list never passes the limit. */
+export function copyDay(slots: TimetableSlot[], from: number, to: number): TimetableSlot[] {
+  if (from === to) return slots;
+  const out = [...slots];
+  for (const s of slots.filter((x) => x.day === from)) {
+    if (out.length >= MAX_SLOTS) break;
+    if (!out.some((x) => x.day === to && x.start < s.end && s.start < x.end)) out.push({ ...s, day: to });
+  }
+  return sortSlots(out);
+}

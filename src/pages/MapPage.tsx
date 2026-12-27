@@ -60,11 +60,16 @@ export default function MapPage() {
   const everyone = useMemo(() => active.pins ?? [], [active.pins]);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const filteredOthers = useMemo(() => filterPeople(everyone.filter((p) => p.id !== me), { branch, year, vibes }), [everyone, me, branch, year, vibes]);
-  const shownOthers = useVerifiedOnly(filteredOthers, verifiedOnly);
+  const verified = useVerifiedOnly(filteredOthers, verifiedOnly);
+  const [onlyConnected, setOnlyConnected] = useState(false);
+  const shownOthers = useMemo(() => (onlyConnected ? verified.filter((p) => social.connectedIds.has(p.id)) : verified), [verified, onlyConnected, social.connectedIds]);
+  const [nameQuery, setNameQuery] = useState('');
   const visible = useMemo(() => [...everyone.filter((p) => p.id === me), ...shownOthers], [everyone, me, shownOthers]);
   const othersCount = visible.filter((p) => p.id !== me).length;
   const areas = useMemo(() => summariseAreas(visible, CAMPUS.zones, me), [visible, me]);
-  const filtersOn = !!branch || year !== null || vibes.length > 0 || verifiedOnly;
+  const filtersOn = !!branch || year !== null || vibes.length > 0 || verifiedOnly || onlyConnected;
+  const others = [...visible.filter((p) => p.id !== me)].sort((a, b) => Number(social.connectedIds.has(b.id)) - Number(social.connectedIds.has(a.id)));
+  const named = others.length >= 9 && nameQuery.trim() ? others.filter((p) => p.full_name.toLowerCase().includes(nameQuery.trim().toLowerCase())) : others;
 
   // Esc closes the card (the consent dialog handles its own Esc)
   useEffect(() => {
@@ -188,13 +193,14 @@ export default function MapPage() {
                 <option value="">{t('su.year')}</option>{YEARS.map((y) => <option key={y} value={y}>{t('find.s.year').replace('{n}', String(y))}</option>)}
               </PillSelect>
               <ToggleChip selected={verifiedOnly} onClick={() => setVerifiedOnly((x) => !x)}>{t('mp.verified')}</ToggleChip>
+              <ToggleChip selected={onlyConnected} onClick={() => setOnlyConnected((x) => !x)}>{t('mp.onlyConn')}</ToggleChip>
               {VIBES.map((v) => (
                 <ToggleChip key={v} selected={vibes.includes(v)} onClick={() => setVibes((cur) => (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]))}>{v}</ToggleChip>
               ))}
             </>
           )}
           {filtersOn && (
-            <button type="button" onClick={() => { setBranch(''); setYear(null); setVibes([]); setVerifiedOnly(false); }} className="glass hit44 inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-subhead font-semibold text-accent shadow-card">
+            <button type="button" onClick={() => { setBranch(''); setYear(null); setVibes([]); setVerifiedOnly(false); setOnlyConnected(false); }} className="glass hit44 inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-subhead font-semibold text-accent shadow-card">
               <X className="h-4 w-4" aria-hidden /> {t('mp.clear')}
             </button>
           )}
@@ -259,13 +265,14 @@ export default function MapPage() {
       {listOpen && (
         <section data-overlay="" role="region" aria-label={t('mp.people')} className="glass pointer-events-auto absolute inset-x-3 bottom-3 z-30 max-h-[60%] overflow-y-auto rounded-sheet p-3 shadow-sheet md:inset-x-auto md:left-5 md:w-[380px]" data-testid="people-list">
           <div className="mb-1 flex items-center justify-between px-2"><h2 className="text-headline">{t('mp.people')}</h2><button type="button" aria-label={t('mp.closeList')} onClick={() => setListOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(var(--fill)/0.16)] text-muted"><X className="h-4 w-4" aria-hidden /></button></div>
-          {visible.filter((p) => p.id !== me).length === 0 ? <p className="px-2 py-4 text-subhead text-muted">{t('mp.nobody')}</p> : (
+          {others.length >= 9 && <input type="search" maxLength={80} aria-label={t('mp.findName')} placeholder={t('mp.findName')} className="input mb-1 h-11" value={nameQuery} onChange={(e) => setNameQuery(e.target.value)} />}
+          {others.length > 0 && named.length === 0 ? <p className="px-2 py-4 text-subhead text-muted">{t('mp.noName')}</p> : others.length === 0 ? <p className="px-2 py-4 text-subhead text-muted">{t('mp.nobody')}</p> : (
             <ul className="rows">
-              {visible.filter((p) => p.id !== me).map((p) => (
+              {named.map((p) => (
                 <li key={p.id}>
                   <button type="button" onClick={() => { setSelectedId(p.id); setListOpen(false); mapRef.current?.zoomToPerson(p.id); }} className="flex min-h-14 w-full items-center gap-3 px-2 py-2 text-left">
                     <Avatar name={p.full_name} id={p.id} url={p.avatar_url} size="sm" />
-                    <span className="min-w-0"><span className="block truncate text-headline">{p.full_name}</span><span className="block text-footnote text-muted">{p.branch} · {t('find.s.year').replace('{n}', String(p.year))}</span></span>
+                    <span className="min-w-0"><span className="block truncate text-headline">{p.full_name}</span><span className="block text-footnote text-muted">{p.branch} · {t('find.s.year').replace('{n}', String(p.year))}{social.connectedIds.has(p.id) ? ` · ${t('mp.connected')}` : ''}</span></span>
                   </button>
                 </li>
               ))}

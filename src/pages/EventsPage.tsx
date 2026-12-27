@@ -9,7 +9,7 @@ import { EventEditor } from '../components/EventEditor';
 import { GroupsSwitch } from '../components/GroupsSwitch';
 import { Page } from '../components/layout/Page';
 import { Button } from '../components/ui/Button';
-import { inNextWeek } from '../lib/eventWeek';
+import { inNextWeek, isTodayOrLive } from '../lib/eventWeek';
 import { isFull } from '../lib/events';
 import { Segmented, ToggleChip } from '../components/ui/Chip';
 import { CardSkeletons, EmptyState, ErrorState } from '../components/ui/Feedback';
@@ -30,6 +30,7 @@ export default function EventsPage() {
   const [query, setQuery] = useSessionState('filter:events:query', '', isString, (v) => v === '');
   const [category, setCategory] = useSessionState<EventCategory | null>('filter:events:category', null, (v): v is EventCategory | null => isOneOfOrNull<EventCategory>(EVENT_CATEGORIES.map((x) => (typeof x === 'string' ? x : x.id) as EventCategory))(v), (v) => v === null);
   const [week, setWeek] = useSessionState('filter:events:week', false, (v): v is boolean => typeof v === 'boolean', (v) => !v);
+  const [today, setToday] = useSessionState('filter:events:today', false, (v): v is boolean => typeof v === 'boolean', (v) => !v);
   const [space, setSpace] = useSessionState('filter:events:space', false, (v): v is boolean => typeof v === 'boolean', (v) => !v);
   const [limit, setLimit] = useState(PAGE);
   const [creating, setCreating] = useState(false);
@@ -49,7 +50,7 @@ export default function EventsPage() {
   const waiting = list.data === null || (!fresh && failedKey.current === key);
   const moreError = fresh && list.data!.limit !== limit ? list.error : null;   // "Show more" failed: the shorter list stays
   const all = waiting || error ? [] : list.data!.rows;
-  const rows = all.filter((e) => (!week || inNextWeek(e.starts_at, e.ends_at)) && (!space || (!isFull(e) && e.phase !== 'cancelled' && e.phase !== 'ended')));
+  const rows = all.filter((e) => (!week || inNextWeek(e.starts_at, e.ends_at)) && (!today || isTodayOrLive(e)) && (!space || (!isFull(e) && e.phase !== 'cancelled' && e.phase !== 'ended')));
 
   return (
     <Page title={t('grp.events')} subtitle={t('events.sub')}
@@ -69,12 +70,13 @@ export default function EventsPage() {
           <ToggleChip key={c.id} selected={category === c.id} onClick={() => { setCategory(category === c.id ? null : c.id); setLimit(PAGE); }}>{t(`cd.cat.${c.id}`)}</ToggleChip>
         ))}
         <ToggleChip selected={week} onClick={() => setWeek(!week)}>{t('ev.week')}</ToggleChip>
+        <ToggleChip selected={today} onClick={() => setToday(!today)}>{t('ev.today')}</ToggleChip>
         <ToggleChip selected={space} onClick={() => setSpace(!space)}>{t('ct.space')}</ToggleChip>
       </div>
 
-      <ClearFilters active={query !== '' || category !== null || week || space} onClear={() => { setQuery(''); setCategory(null); setWeek(false); setSpace(false); setLimit(PAGE); }} />
+      <ClearFilters active={query !== '' || category !== null || week || today || space} onClear={() => { setQuery(''); setCategory(null); setWeek(false); setToday(false); setSpace(false); setLimit(PAGE); }} />
       <p role="status" className="sr-only" data-testid="result-count">{!waiting && !error ? t(rows.length === 1 ? 'res.count1' : 'res.count').replace('{n}', String(rows.length)) : ''}</p>
-      {(week || space) && all.length > 0 && all.length === list.data!.limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
+      {(week || today || space) && all.length > 0 && all.length === list.data!.limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
       <div className="mt-4" aria-live="polite">
         {error ? <ErrorState message={error} onRetry={list.reload} />
           : waiting ? <CardSkeletons count={3} />
@@ -82,7 +84,7 @@ export default function EventsPage() {
             <EmptyState title={scope === 'upcoming' ? t('ev.none') : t('ev.nothing')}
               action={<Button size="sm" onClick={() => (scope === 'upcoming' ? setCreating(true) : setScope('upcoming'))}>{scope === 'upcoming' ? t('ev.post') : t('ev.browse')}</Button>}>
               {scope === 'going' ? t('ev.hGoing') : scope === 'mine' ? t('ev.hMine')
-                : q || category || week || space ? t('ev.hFilter') : t('ev.hFirst')}
+                : q || category || week || today || space ? t('ev.hFilter') : t('ev.hFirst')}
             </EmptyState>
           ) : (
             <>

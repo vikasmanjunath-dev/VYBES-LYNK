@@ -12,17 +12,20 @@ import { Modal } from './ui/Modal';
 const DAYS = [7, 14, 30] as const;
 
 /** Create a post (no `post`) or edit one: the author can change the details and the number of places only. */
-export function TeamupEditor({ open, onClose, post, onCreate, onSave }: {
+export function TeamupEditor({ open, onClose, post, copy, onCreate, onSave }: {
   open: boolean; onClose: () => void; post?: Teamup;
+  /** A finished post to start a new one from. */
+  copy?: Teamup;
   onCreate?: (d: TeamupDraft) => Promise<void>; onSave?: (p: TeamupPatch) => Promise<void>;
 }) {
   const editing = !!post;
   const { t } = useT();
-  const [kind, setKind] = useState<TeamupKind>(post?.kind ?? 'study');
-  const [title, setTitle] = useSessionState(post ? 'draft:edit:teamup' : 'draft:new:teamup:title', post?.title ?? '', isString, (v) => !!post || v === '');
-  const [subject, setSubject] = useSessionState(post ? 'draft:edit:teamup' : 'draft:new:teamup:subject', post?.subject ?? '', isString, (v) => !!post || v === '');
-  const [details, setDetails] = useSessionState(post ? 'draft:edit:teamup' : 'draft:new:teamup:details', post?.details ?? '', isString, (v) => !!post || v === '');
-  const [slots, setSlots] = useState(post?.slots ?? 2);
+  const base = post ?? copy;
+  const [kind, setKind] = useState<TeamupKind>(base?.kind ?? 'study');
+  const [title, setTitle] = useSessionState(post ? 'draft:edit:teamup' : copy ? 'draft:again:teamup:title' : 'draft:new:teamup:title', base?.title ?? '', isString, (v) => !!base || v === '');
+  const [subject, setSubject] = useSessionState(post ? 'draft:edit:teamup' : copy ? 'draft:again:teamup:subject' : 'draft:new:teamup:subject', base?.subject ?? '', isString, (v) => !!base || v === '');
+  const [details, setDetails] = useSessionState(post ? 'draft:edit:teamup' : copy ? 'draft:again:teamup:details' : 'draft:new:teamup:details', base?.details ?? '', isString, (v) => !!base || v === '');
+  const [slots, setSlots] = useState(base?.slots ?? 2);
   const [days, setDays] = useState<number>(TEAMUP_LIMITS.daysDefault);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

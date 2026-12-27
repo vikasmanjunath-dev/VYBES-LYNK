@@ -1,4 +1,6 @@
 import { venueMapUrl } from '../lib/venueUrl';
+import { VerifyMark } from '../components/VerifyMark';
+import { Linkify } from '../lib/linkify';
 import { CountdownChip } from '../components/CountdownChip';
 import { ArrowLeft, CalendarClock, Flag, MapPin, Pencil, Users } from 'lucide-react';
 import { icsFile, icsName, eventsToIcs } from '../lib/ics';
@@ -19,6 +21,8 @@ import { useToast } from '../context/ToastContext';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 import { api } from '../lib/api';
 import { ShareLink } from '../components/ShareLink';
+import { ClashNote } from '../components/ClashNote';
+import { EventPoster } from '../components/EventPoster';
 import { GroupChat } from '../components/GroupChat';
 import { checkinOpen, GuestCheckIn, HostCheckIn } from '../components/EventCheckIn';
 import { useAsync } from '../hooks/useAsync';
@@ -39,7 +43,7 @@ export default function EventPage() {
   const loaded = ev.data?.id === id;   // false while the data on hand still belongs to another event
   const e = loaded ? ev.data!.event : null;
   const [busy, setBusy] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<'edit' | 'cancel' | 'report' | null>(null);
+  const [dialog, setDialog] = useState<'edit' | 'cancel' | 'report' | 'again' | null>(null);
   const [text, setText] = useState('');
   const waitPos = useAsync(() => (e?.my_rsvp === 'waitlist' ? api.events.waitlistPosition(id) : Promise.resolve(null)), [id, e?.my_rsvp, e?.going_count]);
   const myClubs = useAsync(async () => {
@@ -49,7 +53,7 @@ export default function EventPage() {
     return official.filter((o) => ids.has(o.id));
   }, [e?.id, e?.is_mine]);
   const club = useAsync(() => (e ? api.events.clubsOf([e.id]).then((m) => m[e.id] ?? null) : Promise.resolve(null)), [e?.id]);
-  const openDialog = (d: 'edit' | 'cancel' | 'report') => { setText(''); setDialog(d); };
+  const openDialog = (d: 'edit' | 'cancel' | 'report' | 'again') => { setText(''); setDialog(d); };
 
   async function run(key: string, fn: () => Promise<void>, ok?: string) {
     setBusy(key);
@@ -88,7 +92,8 @@ export default function EventPage() {
       <section className="card space-y-4 p-4" aria-label={t('ep.about')}>
         {e.phase === 'cancelled' && <p role="status" className="rounded-xl bg-danger/[0.08] p-3 text-[0.9375rem] font-semibold text-danger">{t('ep.cancelledS')}</p>}
         {club.data && <Link to={`/circles/${club.data.id}`} data-testid="event-club"><Chip tone="accent">{t('cd.official')} · {club.data.name}</Chip></Link>}
-        {e.description ? <p className="whitespace-pre-line text-[1rem] leading-relaxed">{e.description}</p> : <p className="text-muted">{t('tp.noDetails')}</p>}
+        {(e.phase === 'upcoming' || e.phase === 'live') && <ClashNote event={e} />}
+        {e.description ? <p className="whitespace-pre-line text-[1rem] leading-relaxed"><Linkify text={e.description} /></p> : <p className="text-muted">{t('tp.noDetails')}</p>}
         <ul className="space-y-1.5 text-[0.9375rem] text-muted">
           <li className="inline-flex items-center gap-2"><CalendarClock className="h-4 w-4" aria-hidden /> <span data-testid="when">{whenText(e, ...dateLocale(lang))}</span>{e.phase === 'upcoming' && <CountdownChip at={e.starts_at} />}{e.phase === 'live' && <Chip tone="accent">{t('bg.live')}</Chip>}</li>
           {e.venue && <li className="flex items-center gap-2"><MapPin className="h-4 w-4" aria-hidden /> {e.venue}{venueMapUrl(e.venue) && <a href={venueMapUrl(e.venue)!} target="_blank" rel="noopener noreferrer" className="hit44 inline-flex items-center font-bold text-accent hover:underline">{t('ev.map')}</a>}</li>}
@@ -98,12 +103,13 @@ export default function EventPage() {
         {!e.is_mine && (
           <Link to={`/u/${e.host_id}`} className="flex items-center gap-3 rounded-xl bg-[rgb(var(--fill)/0.08)] p-3">
             <Avatar name={e.host_name} id={e.host_id} url={e.host_avatar} size="md" />
-            <span className="min-w-0"><span className="block truncate font-semibold">{e.host_name}</span><span className="block text-[0.875rem] text-muted">{t('st.host')}</span></span>
+            <span className="min-w-0"><span className="flex items-center gap-1"><span className="truncate font-semibold">{e.host_name}</span><VerifyMark id={e.host_id} /></span><span className="block text-[0.875rem] text-muted">{t('st.host')}</span></span>
           </Link>
         )}
 
         <div className="flex flex-wrap items-center gap-2" data-testid="event-actions">
-          <ShareLink title={e.title} />
+          <ShareLink title={e.title} qr />
+          {e.is_mine && e.phase !== 'cancelled' && <EventPoster id={e.id} title={e.title} venue={e.venue} when={whenText(e, ...dateLocale(lang))} />}
           {state === 'open' && (
             <>
               {e.my_rsvp === 'going'
@@ -126,6 +132,7 @@ export default function EventPage() {
               {e.phase !== 'ended' && e.phase !== 'cancelled' && <Button variant="danger" onClick={() => openDialog('cancel')}>{t('ep.cancelBtn')}</Button>}
               {e.phase === 'cancelled' && <Button loading={busy === 'c'} onClick={() => run('c', () => api.events.cancel(e.id, false), t('ep.backOn'))}>{t('ep.bring')}</Button>}
               {e.phase === 'ended' && <p className="text-[0.9375rem] text-muted">{t('ep.expiredS')}</p>}
+              {(e.phase === 'ended' || e.phase === 'cancelled') && <Button variant="secondary" onClick={() => openDialog('again')}>{t('again.btn')}</Button>}
             </>
           )}
         </div>
@@ -151,6 +158,9 @@ export default function EventPage() {
 
       {dialog === 'edit' && (
         <EventEditor open event={e} onClose={() => setDialog(null)} onSave={async (p) => { await api.events.update(e.id, p); toast({ title: t('ep.updated'), tone: 'success' }); ev.reload(); }} />
+      )}
+      {dialog === 'again' && (
+        <EventEditor open copy={e} onClose={() => setDialog(null)} onCreate={async (d) => { const next = await api.events.create(d); toast({ title: t('ts.ev'), body: t('ts.evB'), tone: 'success' }); nav(`/events/${next}`); }} />
       )}
       <Modal open={dialog === 'cancel'} onClose={() => setDialog(null)} title={t('ep.cancelQ')}>
         <p className="text-sm text-muted">{t('ep.cancelH')}</p>

@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useToast } from '../context/ToastContext';
 import { useT } from '../hooks/useT';
 import { api } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+import { eraseTools } from '../lib/tools/store';
 import { clearDeviceTraces } from '../lib/deviceData';
 import { friendlyMessage } from '../lib/errors';
 import { Button } from './ui/Button';
@@ -31,13 +33,14 @@ export function ExportData() {
 export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
   const { t } = useT();
   const { toast } = useToast();
+  const { userId } = useAuth();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   async function go() {
     setBusy(true);
     // a deleted account leaves nothing behind on this device: drafts, filters, recent searches
-    try { await api.auth.deleteAccount(); clearDeviceTraces(); onDeleted(); }
+    try { await api.auth.deleteAccount(); clearDeviceTraces(); if (userId) eraseTools(userId); onDeleted(); }
     catch (e) { toast({ title: friendlyMessage(e), tone: 'error' }); setBusy(false); }
   }
   return (

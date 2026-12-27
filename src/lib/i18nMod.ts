@@ -218,6 +218,15 @@ export const MOD = {
   mcLateN: ['{n} stalking reports over 24 h: act now', 'पीछा करने की {n} रिपोर्ट 24 घंटे से पुरानी: अभी कार्रवाई करें', 'ಹಿಂಬಾಲಿಸುವಿಕೆಯ {n} ವರದಿಗಳು 24 ಗಂಟೆ ಮೀರಿವೆ: ಈಗಲೇ ಕ್ರಮ ಕೈಗೊಳ್ಳಿ'],
   mcUnchecked1: ['{n} queue could not be checked', '{n} कतार जाँची नहीं जा सकी', '{n} ಸರತಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ'],
   mcUncheckedN: ['{n} queues could not be checked', '{n} कतारें जाँची नहीं जा सकीं', '{n} ಸರತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ'],
+  findQ: ['Search reports by name or words', 'नाम या शब्दों से रिपोर्ट खोजें', 'ಹೆಸರು ಅಥವಾ ಪದಗಳಿಂದ ವರದಿ ಹುಡುಕಿ'],
+  shownN: ['Showing {n} of {t}', '{t} में से {n} दिख रही हैं', '{t} ರಲ್ಲಿ {n} ತೋರಿಸಲಾಗುತ್ತಿದೆ'],
+  byCategory: ['Category', 'श्रेणी', 'ವರ್ಗ'],
+  template: ['Standard text', 'तैयार पाठ', 'ಸಿದ್ಧ ಪಠ್ಯ'],
+  tplNone: ['Choose to fill the box', 'बॉक्स भरने के लिए चुनें', 'ಪೆಟ್ಟಿಗೆ ತುಂಬಲು ಆಯ್ಕೆಮಾಡಿ'],
+  tplWarnRespect: ['Please keep messages respectful. Further reports may lead to suspension.', 'कृपया संदेश सम्मानजनक रखें। और रिपोर्ट आने पर निलंबन हो सकता है।', 'ದಯವಿಟ್ಟು ಸಂದೇಶಗಳನ್ನು ಗೌರವಯುತವಾಗಿಡಿ. ಇನ್ನಷ್ಟು ವರದಿಗಳು ಬಂದರೆ ಅಮಾನತು ಆಗಬಹುದು.'],
+  tplWarnContact: ['Do not keep contacting someone who has not replied or asked you to stop.', 'जिसने जवाब न दिया हो या रोकने को कहा हो, उससे बार-बार संपर्क न करें।', 'ಉತ್ತರಿಸದ ಅಥವಾ ನಿಲ್ಲಿಸಲು ಹೇಳಿದವರನ್ನು ಮತ್ತೆ ಮತ್ತೆ ಸಂಪರ್ಕಿಸಬೇಡಿ.'],
+  tplNoteNone: ['Checked: no rule broken.', 'जाँचा: कोई नियम नहीं टूटा।', 'ಪರಿಶೀಲಿಸಲಾಗಿದೆ: ಯಾವ ನಿಯಮವೂ ಮುರಿದಿಲ್ಲ.'],
+  tplNoteRule: ['Checked: breaks the community rules.', 'जाँचा: सामुदायिक नियमों का उल्लंघन।', 'ಪರಿಶೀಲಿಸಲಾಗಿದೆ: ಸಮುದಾಯ ನಿಯಮಗಳ ಉಲ್ಲಂಘನೆ.'],
 } as const satisfies Record<string, readonly [string, string, string]>;
 export type ModKey = keyof typeof MOD;
 export type ModT = (k: ModKey, vars?: Record<string, string | number>) => string;

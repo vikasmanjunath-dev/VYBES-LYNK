@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useT } from '../hooks/useT';
 import { useToast } from '../context/ToastContext';
 import { clearDeviceTraces, countDeviceTraces } from '../lib/deviceData';
@@ -14,6 +15,7 @@ export function DeviceDataSection() {
       <div className="min-w-0">
         <p className="text-[1.0625rem] font-semibold">{t('device.title')}</p>
         <p className="text-[0.8125rem] text-muted" data-testid="device-count">{count === 0 ? t('device.none') : t(count === 1 ? 'device.one' : 'device.many').replace('{n}', String(count))} {t('device.kept')}</p>
+        <Link to="/tools/data" className="inline-flex min-h-11 items-center text-[0.8125rem] font-semibold text-accent">{t('device.tools')}</Link>
       </div>
       <Button variant="ghost" disabled={count === 0} onClick={() => { const n = clearDeviceTraces(); setCount(countDeviceTraces()); toast({ title: t('device.done').replace('{n}', String(n)), tone: 'success' }); }}>{t('device.clear')}</Button>
     </div>

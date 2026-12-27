@@ -1,10 +1,13 @@
 import { isToday } from '../lib/dayLabel';
+import { Linkify } from '../lib/linkify';
 import { ArrowBigUp, Flag, ImagePlus, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useT } from '../hooks/useT';
 import { expiresToday, postFacts } from '../lib/boards';
 import { enter, m } from '../lib/motion';
 import type { BoardPost } from '../lib/types';
+import { ShareLink } from './ShareLink';
+import { appOrigin } from '../lib/native';
 import { MenuItem, MoreMenu } from './SafetyActions';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
@@ -12,7 +15,8 @@ import { Chip } from './ui/Chip';
 import { BoardPhoto, PhotoSender } from './ChatPhoto';
 
 /** A board post. Others contact the author through their profile (Connect); the author can close or reopen their own post. */
-export function BoardCard({ post, index = 0, busy, onClose, onReport, photo, votes, onVote, onPhoto, onRemovePhoto }: {
+export function BoardCard({ post, index = 0, busy, onClose, onReport, photo, votes, onVote, onPhoto, onRemovePhoto, onAgain }: {
+  onAgain?: () => void;
   post: BoardPost; index?: number; busy?: boolean; onClose?: (closed: boolean) => void; onReport?: () => void;
   /** Storage path of the lost / found photo, when there is one. */
   photo?: string;
@@ -43,7 +47,7 @@ export function BoardCard({ post, index = 0, busy, onClose, onReport, photo, vot
       </div>
       {facts.length > 0 && <p className="text-[0.875rem] text-muted" data-testid="board-facts">{facts.join(' · ')}</p>}
       {photo && <BoardPhoto path={photo} alt={t('bd.photoAlt').replace('{t}', post.title)} />}
-      {post.details && <p className="whitespace-pre-line text-[0.9375rem] leading-relaxed">{post.details}</p>}
+      {post.details && <p className="whitespace-pre-line text-[0.9375rem] leading-relaxed"><Linkify text={post.details} /></p>}
       {post.kind === 'notes' && votes && (
         post.is_mine || post.status !== 'open' || !onVote
           ? <p className="text-[0.875rem] font-semibold text-muted" data-testid="board-votes">{votes.votes} {votes.votes === 1 ? t('bd.vote1') : t('bd.voteN')}</p>
@@ -67,6 +71,8 @@ export function BoardCard({ post, index = 0, busy, onClose, onReport, photo, vot
             <span className="min-w-0 truncate">{post.author_name}<span className="font-normal text-muted"> · {post.author_branch}, {t('find.s.year').replace('{n}', String(post.author_year)).toLowerCase()}</span></span>
           </Link>
         )}
+        {post.is_mine && post.status === 'expired' && onAgain && <Button size="sm" variant="secondary" onClick={onAgain}>{t('again.btn')}</Button>}
+        <ShareLink title={post.title} url={`${appOrigin()}/boards?q=${encodeURIComponent(post.title)}`} />
         {post.is_mine && onClose && (post.status === 'expired' ? null : (
           <Button size="sm" variant="secondary" loading={busy} onClick={() => onClose(live)}>{live ? t('bd.close') : t('bd.reopen')}</Button>
         ))}

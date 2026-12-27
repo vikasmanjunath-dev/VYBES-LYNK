@@ -8,7 +8,7 @@ import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
 import { icsFile, icsName, TIMETABLE_WEEKS, timetableToIcs } from '../lib/ics';
 import { friendlyMessage } from '../lib/errors';
-import { dayName, DAYS, fmtRange, fromInput, MAX_SLOTS, sortSlots, validSlot } from '../lib/timetable';
+import { copyDay, dayName, DAYS, fmtRange, fromInput, MAX_SLOTS, sortSlots, validSlot } from '../lib/timetable';
 import type { FreeWindow, TimetableSlot } from '../lib/types';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
@@ -21,7 +21,7 @@ const same = (a: TimetableSlot[], b: TimetableSlot[]) => JSON.stringify(sortSlot
 
 interface Person { id: string; full_name: string; avatar_url: string | null }
 
-function Overlap({ connections }: { connections: Person[] }) {
+function Overlap({ connections, withId }: { connections: Person[]; withId?: string | null }) {
   const { t: tr } = useT();
   const { toast } = useToast();
   const [who, setWho] = useState<string | null>(null);
@@ -39,6 +39,12 @@ function Overlap({ connections }: { connections: Person[] }) {
       setWho(null); toast({ title: (e as { code?: string })?.code === 'unavailable' ? tr('tt.noShare').replace('{name}', c.full_name) : friendlyMessage(e), tone: 'error' });
     } finally { if (mine === asked.current) setBusy(null); }
   }
+  const asked0 = useRef(false);
+  const linked = connections.find((c) => c.id === withId);   // came from that person's profile
+  useEffect(() => {
+    if (!linked || asked0.current) return;
+    asked0.current = true; void find(linked);
+  });
   const person = connections.find((c) => c.id === who);
   return (
     <div className="space-y-2">
@@ -69,7 +75,7 @@ function Overlap({ connections }: { connections: Person[] }) {
   );
 }
 
-export function TimetablePanel() {
+export function TimetablePanel({ withId }: { withId?: string | null } = {}) {
   const download = useDownload();
   const { toast } = useToast();
   const { t: tr } = useT();
@@ -79,6 +85,7 @@ export function TimetablePanel() {
   const [slots, setSlots] = useState<TimetableSlot[]>([]);
   const [share, setShare] = useState(false);
   const [day, setDay] = useState('0'); const [from, setFrom] = useState('09:00'); const [to, setTo] = useState('10:00');
+  const [copyFrom, setCopyFrom] = useState('0'); const [copyTo, setCopyTo] = useState('1');
   const [saving, setSaving] = useState(false); const [sharing, setSharing] = useState(false);
   useEffect(() => { if (tt.data) { setSlots(sortSlots(tt.data.slots)); setShare(tt.data.share); } }, [tt.data]);
 
@@ -131,6 +138,13 @@ export function TimetablePanel() {
           <Button size="sm" variant="secondary" disabled={!draftOk || slots.length >= MAX_SLOTS} icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setSlots(sortSlots([...slots, draft]))}>{tr('tt.add')}</Button>
         </div>
         <p className="text-[0.75rem] text-muted">{tr('tt.range')}</p>
+        {slots.length > 0 && (
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="w-28"><SelectField label={tr('tt.copyFrom')} value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>{DAYS.map((d, i) => <option key={d} value={i}>{dayName(i)}</option>)}</SelectField></div>
+            <div className="w-28"><SelectField label={tr('tt.copyTo')} value={copyTo} onChange={(e) => setCopyTo(e.target.value)}>{DAYS.map((d, i) => <option key={d} value={i}>{dayName(i)}</option>)}</SelectField></div>
+            <Button size="sm" variant="secondary" disabled={same(copyDay(slots, Number(copyFrom), Number(copyTo)), slots)} onClick={() => setSlots(copyDay(slots, Number(copyFrom), Number(copyTo)))}>{tr('tt.copyDay')}</Button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {slots.length > 0 && <Button variant="ghost" icon={<CalendarPlus className="h-4 w-4" aria-hidden />} onClick={() => void download(icsName('timetable'), icsFile(timetableToIcs(slots, tr('tt.class'))))}>{tr('tt.ics')}</Button>}
           <Button loading={saving} disabled={!dirty} onClick={() => void save()}>{tr('tt.save')}</Button>
@@ -138,7 +152,7 @@ export function TimetablePanel() {
         {slots.length > 0 && <p className="text-right text-[0.75rem] text-muted">{tr('tt.icsHint').replace('{n}', String(TIMETABLE_WEEKS))}</p>}
       </div>
 
-      <div className="card p-4"><Overlap connections={accepted} /></div>
+      <div className="card p-4"><Overlap connections={accepted} withId={withId} /></div>
     </section>
   );
 }

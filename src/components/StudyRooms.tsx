@@ -135,6 +135,9 @@ export function StudyRooms() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [joining, setJoining] = useState<string | null>(null);
   const rooms = list.data ?? [];
+  const [find, setFind] = useState('');
+  const q = rooms.length >= 6 ? find.trim().toLowerCase() : '';
+  const shown = q ? rooms.filter((r) => `${r.name} ${r.subject}`.toLowerCase().includes(q)) : rooms;
   const error = list.data === null ? list.error : null;   // a failed refresh keeps the rooms (and an open room) on screen
   const open = rooms.find((r) => r.id === openId) ?? null;
 
@@ -151,12 +154,14 @@ export function StudyRooms() {
         <p className="text-sm text-muted">{tr('st.intro')}</p>
         <Button size="sm" icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setCreating(true)}>{tr('st.start')}</Button>
       </div>
+      {rooms.length >= 6 && <input type="search" maxLength={80} className="input h-11 w-full" aria-label={tr('st.findRoom')} placeholder={tr('st.findRoom')} value={find} onChange={(e) => setFind(e.target.value)} />}
+      {rooms.length > 0 && shown.length === 0 && <p className="px-1 text-sm text-muted">{tr('st.noRoom')}</p>}
       {error ? <ErrorState message={error} onRetry={list.reload} />
         : list.loading && list.data === null ? <CardSkeletons count={2} />
         : rooms.length === 0 ? <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title={tr('st.none')} action={<Button size="sm" onClick={() => setCreating(true)}>{tr('st.start')}</Button>}>{tr('st.noneH')}</EmptyState>
         : (
           <ul className="space-y-3" data-testid="room-list">
-            {rooms.map((r) => {
+            {shown.map((r) => {
               const t = timerAt(r.started_at, r.focus_min, r.break_min);
               return (
                 <li key={r.id} className="card flex items-center gap-3 p-4" data-testid="room-card">

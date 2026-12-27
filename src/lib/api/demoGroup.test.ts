@@ -76,3 +76,34 @@ describe('demo group notification switch', () => {
     expect((await mine())?.notify).toBe(true);
   });
 });
+
+describe('demo group chat permissions match group_delete and group_report', () => {
+  const C = 'vihaan.menon3@college.edu';
+  async function withMessage() {
+    const c1 = await circleOfAandB();
+    await as(B);
+    await api.groupChat.send('circle', c1, 'from B');
+    await as(A);
+    await api.groupChat.send('circle', c1, 'from A');
+    const [fromB, fromA] = await api.groupChat.list('circle', c1);
+    return { c1, fromB: fromB!.id, fromA: fromA!.id };
+  }
+  it('only the sender or a group manager may delete, and the button says so', async () => {
+    const { c1, fromA } = await withMessage();
+    await as(B);
+    expect((await api.groupChat.list('circle', c1)).map((r) => r.can_delete)).toEqual([true, false]);
+    await expect(api.groupChat.remove(fromA)).rejects.toMatchObject({ code: 'forbidden' });
+    await as(C);
+    await expect(api.groupChat.remove(fromA)).rejects.toMatchObject({ code: 'forbidden' });
+    await as(A);   // the owner may delete anyone's
+    expect((await api.groupChat.list('circle', c1)).map((r) => r.can_delete)).toEqual([true, true]);
+  });
+  it('an outsider or a deleted message cannot be reported', async () => {
+    const { fromB } = await withMessage();
+    await as(C);
+    await expect(api.groupChat.report(fromB, 'rude words')).rejects.toMatchObject({ code: 'unavailable' });
+    await as(A);
+    await api.groupChat.remove(fromB);
+    await expect(api.groupChat.report(fromB, 'rude words')).rejects.toMatchObject({ code: 'unavailable' });
+  });
+});

@@ -50,3 +50,9 @@ export const statusBadge = (t: Pick<Teamup, 'status' | 'is_mine' | 'my_response'
   if (t.status === 'filled') return 'Team full';
   return null;
 };
+
+/** Soonest to close first; posts without a readable end time go last. */
+export function byEndingSoon<T extends { expires_at: string }>(posts: T[]): T[] {
+  const at = (p: T) => { const n = Date.parse(p.expires_at); return Number.isNaN(n) ? Infinity : n; };
+  return [...posts].sort((a, b) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : 0));
+}

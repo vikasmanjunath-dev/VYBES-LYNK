@@ -15,6 +15,7 @@ import { useToast } from '../context/ToastContext';
 import { useDebounced } from '../hooks/useAsync';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 import { api } from '../lib/api';
+import { byEndingSoon, placesLeft } from '../lib/teamups';
 import { TEAMUP_KINDS, type TeamupKind } from '../lib/types';
 
 const PAGE = 20;
@@ -26,6 +27,8 @@ export default function TeamupsPage() {
   const [tab, setTab] = useSessionState<'discover' | 'mine'>('filter:teamups:tab', 'discover', isOneOf<'discover' | 'mine'>(['discover', 'mine'] as const));
   const [query, setQuery] = useSessionState('filter:teamups:query', '', isString, (v) => v === '');
   const [kind, setKind] = useSessionState<TeamupKind | null>('filter:teamups:kind', null, (v): v is TeamupKind | null => isOneOfOrNull<TeamupKind>(TEAMUP_KINDS.map((x) => (typeof x === 'string' ? x : x.id) as TeamupKind))(v), (v) => v === null);
+  const [open, setOpen] = useState(false);
+  const [soon, setSoon] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const [creating, setCreating] = useState(false);
   const q = useDebounced(query, 300);
@@ -43,7 +46,9 @@ export default function TeamupsPage() {
   const error = fresh ? null : list.error;
   const waiting = list.data === null || (!fresh && failedKey.current === key);
   const moreError = fresh && list.data!.limit !== limit ? list.error : null;   // "Show more" failed: the shorter list stays
-  const rows = list.data?.rows ?? [];
+  const all = list.data?.rows ?? [];
+  const kept = open ? all.filter((p) => placesLeft(p) > 0) : all;
+  const rows = soon ? byEndingSoon(kept) : kept;
 
   return (
     <Page title={t('ct.tTitle')} subtitle={t('ct.tSub')}
@@ -63,7 +68,12 @@ export default function TeamupsPage() {
         ))}
       </div>
 
-      <ClearFilters active={query !== '' || kind !== null} onClear={() => { setQuery(''); setKind(null); setLimit(PAGE); }} />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <ToggleChip selected={open} onClick={() => setOpen((v) => !v)}>{t('tu.hasPlace')}</ToggleChip>
+        <ToggleChip selected={soon} onClick={() => setSoon((v) => !v)}>{t('tu.soon')}</ToggleChip>
+      </div>
+      <ClearFilters active={query !== '' || kind !== null || open} onClear={() => { setQuery(''); setKind(null); setOpen(false); setLimit(PAGE); }} />
+      {open && !waiting && !error && all.length > 0 && all.length === list.data!.limit && <p className="mt-2 px-1 text-[0.8125rem] text-muted" data-testid="partial-note">{t('flt.partial').replace('{n}', String(all.length))}</p>}
       <div className="mt-4" aria-live="polite">
         {error ? <ErrorState message={error} onRetry={list.reload} />
           : waiting ? <CardSkeletons count={3} />
@@ -78,7 +88,7 @@ export default function TeamupsPage() {
                 {rows.map((p, i) => <li key={p.id}><TeamupCard post={p} index={i} /></li>)}
               </ul>
               {moreError && <div className="mt-4"><ErrorState message={moreError} onRetry={list.reload} /></div>}
-              {!moreError && rows.length === list.data!.limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
+              {!moreError && all.length === list.data!.limit && <div className="mt-4 flex justify-center"><Button loading={list.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('ev.more')}</Button></div>}
             </>
           )}
       </div>

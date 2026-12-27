@@ -1,5 +1,5 @@
 import { deviceLocale } from '../lib/badgeText';
-import { CalendarDays, Handshake, Users } from 'lucide-react';
+import { CalendarDays, ClipboardList, Handshake, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Page } from '../components/layout/Page';
@@ -9,12 +9,14 @@ import { TextField } from '../components/ui/Field';
 import { useT } from '../hooks/useT';
 import { useDebounced } from '../hooks/useAsync';
 import { api } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+import { addRecent, loadRecent, saveRecent } from '../lib/recent';
 import { friendlyMessage } from '../lib/errors';
-import type { CampusEvent, Circle, Profile, Teamup } from '../lib/types';
+import type { BoardPost, CampusEvent, Circle, Profile, Teamup } from '../lib/types';
 
 export const SEARCH_MIN = 2;
 const PER = 5;
-interface Results { people: Profile[]; circles: Circle[]; events: CampusEvent[]; teamups: Teamup[]; error: string | null }
+interface Results { people: Profile[]; circles: Circle[]; events: CampusEvent[]; teamups: Teamup[]; boards: BoardPost[]; error: string | null }
 
 /** One box over people, circles, events and teamups. Each area is its own request; one failing does not hide the rest. */
 export default function SearchPage() {
@@ -25,6 +27,14 @@ export default function SearchPage() {
   const ready = term.length >= SEARCH_MIN;
   const [attempt, setAttempt] = useState(0);
   const go = useNavigate();
+  const uid = useAuth().userId ?? '';
+  const mine = `search:${uid}`;   // its own list, under the same clearable prefix as Find's
+  const [recent, setRecent] = useState<string[]>(() => loadRecent(mine));
+  const settled = useDebounced(q.trim(), 1500);
+  useEffect(() => {
+    if (!uid || settled.length < SEARCH_MIN) return;
+    setRecent((cur) => { const next = addRecent(cur, settled); if (next !== cur) saveRecent(mine, next); return next; });
+  }, [settled, uid, mine]);
   const { t: tr } = useT();
   const n = (k: 'find.s.min' | 'find.s.members' | 'find.s.year', v: number) => tr(k).replace('{n}', String(v));
   // Enter opens the first result, but only once the results belong to what is typed.
@@ -40,21 +50,30 @@ export default function SearchPage() {
     const page = { limit: PER, offset: 0 };
     void Promise.allSettled([
       api.profiles.search({ query: term }, page), api.circles.list({ query: term }, page), api.events.list({ query: term }, page), api.teamups.list({ query: term }, page),
-    ]).then(([p, c, e, t]) => {
-      const bad = [p, c, e, t].find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      api.boards.list({ query: term, kind: null, scope: 'all' }, page),
+    ]).then(([p, c, e, t, b]) => {
+      const bad = [p, c, e, t, b].find((r): r is PromiseRejectedResult => r.status === 'rejected');
       if (live) setRes({
         error: bad ? friendlyMessage(bad.reason) : null,
         people: p.status === 'fulfilled' ? p.value : [], circles: c.status === 'fulfilled' ? c.value.slice(0, PER) : [],
         events: e.status === 'fulfilled' ? e.value.slice(0, PER) : [], teamups: t.status === 'fulfilled' ? t.value.slice(0, PER) : [],
+        boards: b.status === 'fulfilled' ? b.value.slice(0, PER) : [],
       });
     });
     return () => { live = false; };
   }, [term, ready, attempt]);
 
-  const total = res ? res.people.length + res.circles.length + res.events.length + res.teamups.length : 0;
+  const total = res ? res.people.length + res.circles.length + res.events.length + res.teamups.length + res.boards.length : 0;
   return (
     <Page title={tr('find.s.title')} subtitle={tr('find.s.sub')}>
       <TextField label={tr('find.s.label')} type="search" maxLength={80} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); openFirst(); } }} placeholder={tr('find.s.ph')} autoFocus />
+      {recent.length > 0 && q.trim() === '' && (
+        <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={tr('fi.recents')} data-testid="recent-searches">
+          <span className="text-[0.8125rem] font-semibold text-muted">{tr('fi.recent')}</span>
+          {recent.map((r) => <button key={r} type="button" onClick={() => setQ(r)} className="hit44 rounded-full bg-[rgb(var(--fill)/0.12)] px-3 text-[0.875rem] font-medium">{r}</button>)}
+          <button type="button" onClick={() => { setRecent([]); saveRecent(mine, []); }} className="hit44 px-2 text-[0.8125rem] font-semibold text-accent">{tr('fi.clear')}</button>
+        </div>
+      )}
       <div className="mt-4" aria-live="polite">
         {!ready ? <p className="text-[0.9375rem] text-muted">{n('find.s.min', SEARCH_MIN)}</p> :
           res === null ? <Spinner label={tr('find.s.loading')} /> :
@@ -73,6 +92,9 @@ export default function SearchPage() {
               </Group>
               <Group title={tr('find.s.teamups')} icon={<Handshake className="h-4 w-4" aria-hidden />} show={res.teamups.length > 0}>
                 {res.teamups.map((t) => <Row key={t.id} to={`/teamups/${t.id}`} title={t.title} meta={t.subject || t.details.slice(0, 50)} />)}
+              </Group>
+              <Group title={tr('find.s.boards')} icon={<ClipboardList className="h-4 w-4" aria-hidden />} show={res.boards.length > 0}>
+                {res.boards.map((b) => <Row key={b.id} to={`/boards?q=${encodeURIComponent(b.title)}`} title={b.title} meta={tr(`bd.k.${b.kind}`)} />)}
               </Group>
               {res.error && <ErrorState message={res.error} onRetry={() => { setRes(null); setAttempt((a) => a + 1); }} />}
             </div>

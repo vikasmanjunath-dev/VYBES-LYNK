@@ -128,9 +128,9 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
     return e;
   };
   /** Same checks as the SQL: start window, length, text sizes, capacity. */
-  function validTimes(starts: string, ends: string | null) {
+  function validTimes(starts: string, ends: string | null, kept?: string) {
     const s = new Date(starts).getTime();
-    if (Number.isNaN(s) || s < Date.now() - HOUR || s > Date.now() + EVENT_LIMITS.maxDaysAhead * DAY) return false;
+    if (Number.isNaN(s) || (s < Date.now() - HOUR && Math.floor(s / 60_000) !== Math.floor(Date.parse(kept ?? '') / 60_000)) || s > Date.now() + EVENT_LIMITS.maxDaysAhead * DAY) return false;
     if (ends == null) return true;
     const e = new Date(ends).getTime();
     return !Number.isNaN(e) && e > s && e <= s + EVENT_LIMITS.maxHours * HOUR;
@@ -184,7 +184,7 @@ export function createEventsApi<Db extends CircleStore & EventStore>(env: EventE
         if (e.status === 'cancelled' || endOf(e) < Date.now()) throw new ApiError('unavailable');
         const venue = cleanName(p.venue).slice(0, 160);
         const description = tidyMultiline(p.description).slice(0, 600);
-        if (venue.length > 80 || description.length > 400 || !validTimes(p.starts_at, p.ends_at) || !validCapacity(p.capacity, goingCount(db, id))) throw new ApiError('invalid_event');
+        if (venue.length > 80 || description.length > 400 || !validTimes(p.starts_at, p.ends_at, e.starts_at) || !validCapacity(p.capacity, goingCount(db, id))) throw new ApiError('invalid_event');
         throttle(db, me, 'event_act', EVENT_RULES.actionsPerHour);
         Object.assign(e, {
           description, venue, starts_at: new Date(p.starts_at).toISOString(), ends_at: p.ends_at ? new Date(p.ends_at).toISOString() : null,

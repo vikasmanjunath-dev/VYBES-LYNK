@@ -56,3 +56,7 @@
 | 50 | `20261226000000_campus_isolation.sql` | P1 privacy (D-109): two listings ignored the campus boundary that private.is_blocked_pair() enforces everywhere else. | - | 2 | yes |
 | 51 | `20261227000000_campus_time.sql` | Moderator "per day" figures follow the campus clock. The database runs on UTC, so activity between | - | 0 | yes |
 | 52 | `20261228000000_review_fixes_2.sql` | Review fixes, second round: expired live timer stays expired, a moderator's own report does not unlock a confession author, | - | 6 | yes |
+| 53 | `20261229000000_admin_history_order.sql` | Moderator history tabs: newest decision first, so past the row cap it is the oldest history that drops off. | - | 2 | yes |
+| 54 | `20261229000100_running_event_edit.sql` | A host can change the venue or details of an event that started over an hour ago without moving its start. Idempotent. | - | 1 | yes |
+| 55 | `20261229000200_past_meet_edit.sql` | Once a meet-up had passed, no other circle detail could be saved without clearing it. Idempotent. | - | 1 | yes |
+| 56 | `20261229000300_report_decided_once.sql` | A second moderator with a stale list could dismiss a report that had already led to a ban. Idempotent. | - | 1 | yes |

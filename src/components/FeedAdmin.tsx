@@ -7,6 +7,7 @@ import { useModT } from '../hooks/useModT';
 import { api } from '../lib/api';
 import { friendlyMessage } from '../lib/errors';
 import { Button } from './ui/Button';
+import { ErrorState, Spinner } from './ui/Feedback';
 import { TextAreaField } from './ui/Field';
 import { Modal } from './ui/Modal';
 
@@ -25,9 +26,9 @@ export function PendingConfessions() {
   const list = q.data ?? [];
   return (
     <section aria-label={m('confSection')} className="mb-6" data-testid="confession-queue">
-      <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{m('confCount', { n: list.length })}</h2>
+      <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{m('confCount', { n: q.error || !q.data ? '-' : list.length })}</h2>
       {feed !== null && <p className="mb-2 text-sm text-muted" data-testid="feed-state">{feed ? m('feedOn') : m('feedOff')}</p>}
-      {list.length === 0 ? <p className="text-sm text-muted">{m('nothingWaiting')}</p> : (
+      {q.error ? <ErrorState message={q.error} onRetry={q.reload} /> : q.loading && !q.data ? <Spinner /> : list.length === 0 ? <p className="text-sm text-muted">{m('nothingWaiting')}</p> : (
         <ul className="space-y-3">
           {list.map((c) => {
             const hours = Math.floor((Date.now() - new Date(c.created_at).getTime()) / 3_600_000);

@@ -1,16 +1,18 @@
 # Roadmap, backlog and owner decisions
 
-Version: 1.0   Date: 2026-12-20   Status: REVIEW\
+Version: 1.1   Date: 2026-12-27   Status: REVIEW\
 Owner: product owner   Reader: owner, product, mentor   Answers: Now/next/later, rejected ideas, owner decisions, tech debt\
 Classification: internal\
 Source of truth: product owner decisions; behaviour as built is in the code; counts in [STATE](../STATE.md)\
-Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audited)
+Current as of: working tree, 2026-12-27 (sections 1, 2 and 5 updated)
 
 ## 1. Now (built, needs real-world rollout)
 | Item | State |
 |---|---|
 | All features #70-#79 | Built, tested in demo mode and local Postgres |
-| Migrations 20261124-20261225 | Written, **not applied** to the live database |
+| Screen improvements | [IDEAS](IDEAS.md): 50 build-ready items, in order |
+| New capabilities | [FEATURES_101](FEATURES_101.md) |
+| Migrations 20261124 onward | Written, **not applied** to the live database |
 | Android build with push | Code ready; Firebase and store setup are owner actions |
 
 ## 2. Next (0-3 months after launch)
@@ -38,7 +40,7 @@ Ads, payments, ticketing, location history, algorithmic feed, public profiles, e
 ## 5. Owner decisions pending
 | # | Decision | Owner | Needed by |
 |---|---|---|---|
-| D1 | Say "apply it" for migrations 20261124-20261225 | Vikas | before launch |
+| D1 | Say "apply it" for migrations 20261124 onward | Vikas | before launch |
 | D2 | Chat retention period (default proposal 365 days) | Vikas + counsel | before launch |
 | D3 | Campus security contact to name in the safety page | Vikas / college | before launch |
 | D4 | Stored meet-up reminders: yes or no | Vikas + counsel | later |
@@ -62,3 +64,4 @@ Weekly small releases after launch: `npm run verify`, `npm run test:sql`, select
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-20 | documentation engineer | Header block and Document control added; body unchanged |
+| 1.1 | 2026-12-27 | product scout | Linked IDEAS and FEATURES_101; migration range no longer fixed at 20261225 |

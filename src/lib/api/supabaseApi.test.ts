@@ -282,6 +282,13 @@ describe('storage', () => {
     await expect(api().profiles.uploadAvatar(file('image/png'))).rejects.toBeInstanceOf(ApiError);
     expect(state.removed).toEqual([]);
   });
+  it('keeps the photo the profile still shows: the new one is only saved by the next call, which may fail', async () => {
+    state.storageList = { data: [{ name: 'avatar-1.jpg' }, { name: 'avatar-2.jpg' }], error: null, throws: false };
+    state.tableQueue.set('profiles', { data: { avatar_url: 'https://x.supabase.co/storage/v1/object/public/avatars/u-1/avatar-2.jpg' }, error: null });
+    await api().profiles.uploadAvatar(file('image/jpeg'));
+    expect(state.removed).toEqual([['u-1/avatar-1.jpg']]);
+    state.tableQueue.clear();
+  });
   it('a failing clean-up of old files does not fail the upload', async () => {
     state.storageList.throws = true;
     await expect(api().profiles.uploadAvatar(file('image/jpeg'))).resolves.toContain('/avatars/u-1/');

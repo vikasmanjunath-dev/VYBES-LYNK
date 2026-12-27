@@ -100,3 +100,11 @@ describe('startingSoon', () => {
     expect(startsInText(ev(60).starts_at, 'upcoming', now)).toBe('in 1 h');
   });
 });
+
+describe('editing an event that is already running', () => {
+  it('keeps its unchanged start, but does not let the start move into the past', () => {
+    const started = new Date(NOW - 2 * H).toISOString();
+    expect(validateEventForm(form({ starts: toLocalInput(started) }), NOW, 0, started).starts).toBeUndefined();
+    expect(validateEventForm(form({ starts: toLocalInput(new Date(NOW - 3 * H).toISOString()) }), NOW, 0, started).starts).toBeTruthy();
+  });
+});

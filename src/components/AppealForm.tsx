@@ -1,4 +1,5 @@
 import { clearSent } from '../lib/sessionState';
+import { ErrorState } from './ui/Feedback';
 import { useState } from 'react';
 import { isString, useSessionState } from '../hooks/useSessionState';
 import { CAMPUS } from '../config/campus';
@@ -19,6 +20,7 @@ export function AppealForm() {
   const [busy, setBusy] = useState(false);
   const a = mine.data;
   if (mine.loading && !a) return null;
+  if (mine.error && !a) return <ErrorState message={mine.error} onRetry={mine.reload} />;
   if (a?.status === 'pending') return <p className="rounded-xl bg-[rgb(var(--fill)/0.14)] p-3 text-sm" data-testid="appeal-pending">{t('ap.pending').replace('{n}', String(CAMPUS.moderationSlaHours))}</p>;
   async function submit() {
     setBusy(true);

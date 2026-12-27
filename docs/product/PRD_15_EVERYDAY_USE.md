@@ -36,6 +36,7 @@ Students on small phones and weak networks lose their place, their drafts and wh
 | EVR-17 | New event, team-up and board drafts survive closing the dialog (tab only); edits start from the saved item. |
 | EVR-18 | My connections lists unread chats first and gets a name search from 9 connections. |
 | EVR-19 | Inbox shows an error with Retry when part of it fails to load, and writes times in the app language. |
+| EVR-20 | The dashboard asks one light question a day (seven rotate by calendar date). Answering adds that interest to the profile, up to the interest limit; it is remembered per account on the device. |
 
 ## Privacy
 Nothing here leaves the device. Traces are listed under "Data on this device" and cleared on log out.

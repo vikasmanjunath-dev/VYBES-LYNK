@@ -22,7 +22,7 @@ export interface EventForm { title: string; venue: string; description: string; 
 export type EventErrors = Partial<Record<keyof EventForm, string>>;
 
 /** Early feedback only: the server applies the same limits and is the authority. `minCapacity` = people already going (edit). */
-export function validateEventForm(f: EventForm, now = Date.now(), minCapacity = 0): EventErrors {
+export function validateEventForm(f: EventForm, now = Date.now(), minCapacity = 0, kept?: string): EventErrors {
   const out: EventErrors = {};
   const title = cleanName(f.title);
   if (title.length < EVENT_LIMITS.title[0] || title.length > EVENT_LIMITS.title[1]) out.title = `Use ${EVENT_LIMITS.title[0]}-${EVENT_LIMITS.title[1]} characters.`;
@@ -30,7 +30,7 @@ export function validateEventForm(f: EventForm, now = Date.now(), minCapacity = 
   if (cleanText(f.description, true).trim().length > EVENT_LIMITS.description) out.description = `At most ${EVENT_LIMITS.description} characters.`;
   const s = f.starts ? new Date(f.starts).getTime() : NaN;
   if (Number.isNaN(s)) out.starts = 'Pick a start time.';
-  else if (s < now - HOUR) out.starts = 'The start time has passed.';
+  else if (s < now - HOUR && !(kept && f.starts === toLocalInput(kept))) out.starts = 'The start time has passed.';
   else if (s > now + EVENT_LIMITS.maxDaysAhead * 24 * HOUR) out.starts = `Within the next ${EVENT_LIMITS.maxDaysAhead} days.`;
   if (f.ends) {
     const e = new Date(f.ends).getTime();
@@ -89,6 +89,7 @@ export const phaseBadge = (e: Pick<CampusEvent, 'phase' | 'is_mine' | 'my_rsvp'>
   if (e.is_mine) return 'You host';
   if (e.my_rsvp === 'going') return "You're going";
   if (e.my_rsvp === 'interested') return 'Interested';
+  if (e.my_rsvp === 'waitlist') return 'Waitlisted';
   return null;
 };
 

@@ -2,6 +2,25 @@
 Nothing below "Unreleased" says it is live: the database stops at 20261123.
 
 ## Unreleased (2026-12-25)
+### Improved (screen backlog I-01 to I-50)
+- Tappable web links; board posts in search, share links, "Post again", QR codes; new filters and sorts on Find, Map, Events, Team-ups, Boards, Feed; timetable and study helpers; profile preview, jump chips and test alert; moderator search, standard texts and queue counts.
+### Added (student tools, batch 1)
+- Timer, report, minutes, event planner and poster, interview practice, aptitude drill, portfolio, rooms and holidays, lent and borrowed, converter, semester goals.
+- To-do, focus timer, study gap plan, backlogs, library, notes, emergency card, habits, mood and breathing, random picker, word counter, QR maker.
+- Bus times, helplines, placements, resume, fees, eligibility check, activity points, get home safe, newcomer steps, backup and erase.
+- Revision plan, flashcards, due work, today view with calendar file and free times, event clash warning, budget, leave planner, bill split.
+- Student tools at /tools, kept only on this device: attendance, marks needed, SGPA and CGPA, exams, syllabus.
+### Fixed (2026-12-27, debug run)
+- A report already decided by another moderator can no longer be decided again (needs migration 20261229000300).
+- Circles can be edited after their meet-up has passed (needs migration 20261229000200).
+- Hosts can edit a running event's venue and details (needs migration 20261229000100).
+- Moderators see the newest appeal and verification decisions first (needs migration 20261229000000).
+- Demo mode: people search has the same hourly limits as the server.
+- Demo mode: group messages can be deleted only by the sender or a group manager, as on the server.
+- If saving a new profile photo fails, the old one stays.
+- A failed load of the confession queue, your appeal, the door code or shared contacts now says so, with Try again.
+- Demo mode: muting someone affects only your own account.
+- Demo mode: deleting an account now removes the same data the server would.
 ### Fixed (2026-12-27, language and robustness)
 - The footer and demo note on the sign-in screens follow Hindi or Kannada.
 - A damaged saved "Not now" list or demo feed is ignored.

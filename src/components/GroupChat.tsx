@@ -1,6 +1,6 @@
 import { readSession, writeSession } from '../lib/sessionState';
 import { deviceLocale } from '../lib/badgeText';
-import { Highlight } from './Highlight';
+import { hasLink, Linkify } from '../lib/linkify';
 import { searchMessages } from '../lib/chatSearch';
 import { ArrowUp, Bell, BellOff, Copy, Flag, MessageCircle, Search, Trash2, VolumeX } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -172,9 +172,10 @@ export function GroupChat({ scope, id, title: given }: { scope: GroupScope; id: 
                           </Link>
                         )}
                         <MessageBubble open={open === m.id} onToggle={() => setOpen(open === m.id ? null : m.id)}
-                          photo={m.image_path ? <ChatPhoto path={m.image_path} mine={m.mine} /> : null}
+                          linked={hasLink(m.body)}
+                      photo={m.image_path ? <ChatPhoto path={m.image_path} mine={m.mine} /> : null}
                           className={`max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] px-3.5 py-2 text-left text-[1rem] leading-snug ${m.mine ? 'rounded-br-md bg-grad text-white' : 'rounded-bl-md bg-[rgb(var(--fill)/0.14)] text-ink'}`}>
-                          {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Highlight text={m.body} query={find} />}
+                          {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Linkify text={m.body} query={find} />}
                           <span className={`mt-0.5 block text-right text-[0.6875rem] ${m.mine ? 'text-white/85' : 'text-muted'}`}>{fmt(m.created_at)}</span>
                           {m.image_path && <span className="sr-only">. {t('gc.actions')}</span>}
                         </MessageBubble>

@@ -12,8 +12,8 @@
 | `active_count` | `-` | `int` | yes | `20261112000000` |
 | `active_people` | `-` | `table ( id uuid, full_name text, branch text, course text, year smallint, age smallint, bio text, avatar_url text, interests text[], vibes text[], created_at timestamptz, lat double precision, lng double precision, last_seen timestamptz )` | yes | `20261112000000` |
 | `active_pins` | `p_since timestamptz default null` | `json` | yes | `20261112000000` |
-| `admin_act` | `p_report uuid, p_action text, p_days int default null, p_note text default null` | `void` | yes | `20261216000000` |
-| `admin_appeals` | `p_status text default 'pending', p_limit int default 50` | `table (id uuid, user_id uuid, user_name text, message text, status text, created_at timestamptz, sanction text, sanction_note text, decision_note text)` | yes | `20261216000000` |
+| `admin_act` | `p_report uuid, p_action text, p_days int default null, p_note text default null` | `void` | yes | `20261229000300` |
+| `admin_appeals` | `p_status text default 'pending', p_limit int default 50` | `table (id uuid, user_id uuid, user_name text, message text, status text, created_at timestamptz, sanction text, sanction_note text, decision_note text)` | yes | `20261229000000` |
 | `admin_board_act` | `p_report uuid, p_action text, p_note text default null` | `void` | yes | `20261217000000` |
 | `admin_board_reports` | `p_status text default 'open', p_limit int default 50` | `table (id uuid, reason text, created_at timestamptz, status text, action text, admin_note text, reporter_id uuid, reporter_name text, post_id uuid, post_title text, post_kind text, post_status text, author_id uuid, author_name text, distinct_reporters bigint)` | yes | `20261217000000` |
 | `admin_circle_act` | `p_report uuid, p_action text, p_note text default null` | `void` | yes | `20261217000000` |
@@ -38,7 +38,7 @@
 | `admin_teamup_act` | `p_report uuid, p_action text, p_note text default null` | `void` | yes | `20261217000000` |
 | `admin_teamup_reports` | `p_status text default 'open', p_limit int default 50` | `table (id uuid, reason text, created_at timestamptz, status text, action text, admin_note text, reporter_id uuid, reporter_name text, teamup_id uuid, teamup_title text, teamup_status text, author_id uuid, author_name text, distinct_reporters bigint)` | yes | `20261217000000` |
 | `admin_verification_photo` | `p_id uuid` | `text` | yes | `20261216000000` |
-| `admin_verification_requests` | `p_status text default 'pending', p_limit int default 50` | `table (id uuid, user_id uuid, full_name text, branch text, year smallint, method text, note text, status text, created_at timestamptz, decided_at timestamptz, decision_note text)` | yes | `20261216000000` |
+| `admin_verification_requests` | `p_status text default 'pending', p_limit int default 50` | `table (id uuid, user_id uuid, full_name text, branch text, year smallint, method text, note text, status text, created_at timestamptz, decided_at timestamptz, decision_note text)` | yes | `20261229000000` |
 | `admin_verification_stats` | `p_sla_hours int default 24` | `jsonb` | yes | `20261216000000` |
 | `am_i_admin` | `-` | `boolean` | yes | `20260101000000` |
 | `announce_delete` | `p_id uuid` | `void` | yes | `20261219000000` |
@@ -72,7 +72,7 @@
 | `circle_remove_member` | `p_circle uuid, p_user uuid, p_ban boolean default true` | `void` | yes | `20261114000000` |
 | `circle_report` | `p_id uuid, p_reason text` | `void` | yes | `20261114000000` |
 | `circle_set_role` | `p_circle uuid, p_user uuid, p_role text` | `void` | yes | `20261114000000` |
-| `circle_update` | `p_id uuid, p_description text, p_topic text, p_meet_at timestamptz, p_meet_note text` | `void` | yes | `20261114000000` |
+| `circle_update` | `p_id uuid, p_description text, p_topic text, p_meet_at timestamptz, p_meet_note text` | `void` | yes | `20261229000200` |
 | `complete_profile` | `p_full_name text, p_usn text, p_branch text, p_course text, p_year int, p_age int, p_accepted_terms boolean, p_no_usn boolean default false` | `void` | yes | `20261123000000` |
 | `delete_my_account` | `-` | `void` | yes | `20260101000000` |
 | `event_cancel` | `p_id uuid, p_cancelled boolean default true` | `void` | yes | `20261117000000` |
@@ -85,7 +85,7 @@
 | `event_rsvp` | `p_id uuid, p_status text` | `void` | yes | `20261228000000` |
 | `event_set_club` | `p_event uuid, p_circle uuid` | `void` | yes | `20261201000000` |
 | `event_stats` | `p_id uuid` | `TABLE(going integer, interested integer, waitlist integer, checked_in integer, capacity integer, phase text)` | yes | `20261219000000` |
-| `event_update` | `p_id uuid, p_description text, p_venue text, p_starts_at timestamptz, p_ends_at timestamptz, p_capacity int` | `void` | yes | `20261201000000` |
+| `event_update` | `p_id uuid, p_description text, p_venue text, p_starts_at timestamptz, p_ends_at timestamptz, p_capacity int` | `void` | yes | `20261229000100` |
 | `event_waitlist_position` | `p_id uuid` | `int` | yes | `20261201000000` |
 | `export_my_data` | `-` | `jsonb` | yes | `20261128000000` |
 | `feed_delete` | `p_post uuid` | `void` | yes | `20261205000000` |

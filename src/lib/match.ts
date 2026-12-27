@@ -51,6 +51,18 @@ export function sharedWithMe(me: Pick<Profile, 'interests' | 'vibes'> | null | u
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** Interests and vibes both people list, ignoring case, in the other person's spelling. */
+export function inCommon(me: Pick<Profile, 'interests' | 'vibes'> | null | undefined, other: Pick<Profile, 'interests' | 'vibes'>): string[] {
+  if (!me) return [];
+  const mine = new Set([...me.interests, ...me.vibes].map((x) => x.toLowerCase()));
+  return [...other.interests, ...other.vibes].filter((x) => mine.has(x.toLowerCase()));
+}
+
+/** Most shared interests and vibes first; otherwise the loaded order. */
+export function sortByCommon<P extends Pick<Profile, 'interests' | 'vibes'>>(me: Pick<Profile, 'interests' | 'vibes'> | null | undefined, people: P[]): P[] {
+  return [...people].sort((a, b) => inCommon(me, b).length - inCommon(me, a).length);
+}
+
 /** 0-98 "vibe match" from the server score (max useful score is about 24). Hidden below 3 so weak matches are not oversold. */
 export function matchPercent(score: number): number | null {
   return score < 3 ? null : Math.min(98, Math.round((score / 24) * 100));

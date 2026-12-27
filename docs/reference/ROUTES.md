@@ -15,6 +15,7 @@
 | `/reset-password` | ResetPasswordPage | public |
 | `/onboarding` | OnboardingPage | logged in (onboarding) |
 | `/dashboard` | DashboardPage | logged in (app shell) |
+| `/tools/:tool?` | ToolsPage | logged in (app shell) |
 | `/calendar` | CalendarPage | logged in (app shell) |
 | `/inbox` | InboxPage | logged in (app shell) |
 | `/find` | FindPage | logged in (app shell) |

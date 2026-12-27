@@ -1,7 +1,8 @@
 import { ClearFilters } from '../components/ClearFilters';
 import { isOneOf, isOneOfOrNull, isString, useSessionState } from '../hooks/useSessionState';
 import { Plus, Search } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BoardCard } from '../components/BoardCard';
 import { BoardEditor } from '../components/BoardEditor';
 import { MentorMatches } from '../components/MentorMatches';
@@ -17,6 +18,7 @@ import { useToast } from '../context/ToastContext';
 import { useAsync, useDebounced } from '../hooks/useAsync';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 import { api } from '../lib/api';
+import { byEndingSoon } from '../lib/teamups';
 import { friendlyMessage } from '../lib/errors';
 import { BOARD_KINDS, type BoardKind, type BoardPost } from '../lib/types';
 
@@ -30,11 +32,22 @@ export default function BoardsPage() {
   const [query, setQuery] = useSessionState('filter:boards:query', '', isString, (v) => v === '');
   const [kind, setKind] = useSessionState<BoardKind | null>('filter:boards:kind', null, (v): v is BoardKind | null => isOneOfOrNull<BoardKind>(BOARD_KINDS.map((x) => (typeof x === 'string' ? x : x.id) as BoardKind))(v), (v) => v === null);
   const [limit, setLimit] = useState(PAGE);
+  const [soon, setSoon] = useState(false);
+  const [withPhoto, setWithPhoto] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [again, setAgain] = useState<BoardPost | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [reporting, setReporting] = useState<BoardPost | null>(null);
   const [reason, setReason] = useState('');
   const q = useDebounced(query, 300);
+  // a link from search or a shared post: show it whatever was filtered before
+  const [params, setParams] = useSearchParams();
+  const linked = params.get('q');
+  useEffect(() => {
+    if (linked === null) return;
+    setQuery(linked.slice(0, 80)); setKind(null); setScope('all'); setLimit(PAGE);
+    setParams({}, { replace: true });
+  }, [linked, setParams, setQuery, setKind, setScope]);
 
   const key = JSON.stringify([q, kind, scope]);
   const list = useLiveQuery(
@@ -60,7 +73,10 @@ export default function BoardsPage() {
   }, [ids]);
   const votes = extras.data?.votes ?? {};
   const photos = extras.data?.photos ?? {};
-  const shown = kind === 'notes' ? [...rows].sort((a, b) => (votes[b.id]?.votes ?? 0) - (votes[a.id]?.votes ?? 0)) : rows;
+  const photoKind = kind === 'lost' || kind === 'found';
+  const ranked = kind === 'notes' ? [...rows].sort((a, b) => (votes[b.id]?.votes ?? 0) - (votes[a.id]?.votes ?? 0)) : rows;
+  const kept = photoKind && withPhoto ? ranked.filter((p) => photos[p.id]) : ranked;
+  const shown = soon ? byEndingSoon(kept) : kept;
 
   async function toggleClosed(p: BoardPost, closed: boolean) {
     setBusy(p.id);
@@ -94,6 +110,10 @@ export default function BoardsPage() {
         ))}
       </div>
 
+      <div className="mt-2 flex flex-wrap gap-2">
+        <ToggleChip selected={soon} onClick={() => setSoon((v) => !v)}>{t('tu.soon')}</ToggleChip>
+        {photoKind && <ToggleChip selected={withPhoto} onClick={() => setWithPhoto((v) => !v)}>{t('bd.hasPhoto')}</ToggleChip>}
+      </div>
       <ClearFilters active={query !== '' || kind !== null} onClear={() => { setQuery(''); setKind(null); setLimit(PAGE); }} />
       <div className="mt-4" aria-live="polite">
         {error ? <ErrorState message={error} onRetry={list.reload} />
@@ -108,7 +128,7 @@ export default function BoardsPage() {
               <ul className="space-y-3" data-testid="board-list">
                 {shown.map((p, i) => (
                   <li key={p.id}>
-                    <BoardCard post={p} index={i} busy={busy === p.id} onClose={(c) => void toggleClosed(p, c)} onReport={() => { setReason(''); setReporting(p); }}
+                    <BoardCard post={p} index={i} busy={busy === p.id} onAgain={() => setAgain(p)} onClose={(c) => void toggleClosed(p, c)} onReport={() => { setReason(''); setReporting(p); }}
                       photo={photos[p.id]} votes={votes[p.id]}
                       onVote={(on) => void api.boards.vote(p.id, on).then(extras.reload).catch((e) => toast({ title: friendlyMessage(e), tone: 'error' }))}
                       onPhoto={async (b) => { await api.boards.setPhoto(p.id, b); toast({ title: t('bd.photoAdd'), tone: 'success' }); extras.reload(); }}
@@ -122,8 +142,8 @@ export default function BoardsPage() {
           )}
       </div>
 
-      {creating && (
-        <BoardEditor open initialKind={kind ?? 'lost'} onClose={() => setCreating(false)} onCreate={async (d) => {
+      {(creating || again) && (
+        <BoardEditor open copy={again ?? undefined} initialKind={kind ?? 'lost'} onClose={() => { setCreating(false); setAgain(null); }} onCreate={async (d) => {
           await api.boards.create(d);
           toast({ title: t('bd.posted'), body: t('bd.postedB'), tone: 'success' });
           setScope('mine'); list.reload();

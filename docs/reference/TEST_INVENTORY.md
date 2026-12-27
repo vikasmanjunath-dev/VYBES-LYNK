@@ -4,9 +4,9 @@
 
 | Layer | Files | Command |
 |---|---|---|
-| Unit and component (Vitest) | 185 | `npm test` |
+| Unit and component (Vitest) | 207 | `npm test` |
 | End to end (Playwright, demo mode) | 79 | `npm run test:e2e` |
-| SQL (Postgres harness) | 44 | `npm run test:sql` |
+| SQL (Postgres harness) | 48 | `npm run test:sql` |
 
 ## Unit and component
 
@@ -44,6 +44,7 @@
 | `src/components/freeTogether.test.tsx` | 1 |
 | `src/components/hiddenErrors.test.tsx` | 3 |
 | `src/components/loadErrors.test.tsx` | 2 |
+| `src/components/loadErrors2.test.tsx` | 3 |
 | `src/components/map/PersonSheet.test.tsx` | 6 |
 | `src/components/map/destroyMap.test.ts` | 1 |
 | `src/components/map/pins.test.ts` | 9 |
@@ -73,13 +74,16 @@
 | `src/lib/api/demoAppeals.test.ts` | 3 |
 | `src/lib/api/demoBoards.test.ts` | 11 |
 | `src/lib/api/demoCircles.test.ts` | 9 |
+| `src/lib/api/demoDelete.test.ts` | 2 |
+| `src/lib/api/demoEventRunning.test.ts` | 2 |
 | `src/lib/api/demoEvents.test.ts` | 14 |
 | `src/lib/api/demoFeed.test.ts` | 7 |
 | `src/lib/api/demoFeedShape.test.ts` | 1 |
 | `src/lib/api/demoFeedSwitch.test.ts` | 1 |
 | `src/lib/api/demoFeedback.test.ts` | 1 |
-| `src/lib/api/demoGroup.test.ts` | 5 |
+| `src/lib/api/demoGroup.test.ts` | 7 |
 | `src/lib/api/demoMatch.test.ts` | 5 |
+| `src/lib/api/demoModRace.test.ts` | 1 |
 | `src/lib/api/demoMonitor.test.ts` | 4 |
 | `src/lib/api/demoNoUsn.test.ts` | 3 |
 | `src/lib/api/demoPhotoRevoke.test.ts` | 1 |
@@ -88,6 +92,7 @@
 | `src/lib/api/demoReviewFixes.test.ts` | 9 |
 | `src/lib/api/demoSaved.test.ts` | 4 |
 | `src/lib/api/demoScope.test.ts` | 2 |
+| `src/lib/api/demoSearchBudget.test.ts` | 2 |
 | `src/lib/api/demoStudy.test.ts` | 5 |
 | `src/lib/api/demoSuggestions.test.ts` | 2 |
 | `src/lib/api/demoTeamups.test.ts` | 7 |
@@ -95,7 +100,7 @@
 | `src/lib/api/demoVerification.test.ts` | 3 |
 | `src/lib/api/inPages.test.ts` | 3 |
 | `src/lib/api/rpcContract.test.ts` | 2 |
-| `src/lib/api/supabaseApi.test.ts` | 56 |
+| `src/lib/api/supabaseApi.test.ts` | 57 |
 | `src/lib/badgeText.test.ts` | 3 |
 | `src/lib/badges.test.ts` | 4 |
 | `src/lib/boardNotes.test.ts` | 1 |
@@ -123,7 +128,7 @@
 | `src/lib/errors.test.ts` | 4 |
 | `src/lib/errorsLang.test.ts` | 2 |
 | `src/lib/eventWeek.test.ts` | 5 |
-| `src/lib/events.test.ts` | 11 |
+| `src/lib/events.test.ts` | 12 |
 | `src/lib/feed.test.ts` | 2 |
 | `src/lib/filters.test.ts` | 12 |
 | `src/lib/followTabs.test.ts` | 1 |
@@ -135,6 +140,7 @@
 | `src/lib/image.test.ts` | 3 |
 | `src/lib/invite.test.ts` | 3 |
 | `src/lib/labelsLang.test.ts` | 3 |
+| `src/lib/linkify.test.tsx` | 4 |
 | `src/lib/match.test.ts` | 10 |
 | `src/lib/meetup.test.ts` | 5 |
 | `src/lib/motionPref.test.ts` | 1 |
@@ -177,6 +183,13 @@
 | `src/lib/themeNative.test.ts` | 1 |
 | `src/lib/throttle.test.ts` | 8 |
 | `src/lib/toastTime.test.ts` | 2 |
+| `src/lib/tools/batch2.test.ts` | 10 |
+| `src/lib/tools/batch3.test.ts` | 6 |
+| `src/lib/tools/batch4.test.ts` | 8 |
+| `src/lib/tools/batch5.test.ts` | 10 |
+| `src/lib/tools/registry.test.ts` | 2 |
+| `src/lib/tools/store.test.ts` | 2 |
+| `src/lib/tools/study.test.ts` | 5 |
 | `src/lib/transitions.test.ts` | 1 |
 | `src/lib/trust.test.ts` | 8 |
 | `src/lib/trustText.test.ts` | 1 |
@@ -194,9 +207,18 @@
 | `src/pages/InboxPage.test.tsx` | 4 |
 | `src/pages/SignupPage.test.tsx` | 3 |
 | `src/pages/chatPoll.test.tsx` | 4 |
+| `src/pages/ideas.test.tsx` | 15 |
+| `src/pages/ideas2.test.tsx` | 3 |
+| `src/pages/ideas3.test.tsx` | 5 |
+| `src/pages/ideas4.test.tsx` | 7 |
 | `src/pages/loadErrors.test.tsx` | 4 |
 | `src/pages/staleRefresh.test.tsx` | 11 |
 | `src/test/routes.test.tsx` | 4 |
+| `src/tools/batch2.test.tsx` | 7 |
+| `src/tools/batch3.test.tsx` | 10 |
+| `src/tools/batch4.test.tsx` | 12 |
+| `src/tools/batch5.test.tsx` | 12 |
+| `src/tools/study.test.tsx` | 5 |
 
 ## End to end
 
@@ -327,6 +349,10 @@
 | `supabase/tests/p41.sql` | Campus isolation of the map and of confessions (20261226000000) |
 | `supabase/tests/p42.sql` | Moderator day figures follow the campus clock (20261227000000) |
 | `supabase/tests/p43.sql` | Review fixes, second round (20261228000000) |
+| `supabase/tests/p44.sql` | Moderator history order (20261229000000) |
+| `supabase/tests/p45.sql` | A running event can still be edited (20261229000100) |
+| `supabase/tests/p46.sql` | A circle whose meet-up has passed can still be edited (20261229000200) |
+| `supabase/tests/p47.sql` | A decided report is not decided again (20261229000300) |
 | `supabase/tests/p6.sql` | ======================================================================= |
 | `supabase/tests/p8.sql` | ======================================================================= |
 | `supabase/tests/p9.sql` | ======================================================================= |

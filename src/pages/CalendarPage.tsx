@@ -36,10 +36,10 @@ export default function CalendarPage() {
                 <h2 className="mb-2 px-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted">{day}</h2>
                 <ul className="space-y-2">
                   {items.map((e) => (
-                    <li key={e.id}><Link to={`/events/${e.id}`} className="card flex items-center gap-3 p-4">
+                    <li key={e.id} className="card flex items-center"><Link to={`/events/${e.id}`} className="flex min-w-0 flex-1 items-center gap-3 p-4">
                       <span className="w-16 shrink-0 text-sm font-bold text-accent">{new Date(e.starts_at).toLocaleTimeString(dateLocale(lang)[0], { hour: 'numeric', minute: '2-digit' })}</span>
                       <span className="min-w-0 flex-1"><b className="block truncate">{e.title}</b><span className="text-sm text-muted">{e.venue}</span>{e.my_rsvp && <Chip tone={e.my_rsvp === 'going' ? 'accent' : 'default'} className="ml-2 align-middle">{t(e.my_rsvp === 'going' ? 'ep.going' : e.my_rsvp === 'waitlist' ? 'ci.wait' : 'bg.interested')}</Chip>}{clashes.has(e.id) && <span data-testid="clash" className="block text-[0.8125rem] font-semibold text-danger">{t('cal.clash')}</span>}</span>
-                    </Link></li>
+                    </Link>{e.my_rsvp !== 'waitlist' && <button type="button" aria-label={t('cal.addOne').replace('{t}', () => e.title)} onClick={() => void download(icsName(e.title), icsFile(eventsToIcs([e], new Date(), t('ics.alarm'))))} className="mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-accent"><CalendarPlus className="h-5 w-5" aria-hidden /></button>}</li>
                   ))}
                 </ul>
               </section>

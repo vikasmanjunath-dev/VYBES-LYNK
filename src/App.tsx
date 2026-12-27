@@ -40,6 +40,7 @@ const EventPage = lazy(() => import('./pages/EventPage'));
 const InboxPage = lazy(() => import('./pages/InboxPage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const SafetyPage = lazy(() => import('./pages/SafetyPage'));
+const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const DesignPage = lazy(() => import('./pages/DesignPage'));
 
 const ROUTE_TITLES: Record<string, Key> = {
@@ -90,6 +91,7 @@ export default function App() {
           <Route path="/onboarding" element={<Gate need="in" onboarding><Suspense fallback={<Spinner />}><OnboardingPage /></Suspense></Gate>} />
           <Route element={<Gate need="in"><AppShell /></Gate>}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/tools/:tool?" element={<Suspense fallback={<Spinner />}><ToolsPage notFound={<NotFound />} /></Suspense>} />
             <Route path="/calendar" element={<Suspense fallback={<Spinner />}><CalendarPage /></Suspense>} />
             <Route path="/inbox" element={<Suspense fallback={<Spinner />}><InboxPage /></Suspense>} />
             <Route path="/find" element={<FindPage />} />

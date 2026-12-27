@@ -4,6 +4,8 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useVerifiedOnly } from '../hooks/useVerifiedOnly';
 import { useEffect, useState } from 'react';
 import { useSessionState } from '../hooks/useSessionState';
+import { useSocial } from '../context/SocialContext';
+import { sortByCommon } from '../lib/match';
 import { useAuth } from '../context/AuthContext';
 import { addRecent, loadRecent, saveRecent } from '../lib/recent';
 import { useSearchParams } from 'react-router-dom';
@@ -28,7 +30,7 @@ const isFilters = (v: unknown): v is PeopleFilters => typeof v === 'object' && v
 
 export default function FindPage() {
   const { t } = useT();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState<'search' | 'foryou'>(params.get('tab') === 'foryou' ? 'foryou' : 'search');
   const [filters, setFilters] = useSessionState<PeopleFilters>('find:filters', EMPTY_FILTERS, isFilters, (f) => countActiveFilters(f) === 0 && f.query === '');
   const [showFilters, setShowFilters] = useState(false);
@@ -45,12 +47,24 @@ export default function FindPage() {
   const key = JSON.stringify(debounced);
 
   const results = useAsync(() => api.profiles.search(debounced, { limit, offset: 0 }), [key, limit]);
+  // tapped on a profile: that interest is the only filter; the address is then plain so Back and reload keep later changes
+  const interest = params.get('interest');
+  useEffect(() => {
+    if (!interest) return;
+    setFilters({ ...EMPTY_FILTERS, interests: [interest] }); setLimit(PAGE); setTab('search');
+    setParams({}, { replace: true });
+  }, [interest, setFilters, setParams]);
   const set = <K extends keyof PeopleFilters>(k: K, v: PeopleFilters[K]) => { setLimit(PAGE); setFilters((f) => ({ ...f, [k]: v })); };
   const active = countActiveFilters(filters);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [viaConnections, setViaConnections] = useState(false);
   const rawList = results.data ?? [];
-  const list = useVerifiedOnly(rawList, verifiedOnly);
+  const [hideConnected, setHideConnected] = useState(false);
+  const [byCommon, setByCommon] = useState(false);
+  const social = useSocial();
+  const verified = useVerifiedOnly(rawList, verifiedOnly);
+  const kept = hideConnected ? verified.filter((p) => social.relation(p.id).kind !== 'connected') : verified;
+  const list = byCommon ? sortByCommon(profile, kept) : kept;
   const numOrNull = (s: string) => (s === '' ? null : Number(s));
 
   return (
@@ -66,7 +80,7 @@ export default function FindPage() {
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
           <input type="search" maxLength={80} aria-label={t('find.label')} placeholder={t('find.placeholder')} className="input h-11 pl-10"
-            value={filters.query} onChange={(e) => set('query', e.target.value)} />
+            value={filters.query} onChange={(e) => set('query', e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && filters.query) { e.preventDefault(); set('query', ''); } }} />
         </div>
         <Button aria-expanded={showFilters} aria-controls="filters-panel" onClick={() => setShowFilters((s) => !s)}
           icon={<SlidersHorizontal className="h-4 w-4" aria-hidden />}>
@@ -104,7 +118,7 @@ export default function FindPage() {
             </div>
           </div>
           <div>
-            <p className="mb-2 px-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted" id="vibes-label">Vibes (any of)</p>
+            <p className="mb-2 px-1 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted" id="vibes-label">{t('fi.vibesAny')}</p>
             <div className="flex flex-wrap gap-2" role="group" aria-labelledby="vibes-label">
               {VIBES.map((v) => (
                 <ToggleChip key={v} selected={filters.vibes.includes(v)} onClick={() => set('vibes', filters.vibes.includes(v) ? filters.vibes.filter((x) => x !== v) : [...filters.vibes, v])}>{v}</ToggleChip>
@@ -112,6 +126,10 @@ export default function FindPage() {
             </div>
           </div>
           <ToggleChip selected={verifiedOnly} onClick={() => setVerifiedOnly((v) => !v)}>{t('fi.verified')}</ToggleChip>
+          <div className="flex flex-wrap gap-2">
+            <ToggleChip selected={hideConnected} onClick={() => setHideConnected((v) => !v)}>{t('fi.hideConn')}</ToggleChip>
+            <ToggleChip selected={byCommon} onClick={() => setByCommon((v) => !v)}>{t('fi.common')}</ToggleChip>
+          </div>
           <TagInput label={t('fi.interests')} value={filters.interests} onChange={(v) => set('interests', v)} max={6} />
           <div className="flex justify-end">
             <Button size="sm" variant="ghost" icon={<X className="h-4 w-4" aria-hidden />} disabled={active === 0} onClick={() => { setFilters(EMPTY_FILTERS); setLimit(PAGE); }}>{t('fi.clearAll')}</Button>
@@ -134,7 +152,7 @@ export default function FindPage() {
             <ul className="space-y-3" data-testid="results">
               {list.map((p, i) => <li key={p.id}><PersonCard person={p} index={i} onBlocked={results.reload} /></li>)}
             </ul>
-            {list.length === limit && (
+            {rawList.length === limit && (
               <div className="mt-4 flex justify-center"><Button loading={results.loading} onClick={() => setLimit((l) => l + PAGE)}>{t('fi.more')}</Button></div>
             )}
           </>

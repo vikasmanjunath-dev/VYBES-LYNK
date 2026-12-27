@@ -1,4 +1,6 @@
 import { ArrowLeft, BadgeCheck, CalendarDays, CalendarPlus, Crown, Flag, LogOut, Pencil, Shield, Users } from 'lucide-react';
+import { VerifyMark } from '../components/VerifyMark';
+import { CountdownChip } from '../components/CountdownChip';
 import { useState } from 'react';
 import { useT } from '../hooks/useT';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -92,7 +94,7 @@ export default function CirclePage() {
         </MoreMenu>
       }>
       <Link to="/circles" className="hit44 mb-3 inline-flex items-center gap-1 text-[0.9375rem] font-medium text-accent"><ArrowLeft className="h-4 w-4" aria-hidden /> {t('cp.all')}</Link>
-      <div className="float-right"><ShareLink title={c.name} /></div>
+      <div className="float-right"><ShareLink title={c.name} qr /></div>
 
       <section className="card space-y-4 p-4" aria-label={t('cp.about')}>
         {isOfficial && <p className="inline-flex items-center gap-1.5 text-[0.9375rem] font-bold text-accent" data-testid="official-badge"><BadgeCheck className="h-5 w-5" aria-hidden /> {t('cd.official')}</p>}
@@ -101,7 +103,7 @@ export default function CirclePage() {
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[rgb(var(--fill)/0.08)] p-3" data-testid="circle-meet">
             <CalendarDays className="h-5 w-5 text-accent" aria-hidden />
             <div className="min-w-0 flex-1">
-              {meet ? (<><p className="font-semibold">{t(past ? 'cp.lastMeet' : 'cp.nextMeet')}{meet}</p>{c.meet_note && <p className="text-[0.9375rem] text-muted">{c.meet_note}</p>}
+              {meet ? (<><p className="font-semibold">{t(past ? 'cp.lastMeet' : 'cp.nextMeet')}{meet}</p>{!past && c.meet_at && <CountdownChip at={c.meet_at} />}{c.meet_note && <p className="text-[0.9375rem] text-muted">{c.meet_note}</p>}
                 {!past && c.meet_at && <Button size="sm" variant="ghost" className="!min-h-11 !px-0" icon={<CalendarPlus className="h-4 w-4" aria-hidden />}
                   onClick={() => void download(icsName(c.name), icsFile(eventsToIcs([{ id: c.id, title: c.name, description: c.meet_note ?? '', venue: '', starts_at: c.meet_at!, ends_at: null }], new Date(), t('ics.alarm'))))}>{t('cm.add')}</Button>}</>)
                 : <p className="text-muted">{t('cp.noMeet')}</p>}
@@ -164,7 +166,7 @@ export default function CirclePage() {
                 <li key={m.user_id} className="flex items-center gap-3 p-3">
                   <Avatar name={m.full_name} id={m.user_id} url={m.avatar_url} size="md" />
                   <div className="min-w-0 flex-1">
-                    <Link to={`/u/${m.user_id}`} className="-my-2.5 block truncate py-2.5 font-semibold">{m.full_name}</Link>
+                    <span className="flex items-center gap-1"><Link to={`/u/${m.user_id}`} className="-my-2.5 block min-w-0 truncate py-2.5 font-semibold">{m.full_name}</Link><VerifyMark id={m.user_id} /></span>
                     <p className="truncate text-[0.875rem] text-muted">{m.branch} · {t('find.s.year').replace('{n}', String(m.year))}</p>
                   </div>
                   {m.role !== 'member' && <Chip tone={m.role === 'owner' ? 'accent' : 'vibe'}>{m.role === 'owner' ? <Crown className="mr-1 inline h-3.5 w-3.5" aria-hidden /> : <Shield className="mr-1 inline h-3.5 w-3.5" aria-hidden />}{t(m.role === 'owner' ? 'cp.owner' : 'cp.mod')}</Chip>}

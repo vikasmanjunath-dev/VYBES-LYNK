@@ -212,7 +212,10 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         // clean up older avatar files (best effort)
         try {
           const { data: files } = await sb.storage.from('avatars').list(id);
-          const old = (files ?? []).filter((f) => `${id}/${f.name}` !== path).map((f) => `${id}/${f.name}`);
+          // the photo the profile shows stays: if saving the new one fails it must still load (the database queues it on replace)
+          const { data: row } = await sb.from('profiles').select('avatar_url').eq('id', id).maybeSingle();
+          const shown = String((row as { avatar_url?: string | null } | null)?.avatar_url ?? '');
+          const old = (files ?? []).map((f) => `${id}/${f.name}`).filter((p) => p !== path && !shown.endsWith(`/${p}`));
           if (old.length) await sb.storage.from('avatars').remove(old);
         } catch { /* ignore */ }
         return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;

@@ -1,3 +1,5 @@
+import { notifyPermission, requestNotify, testNotify } from '../lib/browserNotify';
+import { quietNow } from '../lib/trust';
 import { deviceLocale } from '../lib/badgeText';
 import { shareOrCopy } from '../lib/share';
 import { QrCode as QrCodeIcon, Share2 } from 'lucide-react';
@@ -104,6 +106,25 @@ export function InviteSection() {
         <Button icon={<Share2 className="h-4 w-4" aria-hidden />} onClick={() => void share()}>{t('inv.share')}</Button>
         <ButtonLink to="/join" icon={<QrCodeIcon className="h-4 w-4" aria-hidden />}>{t('inv.qr')}</ButtonLink>
       </div>
+    </div>
+  );
+}
+
+export function TestAlert() {
+  const { t } = useT();
+  const { userId } = useAuth();
+  const [said, setSaid] = useState('');
+  async function send() {
+    const perm = notifyPermission() === 'default' ? await requestNotify() : notifyPermission();
+    if (perm !== 'granted') { setSaid(t(perm === 'unsupported' ? 'na.none' : 'na.blocked')); return; }
+    if (quietNow(userId ?? '')) { setSaid(t('na.quiet')); return; }
+    testNotify(t('na.title'), t('na.body'));
+    setSaid(t('na.sent'));
+  }
+  return (
+    <div className="card mt-2 p-4">
+      <Button size="sm" variant="secondary" className="!min-h-11" onClick={() => void send()}>{t('na.btn')}</Button>
+      <p role="status" className="mt-1 text-[0.8125rem] text-muted">{said}</p>
     </div>
   );
 }

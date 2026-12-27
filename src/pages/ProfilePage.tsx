@@ -17,9 +17,11 @@ import { useT } from '../hooks/useT';
 import { LANGS, type Lang } from '../lib/i18n';
 import { setReduceMotion, useReduceMotionPref } from '../lib/motionPref';
 import { loadTextSize, saveTextSize, TEXT_SIZES, type TextSize } from '../lib/textSize';
+import { PersonCard } from '../components/PersonCard';
+import { Modal } from '../components/ui/Modal';
 import { FeedbackSection } from '../components/FeedbackSection';
 import { DeviceDataSection } from '../components/DeviceDataSection';
-import { InviteSection, MyReportsSection, NotifyTypesSection, QuietHoursSection } from '../components/TrustSections';
+import { InviteSection, MyReportsSection, NotifyTypesSection, QuietHoursSection, TestAlert } from '../components/TrustSections';
 import { Avatar } from '../components/ui/Avatar';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { Segmented, ToggleChip } from '../components/ui/Chip';
@@ -38,6 +40,41 @@ import { PhotoError, resizeImage } from '../lib/image';
 import { useTheme, type ThemePref } from '../lib/theme';
 import { cleanInterests, validateProfileText } from '../lib/validation';
 
+const JUMPS = [['privacy', 'prof.privacy'], ['verification', 'prof.verification'], ['notifications', 'prof.notifications'], ['appearance', 'prof.appearance'], ['account', 'prof.account']] as const;
+
+/** Row of shortcuts to the long page's sections; focus goes to the heading so a screen reader follows. */
+function Jumps() {
+  const { t } = useT();
+  const jump = (id: string) => {
+    const h = document.getElementById(`${id}-heading`);
+    if (!h) return;
+    h.tabIndex = -1;
+    h.scrollIntoView?.({ block: 'start' });
+    h.focus({ preventScroll: true });
+  };
+  return (
+    <nav aria-label={t('pr.jump')} className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1">
+      {JUMPS.map(([id, label]) => <button key={id} type="button" onClick={() => jump(id)} className="min-h-11 shrink-0 rounded-full bg-[rgb(var(--fill)/0.12)] px-4 text-[0.875rem] font-semibold">{t(label)}</button>)}
+    </nav>
+  );
+}
+
+/** The saved profile exactly as others get it: the public card, without its buttons. */
+function Preview() {
+  const { t } = useT();
+  const { profile } = useAuth();
+  const [open, setOpen] = useState(false);
+  if (!profile) return null;
+  return (
+    <>
+      <Button size="sm" variant="secondary" className="mb-3 !min-h-11" onClick={() => setOpen(true)}>{t('pr.preview')}</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title={t('pr.preview')}>
+        {open && <PersonCard person={profile} preview />}
+      </Modal>
+    </>
+  );
+}
+
 export default function ProfilePage() {
   const { t } = useT();
   const { profile, setProfile, signOut } = useAuth();
@@ -47,6 +84,8 @@ export default function ProfilePage() {
 
   return (
     <Page title={t('pr.title')} subtitle={t('pr.sub')}>
+      <Jumps />
+      <Preview />
       <EditProfile key={profile.id} />
       <Section title={t('prof.milestones')} id="badges-heading"><BadgesSection /></Section>
       <Section title={t('prof.card')} id="card-heading"><ShareCard /></Section>
@@ -56,7 +95,7 @@ export default function ProfilePage() {
       <Section title={t('prof.blocked')} id="blocked-heading"><BlockedSection /></Section>
       <Section title={t('prof.muted')} id="muted-heading"><MutedSection /></Section>
       <Section title={t('prof.invite')} id="invite-heading"><InviteSection /></Section>
-      <Section title={t('prof.notifications')} id="notifications-heading"><NotifyTypesSection /><QuietHoursSection /></Section>
+      <Section title={t('prof.notifications')} id="notifications-heading"><NotifyTypesSection /><QuietHoursSection /><TestAlert /></Section>
       <Section title={t('prof.device')} id="device-heading"><DeviceDataSection /></Section>
       <Section title={t('prof.reports')} id="reports-heading"><MyReportsSection /></Section>
       <Section title={t('prof.appearance')} id="appearance-heading"><AppearanceSection /></Section>

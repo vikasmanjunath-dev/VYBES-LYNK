@@ -2,8 +2,8 @@ import { readSession } from '../lib/sessionState';
 import { FreeNow } from '../components/FreeNow';
 import { isString } from '../hooks/useSessionState';
 import { useGroupUnread } from '../hooks/useGroupUnread';
-import { useState } from 'react';
-import { arrangeConnections } from '../lib/connectionList';
+import { useState, lazy, Suspense } from 'react';
+import { arrangeConnections, loadStars, toggleStar } from '../lib/connectionList';
 import { MEMBER_SEARCH_FROM } from '../lib/circles';
 import { DailyPrompt } from '../components/DailyPrompt';
 import { ModeratorCard } from '../components/ModeratorCard';
@@ -14,7 +14,7 @@ import { oldestFirst } from '../lib/requestAge';
 import { connectionsLeft } from '../lib/circleGoal';
 import { VibeQuiz } from '../components/VibeQuiz';
 import { Roll } from '../lib/motion';
-import { Bell, MapPin, MessageCircle, Search, Users } from 'lucide-react';
+import { Bell, MapPin, MessageCircle, Search, Users, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ForYou } from '../components/ForYou';
 import { WeeklyDigest } from '../components/WeeklyDigest';
@@ -41,10 +41,14 @@ function greetingKey() {
   return h < 5 ? 'dh.night' : h < 12 ? 'dh.morning' : h < 17 ? 'dh.noon' : 'dh.evening';
 }
 
+const DueToday = lazy(() => import('../components/DueToday').then((m) => ({ default: m.DueToday })));
+
 export default function DashboardPage() {
   const { t } = useT();
   const [who, setWho] = useState('');
+  const [stars, setStars] = useState<Set<string> | null>(null);
   const { profile, userId } = useAuth();
+  const starred = stars ?? loadStars(userId ?? '');
   const { unseen } = useActivity(userId);
   const social = useSocial();
   const active = useLiveQuery(() => api.presence.activeCount(), [], { poll: { activeMs: 30_000, idleMs: 120_000, idleAfterMs: 120_000 } });
@@ -77,6 +81,8 @@ export default function DashboardPage() {
           <Link to="/map" className="block"><span className="flex h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-accent/12 px-4 text-[1.0625rem] font-semibold text-accent transition active:scale-[.97]"><MapPin className="h-[18px] w-[18px]" aria-hidden />{t('dh.map')}</span></Link>
         </div>
         <Link to="/search" className="mt-2 flex min-h-[44px] items-center justify-center text-center text-[0.9375rem] font-semibold text-accent"><span><Search className="mr-2 inline h-4 w-4 align-[-3px]" aria-hidden />{t('dash.search')}</span></Link>
+        <Suspense fallback={null}><DueToday /></Suspense>
+        <Link to="/tools" className="flex min-h-[44px] items-center justify-center text-[0.9375rem] font-semibold text-accent">{t('nav.tools')}</Link>
         <Link to="/activity" className="flex min-h-[44px] items-center justify-center gap-2 text-[0.9375rem] font-semibold text-accent"><Bell className="h-4 w-4" aria-hidden />{t('act.title')}{unseen > 0 && <span className="rounded-full bg-grad px-2 py-0.5 text-[0.75rem] text-white" data-testid="activity-unseen">{unseen > 9 ? '9+' : unseen}</span>}</Link>
       </section>
       <ProfileNudge />
@@ -141,7 +147,7 @@ export default function DashboardPage() {
             </>
           )}
           <ul className="card rows overflow-hidden" data-testid="connections-list">
-            {arrangeConnections(social.connected, (c) => (c.requester_id === userId ? c.receiver_id : c.requester_id), (id) => social.people[id]?.full_name ?? '', social.unread, who).map((c) => {
+            {arrangeConnections(social.connected, (c) => (c.requester_id === userId ? c.receiver_id : c.requester_id), (id) => social.people[id]?.full_name ?? '', social.unread, who, starred).map((c) => {
               const otherId = c.requester_id === userId ? c.receiver_id : c.requester_id;
               const p = social.people[otherId];
               return (
@@ -155,6 +161,10 @@ export default function DashboardPage() {
                       {readSession(`draft:chat:${otherId}`, '', isString).trim() && <span data-testid="draft-mark" className="block text-[0.8125rem] font-semibold text-accent">{t('dh.draft')}</span>}
                     </span>
                   </Link>
+                  <button type="button" aria-pressed={starred.has(otherId)} aria-label={t('dh.star').replace('{name}', () => p?.full_name ?? t('ts.student'))} onClick={() => setStars(toggleStar(userId ?? '', otherId))}
+                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${starred.has(otherId) ? 'text-accent' : 'text-muted'}`}>
+                    <Star className={`h-5 w-5 ${starred.has(otherId) ? 'fill-current' : ''}`} aria-hidden />
+                  </button>
                   <Link to={`/chat/${otherId}`} aria-label={t(social.unread[otherId] ? 'dh.msgN' : 'dh.msg').replace('{n}', String(social.unread[otherId] ?? 0)).replace('{name}', () => p?.full_name ?? t('ts.student'))}
                     className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/12 text-accent transition active:scale-90 hover:bg-accent/15">
                     <MessageCircle className="h-5 w-5" aria-hidden />

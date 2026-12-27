@@ -1,11 +1,23 @@
 import { MoreHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useT } from '../hooks/useT';
 
 /**
  * A chat bubble that opens the message actions. With a photo the bubble cannot be one button, because the photo is a
  * button itself: the photo stands alone and a full-width row under it (caption, time, "⋯") opens the actions.
  */
-export function MessageBubble({ photo, className, open, onToggle, children }: { photo: ReactNode; className: string; open: boolean; onToggle: () => void; children: ReactNode }) {
+export function MessageBubble({ linked, photo, className, open, onToggle, children }: { linked?: boolean; photo: ReactNode; className: string; open: boolean; onToggle: () => void; children: ReactNode }) {
+  const { t } = useT();
+  // a link cannot sit inside a button: the text stands alone and a row under it opens the actions
+  if (linked) return (
+    <div className={className}>
+      {photo}
+      <div>{children}</div>
+      <button type="button" aria-expanded={open} aria-label={t('gc.actions')} onClick={onToggle} className="flex min-h-11 w-full items-center justify-end">
+        <MoreHorizontal className="h-5 w-5" aria-hidden />
+      </button>
+    </div>
+  );
   if (!photo) return <button type="button" aria-expanded={open} onClick={onToggle} className={className}>{children}</button>;
   return (
     <div className={className}>

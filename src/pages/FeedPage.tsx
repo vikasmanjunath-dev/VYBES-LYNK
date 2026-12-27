@@ -6,7 +6,7 @@ import { FeedComposer } from '../components/FeedComposer';
 import { GroupsSwitch } from '../components/GroupsSwitch';
 import { Page } from '../components/layout/Page';
 import { Button } from '../components/ui/Button';
-import { Segmented } from '../components/ui/Chip';
+import { Segmented, ToggleChip } from '../components/ui/Chip';
 import { CardSkeletons, EmptyState, ErrorState } from '../components/ui/Feedback';
 import { TextAreaField } from '../components/ui/Field';
 import { Modal } from '../components/ui/Modal';
@@ -34,7 +34,9 @@ export default function FeedPage() {
   if (list.error) failedKind.current = kind; else if (fresh) failedKind.current = null;
   const error = fresh ? null : list.error;
   const waiting = list.data === null || (!fresh && failedKind.current === kind);
-  const rows = list.data?.rows ?? [];
+  const [onlyMine, setOnlyMine] = useState(false);
+  const all = list.data?.rows ?? [];
+  const rows = onlyMine ? all.filter((p) => p.is_mine) : all;
   const fail = (e: unknown) => toast({ title: friendlyMessage(e), tone: 'error' });
 
   const actions: FeedActions = {
@@ -58,9 +60,11 @@ export default function FeedPage() {
       <GroupsSwitch current="feed" />
       <Segmented<FeedKind> label={t('fd.tabs')} value={kind} onChange={setKind}
         options={[{ value: 'story', label: t('fd.story') }, { value: 'poll', label: t('fd.poll') }, { value: 'confession', label: t('fd.confession') }]} />
+      <div className="mt-2"><ToggleChip selected={onlyMine} onClick={() => setOnlyMine((v) => !v)}>{t('fd.mine')}</ToggleChip></div>
       <div className="mt-4" aria-live="polite">
         {error ? <ErrorState message={error} onRetry={list.reload} />
           : waiting ? <CardSkeletons count={3} />
+          : rows.length === 0 && all.length > 0 ? <p className="px-1 text-sm text-muted">{t('fd.noMine')}</p>
           : rows.length === 0 ? <EmptyState title={t('ev.nothing')} action={<Button size="sm" onClick={() => setComposing(true)}>{t(`fd.new.${kind}`)}</Button>}>{t(`fd.empty.${kind}`)}</EmptyState>
           : (
             <ul className="space-y-3" data-testid="feed-list">

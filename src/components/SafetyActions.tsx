@@ -1,6 +1,7 @@
-import { Flag, MoreHorizontal, ShieldBan } from 'lucide-react';
+import { Flag, LifeBuoy, MoreHorizontal, ShieldBan } from 'lucide-react';
 import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useInRouterContext, useNavigate } from 'react-router-dom';
 import { useSocial } from '../context/SocialContext';
 import { useT } from '../hooks/useT';
 import { useToast } from '../context/ToastContext';
@@ -15,6 +16,7 @@ import { Modal } from './ui/Modal';
 /** Block + Report, available on every profile and card, behind one "More" button (each opens its own confirmation). */
 export function SafetyActions({ person, onBlocked }: { person: Pick<Profile, 'id' | 'full_name'>; onBlocked?: () => void }) {
   const social = useSocial();
+  const routed = useInRouterContext();
   const { t } = useT();
   const named = (k: 'safe.more' | 'safe.report' | 'safe.block' | 'safe.blockQ' | 'safe.blocked') => t(k).replace('{name}', person.full_name);
   const { toast } = useToast();
@@ -52,6 +54,7 @@ export function SafetyActions({ person, onBlocked }: { person: Pick<Profile, 'id
   return (
     <>
       <MoreMenu label={named('safe.more')}>
+        {routed && <SafetyHelp />}
         <MenuItem icon={<Flag className="h-[18px] w-[18px]" aria-hidden />} onSelect={() => setDialog('report')}>{named('safe.report')}</MenuItem>
         <MenuItem danger icon={<ShieldBan className="h-[18px] w-[18px]" aria-hidden />} onSelect={() => setDialog('block')}>{named('safe.block')}</MenuItem>
       </MoreMenu>
@@ -84,6 +87,12 @@ export function SafetyActions({ person, onBlocked }: { person: Pick<Profile, 'id
   );
 }
 
+function SafetyHelp() {
+  const go = useNavigate();
+  const { t } = useT();
+  return <MenuItem icon={<LifeBuoy className="h-[18px] w-[18px]" aria-hidden />} onSelect={() => go('/safety')}>{t('safe.help')}</MenuItem>;
+}
+
 /** A small, accessible overflow menu: 44 px trigger, 44 px rows, Esc / outside click / scroll close it and focus returns to the trigger. */
 export function MoreMenu({ label, children }: { label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -96,8 +105,8 @@ export function MoreMenu({ label, children }: { label: string; children: React.R
   useEffect(() => {
     if (!open) return;
     const r = btn.current!.getBoundingClientRect();
-    const below = r.bottom + 8 + 2 * 48 + 12 <= window.innerHeight;
-    setPos({ top: below ? r.bottom + 6 : Math.max(8, r.top - 6 - 2 * 48 - 12), right: Math.max(8, window.innerWidth - r.right) });
+    const below = r.bottom + 8 + (menu.current?.childElementCount || 3) * 48 + 12 <= window.innerHeight;
+    setPos({ top: below ? r.bottom + 6 : Math.max(8, r.top - 6 - (menu.current?.childElementCount || 3) * 48 - 12), right: Math.max(8, window.innerWidth - r.right) });
     const onDown = (e: PointerEvent) => { if (!menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) close(false); };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.stopPropagation(); close(); return; }

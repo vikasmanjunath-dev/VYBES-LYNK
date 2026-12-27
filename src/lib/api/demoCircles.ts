@@ -82,6 +82,7 @@ export function purgeUserFromCircles(db: CircleStore, user: string) {
   db.circleReports = db.circleReports.filter((r) => r.reporter_id !== user);
   db.circleBans = db.circleBans.filter((b) => b.user_id !== user);
   db.circleLog = db.circleLog.filter((l) => l.user_id !== user);
+  for (const c of db.circles) if ((c as { created_by?: string | null }).created_by === user) (c as { created_by?: string | null }).created_by = null;   // on delete set null
 }
 
 export function createCirclesApi<Db extends CircleStore>(env: CircleEnv<Db>): Pick<Api, 'circles'> & { moderation: Pick<Api['moderation'], 'circleReports' | 'actCircle'> } {
@@ -183,7 +184,7 @@ export function createCirclesApi<Db extends CircleStore>(env: CircleEnv<Db>): Pi
         const note = p.meet_note ? cleanName(p.meet_note) : null;
         const at = p.meet_at ? new Date(p.meet_at).getTime() : null;
         if (desc.length > 280 || (note?.length ?? 0) > 120 || !TOPICS.has(p.topic)
-            || (at !== null && (Number.isNaN(at) || at < Date.now() - 3600_000 || at > Date.now() + 90 * 86400_000))) throw new ApiError('invalid_circle');
+            || (at !== null && (Number.isNaN(at) || (at < Date.now() - 3600_000 && Math.floor(at / 60_000) !== Math.floor(Date.parse(c.meet_at ?? '') / 60_000)) || at > Date.now() + 90 * 86400_000))) throw new ApiError('invalid_circle');
         c.description = desc; c.meet_note = note; c.meet_at = at === null ? null : new Date(at).toISOString();
         if (role === 'owner') c.topic = p.topic;
         env.save();

@@ -9,24 +9,27 @@ import { SelectField, TextAreaField, TextField } from './ui/Field';
 import { Modal } from './ui/Modal';
 
 /** Create an event (no `event`) or edit one: the host can change everything except the title and category. */
-export function EventEditor({ open, onClose, event, onCreate, onSave }: {
+export function EventEditor({ open, onClose, event, copy, onCreate, onSave }: {
   open: boolean; onClose: () => void; event?: CampusEvent;
+  /** An old event to start a new one from: everything but its date and time. */
+  copy?: CampusEvent;
   onCreate?: (d: EventDraft) => Promise<void>; onSave?: (p: EventPatch) => Promise<void>;
 }) {
   const editing = !!event;
   const { t } = useT();
-  const [category, setCategory] = useState<EventCategory>(event?.category ?? 'social');
+  const base = event ?? copy;
+  const [category, setCategory] = useState<EventCategory>(base?.category ?? 'social');
   const initial: EventForm = {
-    title: event?.title ?? '', venue: event?.venue ?? '', description: event?.description ?? '', starts: toLocalInput(event?.starts_at),
-    ends: toLocalInput(event?.ends_at), capacity: event?.capacity ? String(event.capacity) : '',
+    title: base?.title ?? '', venue: base?.venue ?? '', description: base?.description ?? '', starts: toLocalInput(event?.starts_at),
+    ends: toLocalInput(event?.ends_at), capacity: base?.capacity ? String(base.capacity) : '',
   };
   // A half-written new event survives closing the dialog (this tab only); edits always start from the saved event.
-  const [f, setF] = useSessionState<EventForm>(event ? 'draft:edit:event' : 'draft:new:event', initial, isSameShape(initial), (v) => !!event || (v.title === '' && v.description === ''));
+  const [f, setF] = useSessionState<EventForm>(event ? 'draft:edit:event' : copy ? 'draft:again:event' : 'draft:new:event', initial, isSameShape(initial), (v) => !!base || (v.title === '' && v.description === ''));
   const set = (k: keyof EventForm) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const close = () => { if (!busy) onClose(); };   // closing mid-save would drop the typed text if the save then fails
-  const errors = validateEventForm(f, Date.now(), event?.going_count ?? 0);
+  const errors = validateEventForm(f, Date.now(), event?.going_count ?? 0, event?.starts_at);
   if (editing) delete errors.title;
   const bad = hasErrors(errors);
 

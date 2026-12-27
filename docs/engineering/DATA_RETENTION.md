@@ -8,6 +8,7 @@ Current as of: d0c6f7f, 2026-12-20 (header added by retrofit; body not re-audite
 
 | Data | Where | Retention | Mechanism |
 |---|---|---|---|
+| Student tools (attendance, notes, budget and the rest) | On the device only, `vl-my:<uid>:*` | Until erased by the student or the account is deleted | Back up and erase tool; account deletion |
 | Account, profile, interests | `profiles`, `profile_private` | Until account deletion | `delete_my_account()` cascade |
 | Live position | `presence` | Latest only; NULL unless live and not ghost; stale rows ignored after 3 min | trigger, 2-min sweep (pg_cron), reads ignore stale |
 | Connections, blocks | `connections`, `blocks` | Until deletion/unconnect | cascade |

@@ -4,7 +4,7 @@ import type { Key, Lang } from './i18n';
 
 /** Translation key for a card badge written by phaseBadge / statusBadge. */
 const KEYS: Record<string, Key> = {
-  Cancelled: 'bg.cancelled', 'Happening now': 'bg.live', Ended: 'cd.ended', 'You host': 'bg.host', "You're going": 'bg.going', Interested: 'bg.interested',
+  Cancelled: 'bg.cancelled', 'Happening now': 'bg.live', Ended: 'cd.ended', 'You host': 'bg.host', "You're going": 'bg.going', Interested: 'bg.interested', Waitlisted: 'bg.waitlisted',
   Closed: 'bg.closed', 'Team full': 'bg.teamFull', 'You posted': 'bg.posted', "You're in": 'bg.in', Waiting: 'bg.waiting', 'Not this time': 'bg.declined',
 };
 

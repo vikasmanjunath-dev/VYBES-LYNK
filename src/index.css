@@ -162,3 +162,10 @@ div.leaflet-container { font-family: inherit; background: rgb(var(--surface-2));
   [role='radio'][aria-checked='true'] > span { background: transparent !important; box-shadow: none; }
   nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 4px; }
 }
+
+/* Printing a sheet from a student tool or a poster shows only that sheet. */
+@media print {
+  body:has(.vl-print) * { visibility: hidden; }
+  body:has(.vl-print) .vl-print, body:has(.vl-print) .vl-print * { visibility: visible; }
+  body:has(.vl-print) .vl-print { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+}

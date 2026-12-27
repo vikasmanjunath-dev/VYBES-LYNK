@@ -1,4 +1,5 @@
 import { ArrowLeft, CalendarClock, Check, Flag, Pencil, Users, X } from 'lucide-react';
+import { VerifyMark } from '../components/VerifyMark';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/layout/Page';
@@ -39,6 +40,7 @@ export default function TeamupPage() {
   const responseRows = responsesLoaded ? responses.data!.rows : [];
   const team = useLiveQuery(() => (showTeam ? api.teamups.team(id) : Promise.resolve([] as TeamupMember[])), [id, showTeam, t?.accepted_count], { poll: POLL });
   const [busy, setBusy] = useState<string | null>(null);
+  const [again, setAgain] = useState(false);
   const [dialog, setDialog] = useState<'edit' | 'apply' | 'report' | 'close' | null>(null);
   const [text, setText] = useState('');
   const openDialog = (d: 'edit' | 'apply' | 'report' | 'close') => { setText(''); setDialog(d); };
@@ -74,7 +76,7 @@ export default function TeamupPage() {
         </MoreMenu>
       ) : undefined}>
       <Link to="/teamups" className="hit44 mb-3 inline-flex items-center gap-1 text-[0.9375rem] font-medium text-accent"><ArrowLeft className="h-4 w-4" aria-hidden /> {tr('tp.all')}</Link>
-      <div className="float-right"><ShareLink title={t.title} /></div>
+      <div className="float-right"><ShareLink title={t.title} qr /></div>
 
       <section className="card space-y-4 p-4" aria-label={tr('tp.about')}>
         {t.details ? <p className="whitespace-pre-line text-[1rem] leading-relaxed">{t.details}</p> : <p className="text-muted">{tr('tp.noDetails')}</p>}
@@ -102,6 +104,7 @@ export default function TeamupPage() {
               {live && <Button variant="danger" loading={busy === 'c'} onClick={() => openDialog('close')}>{tr('bd.close')}</Button>}
               {t.status === 'closed' && <Button loading={busy === 'c'} onClick={() => run('c', () => api.teamups.close(t.id, false), tr('bd.reopened'))}>{tr('bd.reopen')}</Button>}
               {t.status === 'expired' && <p className="text-[0.9375rem] text-muted">{tr('tp.expiredS')}</p>}
+              {(t.status === 'closed' || t.status === 'expired') && <Button variant="secondary" onClick={() => setAgain(true)}>{tr('again.btn')}</Button>}
             </>
           )}
         </div>
@@ -119,7 +122,7 @@ export default function TeamupPage() {
                     <div className="flex items-center gap-3">
                       <Avatar name={r.full_name} id={r.user_id} url={r.avatar_url} size="md" />
                       <div className="min-w-0 flex-1">
-                        <Link to={`/u/${r.user_id}`} className="-my-2.5 block truncate py-2.5 font-semibold">{r.full_name}</Link>
+                        <span className="flex items-center gap-1"><Link to={`/u/${r.user_id}`} className="-my-2.5 block min-w-0 truncate py-2.5 font-semibold">{r.full_name}</Link><VerifyMark id={r.user_id} /></span>
                         <p className="truncate text-[0.875rem] text-muted">{r.branch} · {yearText(r.year)}</p>
                       </div>
                       {r.status !== 'pending' && <Chip tone={r.status === 'accepted' ? 'accent' : 'default'}>{tr(r.status === 'accepted' ? 'tp.accepted' : 'tp.declined')}</Chip>}
@@ -154,7 +157,7 @@ export default function TeamupPage() {
               <li key={m.user_id} className="flex items-center gap-3 p-3">
                 <Avatar name={m.full_name} id={m.user_id} url={m.avatar_url} size="md" />
                 <div className="min-w-0 flex-1">
-                  <Link to={`/u/${m.user_id}`} className="-my-2.5 block truncate py-2.5 font-semibold">{m.full_name}</Link>
+                  <span className="flex items-center gap-1"><Link to={`/u/${m.user_id}`} className="-my-2.5 block min-w-0 truncate py-2.5 font-semibold">{m.full_name}</Link><VerifyMark id={m.user_id} /></span>
                   <p className="truncate text-[0.875rem] text-muted">{m.branch} · {yearText(m.year)}</p>
                 </div>
                 {m.is_author && <Chip tone="accent">{tr('tp.author')}</Chip>}
@@ -168,6 +171,9 @@ export default function TeamupPage() {
 
       {dialog === 'edit' && (
         <TeamupEditor open post={t} onClose={() => setDialog(null)} onSave={async (p) => { await api.teamups.update(t.id, p); toast({ title: tr('tp.updated'), tone: 'success' }); post.reload(); }} />
+      )}
+      {again && (
+        <TeamupEditor open copy={t} onClose={() => setAgain(false)} onCreate={async (d) => { const next = await api.teamups.create(d); toast({ title: tr('ts.tm'), body: tr('ts.tmB'), tone: 'success' }); nav(`/teamups/${next}`); }} />
       )}
       <Modal open={dialog === 'apply'} onClose={() => { if (!busy) setDialog(null); }} title={tr('tp.joinT')}>
         <TextAreaField label={tr('tp.note')} rows={3} value={text} maxLength={TEAMUP_LIMITS.note} onChange={(e) => setText(e.target.value)}

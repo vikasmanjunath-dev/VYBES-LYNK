@@ -12,9 +12,9 @@ import { Link } from 'react-router-dom';
 import { Page } from '../components/layout/Page';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
-import { Chip, Segmented } from '../components/ui/Chip';
+import { Chip, Segmented, ToggleChip } from '../components/ui/Chip';
 import { EmptyState, ErrorState, Spinner } from '../components/ui/Feedback';
-import { TextField } from '../components/ui/Field';
+import { SelectField, TextField } from '../components/ui/Field';
 import { Modal } from '../components/ui/Modal';
 import { useToast } from '../context/ToastContext';
 import { useAsync } from '../hooks/useAsync';
@@ -29,14 +29,42 @@ type Filter = 'open' | 'actioned' | 'dismissed';
 
 type Kind = 'verify' | 'appeals' | 'people' | 'circles' | 'teamups' | 'events' | 'boards' | 'feed' | 'feedback';
 
+/** Open reports per queue. A queue this person may not read, or that failed, simply has no number. */
+async function openCounts(): Promise<Partial<Record<Kind, number>>> {
+  const queues: [Kind, () => Promise<unknown[]>][] = [
+    ['people', () => api.moderation.reports('open')], ['circles', () => api.moderation.circleReports('open')], ['teamups', () => api.moderation.teamupReports('open')],
+    ['events', () => api.moderation.eventReports('open')], ['boards', () => api.moderation.boardReports('open')], ['feed', () => api.feed.adminReports('open')],
+  ];
+  const done = await Promise.all(queues.map(async ([k, f]) => [k, await f().then((r) => r.length, () => 0)] as const));
+  return Object.fromEntries(done);
+}
+
+const hits = (q: string, ...texts: (string | null)[]) => !q.trim() || texts.join('\n').toLowerCase().includes(q.trim().toLowerCase());
+
+/** Ready wording for the note box: picking one only fills it; it can be edited and nothing is sent by itself. */
+function Templates({ warn, onPick }: { warn?: boolean; onPick: (text: string) => void }) {
+  const { m } = useModT();
+  const keys: ModKey[] = warn ? ['tplWarnRespect', 'tplWarnContact'] : ['tplNoteNone', 'tplNoteRule'];
+  return (
+    <SelectField label={m('template')} value="" onChange={(e) => { if (e.target.value) onPick(e.target.value); }}>
+      <option value="">{m('tplNone')}</option>
+      {keys.map((k) => <option key={k} value={m(k)}>{m(k)}</option>)}
+    </SelectField>
+  );
+}
+
 export default function AdminPage() {
   const [kind, setKind] = useState<Kind>('people');
   const [view, setView] = useState<'review' | 'insights'>('review');
   const { m } = useModT();
   const viewToggle = <div className="mb-3"><Segmented<'review' | 'insights'> label={m('area')} value={view} onChange={setView} options={[{ value: 'review', label: m('review') }, { value: 'insights', label: m('insights') }]} /></div>;
+  const counts = useAsync(openCounts, [kind]);
   const toggle = (
     <div className="mb-3">
-      <Segmented<Kind> scroll label={m('what')} value={kind} onChange={setKind} options={[{ value: 'people', label: m('people') }, { value: 'verify', label: m('verify') }, { value: 'appeals', label: m('appeals') }, { value: 'circles', label: m('circles') }, { value: 'teamups', label: m('teamups') }, { value: 'events', label: m('events') }, { value: 'boards', label: m('boards') }, { value: 'feed', label: m('feed') }, { value: 'feedback', label: m('feedback') }]} />
+      <Segmented<Kind> scroll label={m('what')} value={kind} onChange={setKind} options={(['people', 'verify', 'appeals', 'circles', 'teamups', 'events', 'boards', 'feed', 'feedback'] as const).map((value) => {
+        const n = counts.data?.[value];
+        return { value, label: n ? `${m(value)} (${n})` : m(value) };
+      })} />
     </div>
   );
   if (view === 'insights') return <InsightsPanel toggle={viewToggle} />;
@@ -54,7 +82,12 @@ function PeopleModeration({ toggle }: { toggle: ReactNode }) {
   const reportIds = (reports.data ?? []).map((r) => r.id).join();
   // refetched with every reload of the list: a photo can join a report that is already open
   const photos = useAsync(() => (reportIds ? api.moderation.reportPhotos(reportIds.split(',')) : Promise.resolve([])), [reports.data]);
-  const list = filter === 'open' ? oldestFirst(reports.data ?? []) : reports.data ?? [];
+  const loaded = filter === 'open' ? oldestFirst(reports.data ?? []) : reports.data ?? [];
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState<string | null>(null);
+  const categories = [...new Set(loaded.map((r) => r.category))];
+  const active = cat && categories.includes(cat as AdminReport['category']) ? cat : null;
+  const list = loaded.filter((r) => (!active || r.category === active) && hits(q, r.reported_name, r.reporter_name, r.reason));
   const [target, setTarget] = useState<{ report: AdminReport; action: AdminAction } | null>(null);
 
   if (reports.error) {
@@ -74,6 +107,13 @@ function PeopleModeration({ toggle }: { toggle: ReactNode }) {
         <Segmented<Filter> label={m('reportStatus')} value={filter} onChange={setFilter}
           options={[{ value: 'open', label: m('open') }, { value: 'actioned', label: m('actioned') }, { value: 'dismissed', label: m('dismissed') }]} />
       </div>
+      {loaded.length > 0 && (
+        <div className="mb-3 space-y-2">
+          <TextField label={m('findQ')} type="search" maxLength={80} value={q} onChange={(e) => setQ(e.target.value)} />
+          {categories.length > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label={m('byCategory')}>{categories.map((c) => <ToggleChip key={c} selected={active === c} onClick={() => setCat(active === c ? null : c)}>{v(c)}</ToggleChip>)}</div>}
+          <p className="text-[0.8125rem] text-muted" role="status" data-testid="shown-count">{m('shownN', { n: list.length, t: loaded.length })}</p>
+        </div>
+      )}
       {reports.loading && !reports.data ? <Spinner /> :
         list.length === 0 ? <EmptyState icon={<ShieldCheck className="h-6 w-6" aria-hidden />} title={m('nothing')}>{m('noReports', { filter: v(filter) })}</EmptyState> : (
           <>
@@ -134,12 +174,14 @@ function ActModal({ target, onClose, onDone }: { target: { report: AdminReport; 
       onDone();
     } catch (e) {
       toast({ title: toApiError(e).code === 'forbidden' ? m('cantAct') : friendlyMessage(e), tone: 'error' });
+      if (toApiError(e).code === 'invalid_transition') { onDone(); return; }   // someone else decided it: show the list as it is now
       setBusy(false);
     }
   }
   return (
     <Modal open onClose={close} title={`${m(action)} ${report.reported_name}?`}>
       {action === 'suspend' && <TextField label={m('days')} type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />}
+      <div className="mt-3"><Templates warn={action === 'warn'} onPick={setNote} /></div>
       <div className="mt-3"><TextField label={action === 'warn' ? m('warnMsg') : m('note')} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} data-autofocus /></div>
       {action === 'remove_photo' && <p className="mt-2 text-[0.8125rem] text-muted">{m('photoRemoved')}</p>}
       <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -215,7 +257,9 @@ function ContentModeration({ toggle, kind, before }: { toggle: ReactNode; kind: 
   const label: Record<CircleAction, string> = { dismiss: m('dismiss'), hide: m('hide', { noun: word }), restore: m('restoreNoun', { noun: word }) };
   const [filter, setFilter] = useState<Filter>('open');
   const reports = useAsync(() => kind.fetch(filter), [filter, noun]);
-  const list = filter === 'open' ? oldestFirst(reports.data ?? []) : reports.data ?? [];
+  const loaded = filter === 'open' ? oldestFirst(reports.data ?? []) : reports.data ?? [];
+  const [q, setQ] = useState('');
+  const list = loaded.filter((r) => hits(q, r.name, r.owner, r.reporter, r.reason));
   const [target, setTarget] = useState<{ report: ModItem; action: CircleAction } | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -242,6 +286,12 @@ function ContentModeration({ toggle, kind, before }: { toggle: ReactNode; kind: 
         <Segmented<Filter> label={m('reportStatus')} value={filter} onChange={setFilter}
           options={[{ value: 'open', label: m('open') }, { value: 'actioned', label: m('actioned') }, { value: 'dismissed', label: m('dismissed') }]} />
       </div>
+      {loaded.length > 0 && (
+        <div className="mb-3 space-y-2">
+          <TextField label={m('findQ')} type="search" maxLength={80} value={q} onChange={(e) => setQ(e.target.value)} />
+          <p className="text-[0.8125rem] text-muted" role="status" data-testid="shown-count">{m('shownN', { n: list.length, t: loaded.length })}</p>
+        </div>
+      )}
       {reports.loading && !reports.data ? <Spinner /> :
         list.length === 0 ? <EmptyState icon={<ShieldCheck className="h-6 w-6" aria-hidden />} title={m('nothing')}>{m('noNounReports', { filter: v(filter), noun: word })}</EmptyState> : (
           <>
@@ -277,6 +327,7 @@ function ContentModeration({ toggle, kind, before }: { toggle: ReactNode; kind: 
       {target && (
         <Modal open onClose={close} title={`${label[target.action]}: ${target.report.name}?`}>
           {target.action === 'hide' && <p className="mb-3 text-sm text-muted">{m(noun === 'circle' ? 'hiddenMembers' : 'hiddenAll')}</p>}
+          <div className="mb-3"><Templates onPick={setNote} /></div>
           <TextField label={m('note')} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
           <div className="mt-4 flex flex-wrap justify-end gap-2">
             <Button disabled={busy} onClick={close}>{m('cancel')}</Button>

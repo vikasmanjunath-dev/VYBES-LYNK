@@ -55,6 +55,7 @@ export default function SafetyPage() {
           <li>{t('sf.s2')}</li>
           <li>{t('sf.s3')}</li>
         </ul>
+        <Link to="/tools/help" className="inline-flex min-h-11 items-center font-bold text-accent hover:underline">{t('sf.tools')}</Link>
       </section>
     </main>
   );

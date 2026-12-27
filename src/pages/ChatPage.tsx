@@ -26,7 +26,7 @@ import { EarlierButton } from '../components/EarlierButton';
 import { CharsLeft } from '../components/CharsLeft';
 import { DayMark } from '../components/DayMark';
 import { JumpButton } from '../components/JumpButton';
-import { Highlight } from '../components/Highlight';
+import { hasLink, Linkify } from '../lib/linkify';
 import { searchMessages } from '../lib/chatSearch';
 import { firstUnreadId } from '../lib/chatUnread';
 import { icebreakers } from '../lib/trust';
@@ -223,9 +223,10 @@ export default function ChatPage() {
                   <li className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                     <DayMark at={m.created_at} previous={visible[i - 1]?.created_at} />
                     <MessageBubble open={open} onToggle={() => setPicker(open ? null : m.id)}
+                      linked={hasLink(m.body)}
                       photo={m.image_path ? <ChatPhoto path={m.image_path} mine={mine} /> : null}
                       className={`max-w-[80%] whitespace-pre-wrap break-words rounded-[20px] px-3.5 py-2 text-left text-[1.0625rem] leading-snug ${mine ? 'rounded-br-md bg-grad text-white' : 'rounded-bl-md bg-surface text-ink'}`}>
-                      {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Highlight text={m.body} query={find} />}
+                      {!(m.image_path && m.body === PHOTO_PLACEHOLDER) && <Linkify text={m.body} query={find} />}
                       <span className={`mt-0.5 block text-right text-[0.6875rem] ${mine ? 'text-white/85' : 'text-muted'}`}>{fmt(m.created_at)}</span>
                       <span className="sr-only">. {t(open ? 'ch.hideR' : 'ch.showR')}</span>
                     </MessageBubble>

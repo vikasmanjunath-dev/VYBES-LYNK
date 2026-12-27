@@ -17,6 +17,8 @@ Start here. Everything is Markdown in this folder; generated references are rebu
 | `USER_STORIES_AND_ACCEPTANCE.md` | Given/When/Then stories across modules |
 | `METRICS_AND_ANALYTICS.md` | North-star, funnel, KPI dictionary |
 | `ROADMAP_AND_BACKLOG.md` | Now/next/later, rejected ideas, owner decisions, tech debt |
+| `IDEAS.md` | Build-ready improvements to existing screens |
+| `FEATURES_101.md` | New capabilities backlog |
 | `GO_TO_MARKET_CAMPUS_LAUNCH.md` | Positioning, phases, channels, checklist |
 | `MODERATOR_HANDBOOK.md` | How moderators work the queues |
 | `FAQ_STUDENTS.md` | Student-facing answers |

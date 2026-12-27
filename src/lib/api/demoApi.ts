@@ -69,7 +69,7 @@ const demoSaved = new Map<string, SavedFilter[]>();
 const demoVibe = new Map<string, VibeResult>();
 const demoVotes = new Map<string, Set<string>>();   // note id -> voter ids
 const demoBoardPhotos = new Map<string, string>();   // post id -> fake storage path
-const demoMuted = new Set<string>();
+const demoMuted = new Set<string>();   // `${muter}:${muted}`, like the mutes table
 const demoPhotos = new Map<string, string>();   // fake storage path -> object URL (lives until reload)
 let demoPhotoSeq = 0;
 function demoStorePhoto(photo: Blob): string { const p = `demo/${++demoPhotoSeq}-${Date.now()}.jpg`; demoPhotos.set(p, URL.createObjectURL(photo)); return p; }
@@ -109,6 +109,7 @@ interface DemoDb extends CircleStore, TeamupStore, EventStore, BoardStore {
   /** Campus moderators only (admins.campus_id in SQL); an admin without an entry is a super admin. */
   adminCampus?: Record<string, string>;
   requestLog: { user_id: string; at: number }[];
+  searchLog?: { user_id: string; at: number; units: number }[];
   /** Added later; older saved demo data lacks it. */
   feedback?: { id: string; user_id: string; kind: FeedbackKind; body: string; page: string | null; status: 'new' | 'done'; created_at: string }[];
 }
@@ -237,6 +238,14 @@ function isGroupMember(db: DemoDb, scope: string, id: string, userId: string): b
   if (scope === 'teamup') return db.teamups.some((t) => t.id === id && t.status !== 'hidden' && (t.author_id === userId || db.teamupResponses.some((r) => r.teamup_id === id && r.user_id === userId && r.status === 'accepted')));
   return false;
 }
+/** private.group_manager: circle owner/mod, event host, team-up author, or an admin whose campus covers them. */
+function isGroupManager(db: DemoDb, scope: string, id: string, userId: string): boolean {
+  const owner = scope === 'circle' ? db.circleMembers.find((x) => x.circle_id === id && x.role === 'owner')?.user_id
+    : scope === 'event' ? db.events.find((e) => e.id === id)?.host_id
+    : db.teamups.find((t) => t.id === id)?.author_id;
+  if (adminCan(db, userId, owner)) return true;
+  return scope === 'circle' ? db.circleMembers.some((x) => x.circle_id === id && x.user_id === userId && (x.role === 'owner' || x.role === 'mod')) : owner === userId;
+}
 function assertGroupMember(db: DemoDb, scope: string, id: string, userId: string) {
   if (!isGroupMember(db, scope, id, userId)) throw new ApiError('forbidden');
 }
@@ -255,6 +264,28 @@ function assertCanSendPhoto(db: DemoDb, u: DemoUser) {
 function spendBudget(db: DemoDb, userId: string, kind: string, limit: number, windowMs: number) {
   if (db.circleLog.filter((l) => l.user_id === userId && l.kind === kind && l.at > Date.now() - windowMs).length >= limit) throw new ApiError('rate_limited');
   db.circleLog.push({ user_id: userId, kind, at: Date.now() });
+}
+/** search_people's limits, one server call per 60 rows: 150 calls and 1500 rows served an hour, nothing past offset 300. */
+function spendSearch<T>(db: DemoDb, userId: string, rows: T[], offset: number, limit: number): T[] {
+  const out: T[] = [];
+  for (let read = 0; read < limit && offset + read <= 300;) {
+    const want = Math.min(60, limit - read);
+    const recent = (db.searchLog ?? []).filter((l) => l.at > Date.now() - HOUR_MS);
+    const mine = recent.filter((l) => l.user_id === userId);
+    if (mine.length >= 150 || mine.reduce((n, l) => n + l.units, 0) + want > 1500) throw new ApiError('rate_limited');
+    const got = rows.slice(offset + read, offset + read + want);
+    db.searchLog = [...recent, { user_id: userId, at: Date.now(), units: got.length }];
+    out.push(...got);
+    read += got.length;
+    if (got.length < want) break;
+  }
+  return out;
+}
+/** Moderator queues: what is waiting comes first, oldest first; history is newest decision first. */
+function queueOrder(a: { status: string; created_at: string; decided_at?: string | null }, b: { status: string; created_at: string; decided_at?: string | null }): number {
+  const wait = Number(b.status === 'pending') - Number(a.status === 'pending');
+  if (wait) return wait;
+  return (a.status === 'pending' ? 0 : (b.decided_at ?? '').localeCompare(a.decided_at ?? '')) || a.created_at.localeCompare(b.created_at);
 }
 function pushGroupMessage(senderId: string, scope: string, id: string, body: string, imagePath?: string) {
   demoGroup.push({ id: `gm-${demoGroup.length + 1}-${Date.now()}`, scope, scope_id: id, sender_id: senderId, body, image_path: imagePath, created_at: new Date().toISOString(), deleted: false });
@@ -502,12 +533,24 @@ export function createDemoApi(): Api {
         const id = me(db).id;
         db.users = db.users.filter((u) => u.id !== id);
         delete db.presence[id];
+        const myConns = new Set(db.connections.filter((c) => c.requester_id === id || c.receiver_id === id).map((c) => c.id));   // before they go: messages hang off them
         db.connections = db.connections.filter((c) => c.requester_id !== id && c.receiver_id !== id);
         db.blocks = db.blocks.filter((b) => b.blocker_id !== id && b.blocked_id !== id);
         db.reports = db.reports.filter((r) => r.reporter_id !== id && r.reported_id !== id);
         db.requestLog = db.requestLog.filter((r) => r.user_id !== id);
-        const myConns = new Set(db.connections.filter((c) => c.requester_id === id || c.receiver_id === id).map((c) => c.id));
+        db.searchLog = db.searchLog?.filter((l) => l.user_id !== id);
         db.messages = db.messages.filter((m) => !myConns.has(m.connection_id));
+        db.feedback = db.feedback?.filter((f) => f.user_id !== id);
+        syncGroup();
+        demoGroup.splice(0, demoGroup.length, ...demoGroup.filter((m) => m.sender_id !== id));
+        for (const map of [demoRead, demoQuiet] as Record<string, unknown>[]) for (const k of Object.keys(map)) if (k.startsWith(`${id}:`)) delete map[k];
+        saveGroup();
+        for (const k of [...demoMuted]) if (k.split(':').includes(id)) demoMuted.delete(k);
+        demoSaved.delete(id);
+        demoVibe.delete(id);
+        for (const voters of demoVotes.values()) voters.delete(id);
+        const verif = vload();
+        vsave({ rows: verif.rows.filter((r) => r.user_id !== id), verified: verif.verified.filter((v) => v !== id), views: verif.views.filter((v) => v.admin !== id) });
         purgeUserFromCircles(db, id);
         purgeUserFromTeamups(db, id);
         purgeUserFromEvents(db, id);
@@ -567,7 +610,9 @@ export function createDemoApi(): Api {
         const rows = filterPeople(pool.map(toProfile), f, { usnOf: (p) => usnById.get(p.id) })
           .sort((a, b) => a.full_name.localeCompare(b.full_name) || a.id.localeCompare(b.id));
         const limit = Math.min(Math.max(page.limit, 1), 500);   // the server pages at 60; the client asks for several pages at once
-        return rows.slice(Math.max(page.offset, 0), Math.max(page.offset, 0) + limit);
+        const out = spendSearch(db, m.id, rows, Math.max(page.offset, 0), limit);
+        save();
+        return out;
       },
       async mutuals(id) {
         await delay();
@@ -782,13 +827,14 @@ export function createDemoApi(): Api {
         const m = me(load());
         if (id === m.id) throw new ApiError('self_request');
         if (!load().users.some((u) => u.id === id)) throw new ApiError('unavailable');
-        demoMuted.add(id);
+        demoMuted.add(`${m.id}:${id}`);
       },
-      async unmute(id) { await delay(); demoMuted.delete(id); },
+      async unmute(id) { await delay(); demoMuted.delete(`${me(load()).id}:${id}`); },
       async listMuted() {
         await delay();
         const db = load();
-        return [...demoMuted].map((id) => db.users.find((u) => u.id === id))
+        const mine = `${me(db).id}:`;
+        return [...demoMuted].filter((k) => k.startsWith(mine)).map((k) => db.users.find((u) => u.id === k.slice(mine.length)))
           .filter((u): u is NonNullable<typeof u> => !!u)
           .map((u) => ({ id: u.id, full_name: u.full_name, avatar_url: u.avatar_url, created_at: new Date().toISOString() }));
       },
@@ -1058,11 +1104,11 @@ export function createDemoApi(): Api {
         assertActive(db, m.id);
         assertGroupMember(db, scope, id, m.id);
         return demoGroup.filter((g) => g.scope === scope && g.scope_id === id && (!before || g.created_at < before))
-          .filter((g) => g.sender_id === m.id || (!demoMuted.has(g.sender_id) && !db.blocks.some((b) => (b.blocker_id === m.id && b.blocked_id === g.sender_id) || (b.blocker_id === g.sender_id && b.blocked_id === m.id))))
+          .filter((g) => g.sender_id === m.id || (!demoMuted.has(`${m.id}:${g.sender_id}`) && !db.blocks.some((b) => (b.blocker_id === m.id && b.blocked_id === g.sender_id) || (b.blocker_id === g.sender_id && b.blocked_id === m.id))))
           .map((g) => {
             const u = db.users.find((x) => x.id === g.sender_id);
             return { id: g.id, sender_id: g.sender_id, sender_name: u?.full_name ?? 'Student', sender_avatar: u?.avatar_url ?? null,
-              body: g.deleted ? '' : g.body, created_at: g.created_at, deleted: g.deleted, mine: g.sender_id === m.id, can_delete: !g.deleted, image_path: g.deleted ? null : g.image_path ?? null };
+              body: g.deleted ? '' : g.body, created_at: g.created_at, deleted: g.deleted, mine: g.sender_id === m.id, can_delete: !g.deleted && (g.sender_id === m.id || isGroupManager(db, scope, id, m.id)), image_path: g.deleted ? null : g.image_path ?? null };
           }).slice(-50);   // newest page, as the server does
       },
       async send(scope, id, body) {
@@ -1077,8 +1123,11 @@ export function createDemoApi(): Api {
       },
       async remove(messageId) {
         await delay(); syncGroup();
+        const db = load(); const m = me(db);
         const g = demoGroup.find((x) => x.id === messageId);
-        if (g) g.deleted = true;
+        if (!g || g.deleted) return;
+        if (g.sender_id !== m.id && !(isGroupMember(db, g.scope, g.scope_id, m.id) && isGroupManager(db, g.scope, g.scope_id, m.id))) throw new ApiError('forbidden');
+        g.deleted = true;
         saveGroup();
       },
       async sendImage(scope, id, photo, caption) {
@@ -1104,7 +1153,7 @@ export function createDemoApi(): Api {
           const k = `${scope}:${id}`;
           const rows = demoGroup.filter((g) => g.scope === scope && g.scope_id === id);
           const since = demoRead[`${m.id}:${k}`] ?? new Date(Date.now() - 3 * DAY_MS).toISOString();   // never opened: the last 3 days
-          const unread = rows.filter((g) => !g.deleted && g.sender_id !== m.id && g.created_at > since && !demoMuted.has(g.sender_id)
+          const unread = rows.filter((g) => !g.deleted && g.sender_id !== m.id && g.created_at > since && !demoMuted.has(`${m.id}:${g.sender_id}`)
             && !isBlockedPair(db, m.id, g.sender_id)).length;
           return { scope, scope_id: id, name, unread, last_at: rows[rows.length - 1]?.created_at ?? null, notify: !demoQuiet[`${m.id}:${k}`] };
         }).sort((a, b) => (b.last_at ?? '').localeCompare(a.last_at ?? '')).slice(0, 100);
@@ -1133,7 +1182,7 @@ export function createDemoApi(): Api {
         const db = load(); const m = me(db);
         assertActive(db, m.id);
         const g = demoGroup.find((x) => x.id === messageId);
-        if (!g) throw new ApiError('unavailable');
+        if (!g || g.deleted || !isGroupMember(db, g.scope, g.scope_id, m.id)) throw new ApiError('unavailable');
         if (g.sender_id === m.id) throw new ApiError('self_request');
         const why = cleanText(reason, true).trim();
         if (why.length < 3) throw new ApiError('invalid_report');
@@ -1168,7 +1217,7 @@ export function createDemoApi(): Api {
         const db = load();
         if (!db.admins.includes(me(db).id)) throw new ApiError('forbidden');
         const mod = me(db).id;
-        return (db.appeals ?? []).filter((a) => (status === 'all' || a.status === status) && adminCan(db, mod, a.user_id)).slice(0, 50).map((a) => ({   // stored oldest first
+        return (db.appeals ?? []).filter((a) => (status === 'all' || a.status === status) && adminCan(db, mod, a.user_id)).sort(queueOrder).slice(0, 50).map((a) => ({   // stored oldest first
           ...a, user_name: db.users.find((u) => u.id === a.user_id)?.full_name ?? 'Former student',
           sanction: db.sanctions[a.user_id]?.status ?? null, sanction_note: db.sanctions[a.user_id]?.note ?? null,
         }));
@@ -1298,7 +1347,7 @@ export function createDemoApi(): Api {
         if (!db.admins.includes(me(db).id)) throw new ApiError('forbidden');
         const mod = me(db).id;
         return vload().rows.filter((r) => r.status !== 'cancelled' && (status === 'all' || r.status === status) && adminCan(db, mod, r.user_id))
-          .sort((a, b) => a.created_at.localeCompare(b.created_at)).map(({ photo: _p, decided_by: _d, ...r }) => r) as AdminVerificationRequest[];
+          .sort(queueOrder).slice(0, 100).map(({ photo: _p, decided_by: _d, ...r }) => r) as AdminVerificationRequest[];
       },
       async adminDecide(id, approve, note) {
         await delay();
@@ -1400,6 +1449,7 @@ export function createDemoApi(): Api {
         const r = db.reports.find((x) => x.id === reportId);
         if (!r || !adminCan(db, m.id, r.reported_id, r.reporter_id)) throw new ApiError('not_found');
         if (!['dismiss', 'warn', 'suspend', 'ban', 'remove_photo', 'restore'].includes(action)) throw new ApiError('invalid_action');
+        if (r.status !== 'open' && action !== 'restore') throw new ApiError('invalid_transition');
         if (action !== 'dismiss' && (r.reported_id === m.id || db.admins.includes(r.reported_id))) throw new ApiError('forbidden');
         const note = opts?.note?.trim() || null;
         const target = r.reported_id;

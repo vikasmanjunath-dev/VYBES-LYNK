@@ -62,6 +62,10 @@ $PSQL < p40.sql
 $PSQL < p41.sql
 $PSQL < p42.sql
 $PSQL < p43.sql
+$PSQL < p44.sql
+$PSQL < p45.sql
+$PSQL < p46.sql
+$PSQL < p47.sql
 
 # --- seed check: fresh database, migration + seed, then sanity checks ---
 $RUN $PGBIN/createdb -h $DIR -p $PORT -U postgres seedcheck

@@ -1,5 +1,5 @@
 import { ArrowLeft, IdCard, Lock, Mail, MessageCircle, Phone } from 'lucide-react';
-import { profileMatchPercent, sharedWithMe } from '../lib/match';
+import { inCommon, profileMatchPercent } from '../lib/match';
 import { VerifyMark } from '../components/VerifyMark';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../components/layout/Page';
@@ -38,7 +38,7 @@ export default function PersonPage() {
   if (id === userId) return <Navigate to="/profile" replace />;
   const p = person.data;
   const matchPct = p ? profileMatchPercent(me, p) : null;
-  const common = p ? sharedWithMe(me, p, t) : null;
+  const common = p ? inCommon(me, p) : [];
 
   return (
     <Page title={t('pp.title')} action={<ButtonLink to="/find" size="sm" variant="ghost" icon={<ArrowLeft className="h-4 w-4" aria-hidden />}>{t('sf.back')}</ButtonLink>}>
@@ -57,17 +57,19 @@ export default function PersonPage() {
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5" data-testid="badges">{profileBadges(p).map((b) => <Chip key={b}>{factText(b, t)}</Chip>)}</div>
-            {matchPct != null && <p className="text-[0.9375rem] font-bold text-accent" data-testid="match-pct">{t('pp.match').replace('{n}', String(matchPct))}{common ? <span className="font-medium text-muted"> · {common}</span> : null}</p>}
+            {matchPct != null && <p className="text-[0.9375rem] font-bold text-accent" data-testid="match-pct">{t('pp.match').replace('{n}', String(matchPct))}</p>}
+            {common.length > 0 && <p className="text-[0.9375rem] font-medium" data-testid="common">{t('pp.both').replace('{x}', () => common.join(', '))}</p>}
             {mutuals.data && mutualText(mutuals.data) && <p className="text-[0.9375rem] font-medium text-accent" data-testid="mutuals">{mutualText(mutuals.data)}</p>}
             <VibeArchetype result={archetype.data} />
             {p.bio && <p className="text-[0.9375rem]">{p.bio}</p>}
-            <TagRow interests={p.interests} vibes={p.vibes} max={20} />
+            <TagRow interests={p.interests} vibes={p.vibes} max={20} linkInterests />
             <div className="flex flex-wrap items-center justify-between gap-2 border-t-[0.5px] border-line pt-4">
               <div className="flex flex-wrap items-center gap-2">
                 <RelationActions person={p} allowUnconnect />
                 {rel.kind === 'connected' && (
                   <ButtonLink to={`/chat/${p.id}`} variant="primary" size="sm" icon={<MessageCircle className="h-4 w-4" aria-hidden />}>{t('pp.message')}</ButtonLink>
                 )}
+                {rel.kind === 'connected' && <ButtonLink to={`/study?with=${p.id}`} size="sm" variant="ghost">{t('pp.freeSlot')}</ButtonLink>}
               </div>
               <SafetyActions person={p} onBlocked={() => nav('/find', { replace: true })} />
             </div>
@@ -78,6 +80,7 @@ export default function PersonPage() {
               {rel.kind !== 'connected' ? (
                 <p className="text-sm text-muted">{t('pp.onlyAfter').replace('{name}', p.full_name.split(' ')[0]!)}</p>
               ) : contacts.loading && !contacts.data ? <Spinner label={t('pp.loading')} /> :
+                contacts.error && !contacts.data ? <ErrorState message={contacts.error} onRetry={contacts.reload} /> :
                 contacts.data && Object.keys(contacts.data).length > 0 ? (
                   <ul className="space-y-1.5 text-sm">
                     {contacts.data.email && <li className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted" aria-hidden /> <a className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline" href={`mailto:${contacts.data.email}`}>{contacts.data.email}</a></li>}
