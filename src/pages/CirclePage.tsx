@@ -166,7 +166,7 @@ export default function CirclePage() {
                 <li key={m.user_id} className="flex items-center gap-3 p-3">
                   <Avatar name={m.full_name} id={m.user_id} url={m.avatar_url} size="md" />
                   <div className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1"><Link to={`/u/${m.user_id}`} className="-my-2.5 block min-w-0 truncate py-2.5 font-semibold">{m.full_name}</Link><VerifyMark id={m.user_id} /></span>
+                    <span className="flex items-center gap-1"><Link to={`/u/${m.user_id}`} className="-my-2.5 block min-w-11 truncate py-2.5 font-semibold">{m.full_name}</Link><VerifyMark id={m.user_id} /></span>
                     <p className="truncate text-[0.875rem] text-muted">{m.branch} · {t('find.s.year').replace('{n}', String(m.year))}</p>
                   </div>
                   {m.role !== 'member' && <Chip tone={m.role === 'owner' ? 'accent' : 'vibe'}>{m.role === 'owner' ? <Crown className="mr-1 inline h-3.5 w-3.5" aria-hidden /> : <Shield className="mr-1 inline h-3.5 w-3.5" aria-hidden />}{t(m.role === 'owner' ? 'cp.owner' : 'cp.mod')}</Chip>}

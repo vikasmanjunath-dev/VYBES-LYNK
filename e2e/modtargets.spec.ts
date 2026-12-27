@@ -101,7 +101,7 @@ test('T-227: moderator action dialogs work by keyboard alone', async ({ browser 
   const first = p.locator('#main li').first();
   for (const action of [/^Dismiss/, /^Warn/, /^Suspend/, /^Ban/, /^Remove profile photo/]) await keyboardDialog(p, first.getByRole('button', { name: action }));
   for (const [tab, actions] of [['Circles', [/^Dismiss/, /^Hide/]], ['Feed', [/^Who wrote it/]]] as const) {
-    await p.getByRole('radio', { name: tab, exact: true }).click();
+    await p.getByRole('radio', { name: new RegExp(`^${tab}( \\(\\d+\\))?$`) }).click();
     for (const action of actions) await keyboardDialog(p, p.getByTestId(tab === 'Circles' ? 'circle-reports' : 'feed-reports').getByRole('button', { name: action }));
   }
   await ctx.close();

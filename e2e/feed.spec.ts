@@ -58,7 +58,7 @@ test('feed: story, poll vote, anonymous confession through moderation, reports h
   const m = await ctx.newPage();
   await login(m, 'admin@college.edu');
   await m.goto('/admin');
-  await m.getByRole('radio', { name: 'Feed', exact: true }).click();
+  await m.getByRole('radio', { name: /^Feed( \(\d+\))?$/ }).click();
   const pend = m.getByRole('listitem', { name: 'Confession waiting for a check' }).filter({ hasText: 'sleep with the lights on' });
   await expect(pend).not.toContainText('Ananya');   // moderators see text only
   await pend.getByRole('button', { name: 'Approve' }).click();
@@ -93,7 +93,7 @@ test('feed: story, poll vote, anonymous confession through moderation, reports h
   await expect(b.getByTestId('feed-list')).not.toContainText('sleep with the lights on');   // hidden at three reports
 
   await m.goto('/admin');
-  await m.getByRole('radio', { name: 'Feed', exact: true }).click();
+  await m.getByRole('radio', { name: /^Feed( \(\d+\))?$/ }).click();
   const rep = m.getByTestId('feed-reports').getByRole('listitem').first();
   await expect(rep).toContainText('3 people reported');
   await expect(rep).toContainText('by anonymous');
