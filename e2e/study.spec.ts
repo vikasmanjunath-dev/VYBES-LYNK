@@ -35,6 +35,9 @@ test('study: rooms with a shared timer, timetable free-time finder, no horizonta
   await theirs.getByRole('button', { name: 'Join' }).click();
   const room = b.getByRole('dialog', { name: 'Night owls' });
   await expect(room.getByTestId('room-timer')).toContainText(/Focus · round 1/);
+  const awake = room.getByRole('switch', { name: 'Keep screen on' });
+  await awake.click();
+  await expect(awake).toHaveAttribute('aria-checked', 'true');
   await expect(room.getByTestId('room-members').getByRole('listitem')).toHaveCount(2);
   await expect(theirs.locator('button')).toHaveCSS('opacity', '1');
   await b.mouse.move(0, 0); await b.waitForTimeout(700);

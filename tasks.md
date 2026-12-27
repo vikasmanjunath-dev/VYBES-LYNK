@@ -214,5 +214,5 @@ Each round: find a real gap (evidence first), test, fix, run checks, push, watch
 
 ### F. Small features (no new server data)
 - [x] F01 Timetable to phone calendar (.ics, weekly)
-- [ ] F02 "Draft" marker on a connection with an unsent message
-- [ ] F03 Study room: keep the screen on during focus (opt-in)
+- [x] F02 "Draft" marker on a connection with an unsent message (already there)
+- [x] F03 Study room: keep the screen on during focus (opt-in)

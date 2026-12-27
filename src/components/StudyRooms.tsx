@@ -1,6 +1,7 @@
 import { LogOut, Plus, Timer, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { canKeepAwake, useKeepAwake } from '../hooks/useKeepAwake';
 import { useT } from '../hooks/useT';
 import { useToast } from '../context/ToastContext';
 import { useLiveQuery } from '../hooks/useLiveQuery';
@@ -14,12 +15,30 @@ import { Segmented } from './ui/Chip';
 import { CardSkeletons, EmptyState, ErrorState } from './ui/Feedback';
 import { TextField } from './ui/Field';
 import { Modal } from './ui/Modal';
+import { Toggle } from './ui/Toggle';
 
 /** Ticks once a second so every phone shows the same countdown (derived from the room's start time). */
 function useNow(): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   return now;
+}
+
+const AWAKE_KEY = 'vl-keep-awake';
+const wantsAwake = () => { try { return localStorage.getItem(AWAKE_KEY) === '1'; } catch { return false; } };
+
+/** Opt-in: the screen stays on during focus time while the room is open. The choice is remembered on this device. */
+function KeepAwake({ focusing }: { focusing: boolean }) {
+  const { t: tr } = useT();
+  const [on, setOn] = useState(wantsAwake);
+  useKeepAwake(on && focusing);
+  if (!canKeepAwake()) return null;
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-[0.9375rem] font-semibold" aria-hidden>{tr('st.awake')}</span>
+      <Toggle label={tr('st.awake')} checked={on} onChange={(v) => { setOn(v); try { localStorage.setItem(AWAKE_KEY, v ? '1' : '0'); } catch { /* not remembered */ } }} />
+    </div>
+  );
 }
 
 function TimerFace({ room }: { room: StudyRoom }) {
@@ -39,6 +58,7 @@ function TimerFace({ room }: { room: StudyRoom }) {
       <p className="text-[0.8125rem] font-semibold uppercase tracking-wide text-ink/80">{t.phase === 'focus' ? tr('st.round').replace('{n}', String(t.cycle)) : tr('st.breakL')}</p>
       <p className="my-1 text-5xl font-extrabold tabular-nums" role="timer" aria-label={tr(t.phase === 'focus' ? 'st.focusLeft' : 'st.breakLeft')}>{clock(t.remainingMs)}</p>
       <div className="mx-auto h-1.5 max-w-[16rem] overflow-hidden rounded-full bg-ink/10" aria-hidden><div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} /></div>
+      <div className="mx-auto mt-3 max-w-[16rem] text-left"><KeepAwake focusing={t.phase === 'focus'} /></div>
     </div>
   );
 }

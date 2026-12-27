@@ -42,6 +42,8 @@ Four tools for working together: "looking for N people" posts, shared-timer stud
 | TTB-4 | Timetable included in the data export (`timetable` key). |
 | TTB-5 | Saved classes can be exported to the phone calendar as weekly entries (18 weeks, floating local time). Made on the device; nothing is sent. |
 
+Study rooms offer "Keep screen on" (off by default, remembered on the device) that holds a screen wake lock only during focus time while the room is open.
+
 ## 5. Mentor matches
 
 | ID | Requirement |
