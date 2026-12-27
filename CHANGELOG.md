@@ -21,6 +21,7 @@ Nothing below "Unreleased" says it is live: the database stops at 20261123.
 - A link opened while signed out survives moving between the log-in and sign-up screens.
 - A language, theme or text-size change in one tab applies in the others.
 - The timetable shows days and times in Hindi and Kannada.
+- Error messages interrupt screen readers, and the Hindi Connect button can be named by voice control.
 - Leaving the map while it was zooming threw an error.
 - Android app: in dark theme the status bar was a light strip with invisible icons.
 - A failed background refresh or chat poll no longer replaces what is on screen with an error; a late answer no longer overwrites a newer one.

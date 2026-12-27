@@ -24,16 +24,16 @@ Taken over by the other session working in this folder (2026-12-25); not mine to
 - [x] A17 KN sweep: every route, same check (same result as A16)
 
 ## B. Layout and accessibility by route
-- [ ] B01 No sideways scroll at 320 px in Hindi, all main routes
-- [ ] B02 No sideways scroll at 320 px in Kannada, all main routes
-- [ ] B03 No sideways scroll at 320 px with largest text in Kannada
-- [ ] B04 Tap targets at least 44 px in HI/KN
-- [ ] B05 Axe serious/critical zero in HI
-- [ ] B06 Axe serious/critical zero in KN dark
-- [ ] B07 `<html lang>` follows the chosen language
-- [ ] B08 Page titles follow the chosen language
-- [ ] B09 Toast region announces politely; errors assertively
-- [ ] B10 List keys by index (PersonCard, FeedComposer, FeedCards, Feedback, TimetablePanel, PersonSheet): any reorderable list?
+- [x] B01 No sideways scroll at 320 px in Hindi, all main routes
+- [x] B02 No sideways scroll at 320 px in Kannada, all main routes
+- [x] B03 No sideways scroll at 320 px with largest text in Kannada
+- [x] B04 Tap targets at least 44 px in HI/KN
+- [x] B05 Axe serious/critical zero in HI
+- [x] B06 Axe serious/critical zero in KN dark
+- [x] B07 `<html lang>` follows the chosen language
+- [x] B08 Page titles follow the chosen language
+- [x] B09 Toast region announces politely; errors assertively
+- [x] B10 List keys by index (PersonCard, FeedComposer, FeedCards, Feedback, TimetablePanel, PersonSheet): any reorderable list?
 
 ## C. Input limits and robustness
 - [x] C01 ChatPage search box has no length limit

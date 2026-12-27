@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <m.div
             key={t.id}
             layout
-            role="status"
+            role={t.tone === 'error' ? 'alert' : 'status'}
             data-testid="toast"
             onPointerEnter={() => hold(t.id)}
             onPointerLeave={() => release(t.id, toastMs(t.title, t.body, t.tone))}

@@ -50,19 +50,20 @@ async function fits(page: Page, label: string) {
 const prefs = (page: Page, lang: string, size: string) => page.evaluate(([l, z]) => { localStorage.setItem('vl-lang', l!); localStorage.setItem('vl-theme', 'dark'); localStorage.setItem('vl-textsize', z!); }, [lang, size]);
 
 for (const who of ['student', 'signed out', 'admin'] as const) {
-  for (const mode of ['axe', 'en', 'hi', 'kn'] as const) {
-    test(`${who} screens: ${mode === 'axe' ? 'axe, dark, largest text' : `320px ${mode}`}`, async ({ browser }) => {
+  for (const mode of ['axe', 'axe hi', 'axe kn', 'en', 'hi', 'kn'] as const) {
+    test(`${who} screens: ${mode.startsWith('axe') ? `${mode}, dark, largest text` : `320px ${mode}`}`, async ({ browser }) => {
       test.setTimeout(300_000);
       const ctx = await newCtx(browser, { width: 320, height: 700, scheme: 'dark', reducedMotion: true });
       const page = await ctx.newPage();
       if (who === 'signed out') await page.goto('/login'); else await login(page, who === 'admin' ? 'admin@college.edu' : undefined);
-      await prefs(page, mode === 'axe' ? 'en' : mode, mode === 'axe' ? 'xlarge' : 'default');
+      const scan = mode.startsWith('axe');
+      await prefs(page, mode === 'axe' ? 'en' : mode.replace('axe ', ''), scan ? 'xlarge' : 'default');
       const paths = who === 'student' ? [...STUDENT, ...(await details(page))] : who === 'admin' ? ['/admin'] : OUT;
       if (who === 'student') expect(paths.filter((p) => /^\/(circles|events|teamups|chat|u)\//.test(p)), 'detail screens found').toHaveLength(5);
       for (const path of paths) {
         await page.goto(path);
         await settle(page);
-        if (mode === 'axe') await axe(page, path); else await fits(page, `${path} ${mode}`);
+        if (scan) await axe(page, `${path} ${mode}`); else await fits(page, `${path} ${mode}`);
         // map pins are built outside React: their names must follow the language too
         if (path === '/map' && (mode === 'hi' || mode === 'kn')) {
           await expect(page.locator('.leaflet-marker-icon').first()).toBeVisible();
